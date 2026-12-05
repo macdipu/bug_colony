@@ -68,11 +68,16 @@ def leaves(material, name):
 
 def amber(material, name):
     p = kit.PartBuilder()
-    # Chunky translucent-looking drops: bright core, darker rim.
-    for x, y, r in ((0, 0, 0.13), (0.15, 0.1, 0.09), (-0.13, 0.08, 0.08), (0.04, -0.15, 0.08)):
-        p.sphere("amber", "root", (x, y, r * 0.8), (r, r, r * 0.85), 7, 5)
-        p.sphere("highlight", "root", (x + r * 0.3, y + r * 0.2, r * 1.4),
-                 (r * 0.3, r * 0.3, r * 0.15), 4, 3)
+    # Angular shards, unlike the round food crumbs, so the two piles differ
+    # by shape even without colour (A6.1). Bright tips catch the light.
+    shards = ((0.0, 0.0, 0.0, 0.3, 0.09), (0.15, 0.08, 0.5, 0.2, 0.07),
+              (-0.14, 0.07, -0.6, 0.18, 0.065), (0.05, -0.15, 0.3, 0.16, 0.06),
+              (-0.08, -0.1, -0.4, 0.13, 0.05))
+    for x, y, lean, h, r in shards:
+        tip = (x + lean * 0.12, y + lean * 0.06, h)
+        p.limb("amber", "root", (x, y, 0), tip, r, 0.01, 5)
+        mid = tuple(a * 0.7 + b * 0.3 for a, b in zip(tip, (x, y, 0)))
+        p.limb("highlight", "root", mid, tip, r * 0.35, 0.005, 5)
     return finish(p, name, material)
 
 

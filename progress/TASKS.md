@@ -201,5 +201,5 @@ Budgets (check in M1.7, tune in M7.2):
 
 ## A6: Asset QA (weeks 13-14)
 **TODO**
-- [ ] A6.1 Readability check at smallest supported screen: every insect/room/resource tellable apart (also in greyscale)
+- [ ] A6.1 Readability check at smallest supported screen: every insect/room/resource tellable apart (also in greyscale). Portrait pass 2026-12-05 (64 px greyscale sheet): amber and food piles looked alike, so amber is now angular shards; room portraits look alike at 64 px (props small on the floor tile); worker/soldier/queen differ mainly by head size and abdomen. In-game check at smallest screen needs a device
 - [ ] A6.2 Budget and draw-call audit with M7.2; fix outliers
