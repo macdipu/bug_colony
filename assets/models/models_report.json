@@ -285,6 +285,18 @@
     "primitives": 1,
     "tris": 80
   },
+  "scaffold": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "root",
+      "scaffold",
+      "scaffold_rig"
+    ],
+    "primitives": 1,
+    "tris": 240
+  },
   "soldier_ant": {
     "animations": [
       "attack",

@@ -78,3 +78,21 @@ def queen_chamber(material, name):
         p.limb("room_floor", "root", (x, y, 0), (x, y, 0.32), 0.07, 0.06, 6)
         p.sphere("queen_accent", "root", (x, y, 0.36), (0.07, 0.07, 0.06), 6, 4)
     return finish(p, name, material)
+
+
+def scaffold(material, name):
+    """Twig scaffold for a room under construction (A2.4). Unit footprint
+    (-0.5..0.5) so the game stretches it over any room size."""
+    p = kit.PartBuilder()
+    h = 0.32
+    corners = _corners(0.45)
+    for x, y in corners:
+        p.limb("wood", "root", (x, y, 0), (x, y, h), 0.025, 0.02, 5)
+    # Cross bars along the four sides, and a lashing knot of leaf.
+    order = [corners[0], corners[1], corners[3], corners[2], corners[0]]
+    for (ax, ay), (bx, by) in zip(order, order[1:]):
+        p.limb("wood", "root", (ax, ay, h), (bx, by, h), 0.018, 0.018, 4)
+        p.limb("wood", "root", (ax, ay, 0.04), (bx, by, h * 0.8), 0.012, 0.012, 4)
+    for x, y in corners:
+        p.sphere("leaf", "root", (x, y, h), (0.035, 0.035, 0.025), 5, 3)
+    return finish(p, name, material)

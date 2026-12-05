@@ -118,6 +118,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
       final carried = await _loadModel('carried_${type.name}');
       if (carried != null) _ants.carriedModels[type] = carried;
     }
+    _orders.scaffoldModel = await _loadModel('scaffold');
     for (final type in StructureType.values) {
       final model = await _loadModel(RoomsLayer.modelName(type));
       if (model != null) _rooms.models[type] = model;
@@ -182,6 +183,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     _ants.rebuild();
     _decor.rebuild();
     _rooms.rebuild();
+    _orders.rebuild();
     await _buildLevel();
   }
 
@@ -191,6 +193,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     _ants.rebuild();
     _decor.rebuild();
     _rooms.rebuild();
+    _orders.rebuild();
     await _buildLevel();
   }
 

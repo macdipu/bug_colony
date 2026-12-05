@@ -90,6 +90,7 @@ flutter:
     - assets/models/carried_wood.glb
     - assets/models/carried_leaves.glb
     - assets/models/carried_amber.glb
+    - assets/models/scaffold.glb
     - assets/levels/
     - assets/audio/
     - assets/portraits/

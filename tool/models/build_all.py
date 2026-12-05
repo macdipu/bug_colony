@@ -26,6 +26,7 @@ ASSETS = [
     "grass_tuft", "pebbles", "daisy", "mushroom", "moss", "boulder", "crystal",
     "roots", "room_storage", "room_nursery", "room_barracks", "room_queen_chamber",
     "carried_food", "carried_wood", "carried_leaves", "carried_amber",
+    "scaffold",
 ]
 
 

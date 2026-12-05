@@ -174,7 +174,7 @@ Budgets (check in M1.7, tune in M7.2):
 - [ ] A2.1 Terrain blocks: soil (3 shades by depth), rock, surface grass, edge/cliff pieces. Soil 3 depth bands done in the code-built grid (mixed per chapter palette); rock and grass blocks are code-built; modelled edge/cliff pieces left
 - [ ] A2.2 Tunnel kit: straight, corner, T, cross, dead end, ramp to surface (auto-tiled from grid neighbours)
 - [ ] A2.3 Room shells: storage, nursery, queen chamber, barracks (floor + walls + identifying props, readable at small size). Identifying prop sets done (storage goods heaps 534 tris, nursery leaf cradles, barracks thorn palisade, queen chamber petal cushion + amber pillars); RoomsLayer adds them when a room finishes. Walls and pre-built level storage dressing left; not yet seen on a device
-- [ ] A2.4 Construction stages: dig marker, scaffold/partial, complete
+- [x] A2.4 Construction stages: dig marker, scaffold/partial, complete. Dig marker, growing footprint, twig scaffold (240 tris) once dug that rises with progress, room dressing on complete. OrdersLayer now updates in place instead of rebuilding every tick. Not yet seen on a device
 - [x] A2.5 Surface props chapter 1: grass tufts, pebbles, leaves, flower stems. grass_tuft (56 tris), pebbles (144), daisy (172); DecorLayer scatters them deterministically on open surface cells, off cell centres and resource cells; leaves covered by leaves_pile. Not yet seen on a device
 - Done when: test map built only from kit pieces looks coherent; chunk merge works with them
 
@@ -190,7 +190,7 @@ Budgets (check in M1.7, tune in M7.2):
 **TODO**
 - [x] A4.1 Chapter 2 Mushroom Forest: mushrooms (3 sizes), moss, spore particles, palette variant. Mushroom (184 tris, sizes by scatter scale) and moss done and scattered on chapter 2 levels; damp terrain palette and drifting spores (SporesLayer) done; not yet seen on a device
 - [x] A4.2 Chapter 3 Rocky Underground: boulders, crystals, root tangles, palette variant. Boulder, crystal, roots done and scattered on chapter 3 levels; dry grey terrain palette done
-- [ ] A4.3 Fallback if schedule slips: palette swap + prop swap of chapter 1 kit only (BRD allows reuse)
+- [x] A4.3 Fallback if schedule slips: palette swap + prop swap of chapter 1 kit only (BRD allows reuse). Not needed: chapters 2 and 3 have their own props and palettes
 
 ## A5: 2D art and audio (weeks 9-12, needed by M5, M6)
 **TODO**
