@@ -10,7 +10,8 @@ State of `flame_3d` when decided (0.3.2, pub.dev):
 - Marked experimental: "Please do not use this for production environments." No semver guarantee; 0.1, 0.2 and 0.3 each broke the API.
 - Needs Flutter 3.47+ with Impeller and Flutter GPU. Our fvm Flutter is 3.50.1.
 - Tested on Android, iOS, macOS. Windows and Linux not supported.
-- Has meshes, OBJ parsing, model parsing with basic skeletal animation, lights, materials and custom shaders, `CameraComponent3D`, frustum culling. No shadows and no glTF/GLB listed.
+- Has meshes, OBJ and glTF/GLB parsing (`ModelParser.parse`), skeletal animation (`ModelComponent.playAnimationByName`), lights, materials, custom shaders, perspective and orthographic `CameraComponent3D`, frustum culling. No shadows.
+- Android: Flutter GPU is enabled by manifest meta-data `io.flutter.embedding.android.EnableFlutterGPU` = true (allowed in release builds).
 
 ## Options
 1. **flame_3d.** Real meshes, lighting and camera. Free camera angle later, true 3D look. Experimental and changing.
@@ -36,5 +37,5 @@ Guard the risk:
 ## Consequences
 - Upgrades of `flame_3d` and Flutter may need refactors; budget time for them.
 - No built-in shadows: fake them (blob shadow decals) or write a custom shader.
-- Model format follows what `flame_3d` loads (OBJ confirmed; animated model format to confirm in M1). The art pipeline (ADR-0003) generates those files.
+- Models are `.glb` (glTF binary) with skins and animations; the art pipeline (ADR-0003) generates them.
 - Golden tests for 3D scenes may not run in headless `flutter test`; visual checks rely on device screenshots until proven otherwise.

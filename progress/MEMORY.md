@@ -3,6 +3,7 @@
 Facts and decisions that are not obvious from the code. Architectural ones also get an ADR in docs/adr/.
 
 ## Facts
+- flame_3d 0.3.2 loads .glb with skeletal animation; Android needs manifest meta-data io.flutter.embedding.android.EnableFlutterGPU=true.
 - Remote: origin https://github.com/macdipu/bug_colony.git (owner pushes).
 - Created from flutter_game_template by copying the folder and renaming in place (not via create_game.sh).
 - Flutter is the fvm-managed SDK; use `bash scripts/dart.sh` for Dart (an old Dart on PATH is too old).
@@ -17,8 +18,8 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Amber is a reward-only resource; no real-money currency packs (CLAUDE.md guardrail).
 
 ## Open questions
-- Which animated model format flame_3d loads (only OBJ confirmed); decides the art generator output.
-- ADR-0003: OK to pin headless Blender for the asset generator, or pure Dart only?
+- ADR-0003 / A0.1: asset generator = pure Dart GLB writer (recommended) or pinned headless Blender?
+- A3.3: predator = spider or beetle?
 - FR-009 to FR-013 are missing from the BRD copy received.
 - Hazard list for MVP: which of predator, food shortage, blocked tunnel, food source loss?
 - Rewarded ads in MVP or deferred? Persistence: plain JSON file vs Hive/SQLite (lean: JSON file, atomic write).

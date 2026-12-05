@@ -1,63 +1,202 @@
 # Task board
 
 Status words: TODO, IN PROGRESS (machine, date), BLOCKED (reason), DONE (date).
-Phases follow the BRD schedule (docs/GAME_DESIGN.md §11).
+Phases follow the BRD schedule (docs/GAME_DESIGN.md §11). Each task: deliverable, then acceptance after "Done when".
+Two tracks run in parallel: **code** (M1-M8) and **3D assets** (A0-A6). Asset tasks name the milestone that needs them.
 
 ## M0: Project setup
 **DONE (2026-12-05)**
 - [x] Created from flutter_game_template in place: package com.chowdhuryelab.bug_colony
 - [x] Harness, game_engine package, flutter-flame-games skill, placeholder tap game
-- [x] docs/GAME_DESIGN.md from BRD v1.0; ADR-0002 (rendering), ADR-0003 (art/audio) proposed
+- [x] docs/GAME_DESIGN.md from BRD v1.0; ADR-0002 (flame_3d, accepted), ADR-0003 (art/audio, proposed)
+
+---
 
 ## M1: Technical prototype (weeks 1-2)
-**TODO**
-- [x] Owner: rendering decided, flame_3d (ADR-0002 accepted, 2026-12-05)
-- [ ] Owner: confirm ADR-0003, answer open questions in MEMORY.md
-- [ ] Add flame_3d (exact version pin), enable Flutter GPU on Android, hello-cube on device
-- [ ] Grid world in 3D: terrain, tunnels, rooms from a test map
-- [ ] Placeholder ant from primitive meshes with walk/carry/work animation
-- [ ] Camera: isometric-style angle, pan and zoom limits, tap-to-cell ray picking
-- [ ] Stress: 30+ animated ants; fake blob shadows
-- [ ] Real-device test (low-end + mid-range): fps, memory, release build; record in ADR-0002
+**IN PROGRESS (chowdhury, 2026-12-05)**
+Goal: prove flame_3d on real Android devices before production (ADR-0002). Throwaway code is fine; keep it in `lib/features/prototype/`.
+
+- [x] M1.0 Owner: rendering decided, flame_3d (ADR-0002 accepted, 2026-12-05)
+- [ ] M1.1 Setup
+  - [x] `flame_3d: 0.3.2` pinned exactly in pubspec.yaml
+  - [ ] AndroidManifest: `<meta-data android:name="io.flutter.embedding.android.EnableFlutterGPU" android:value="true"/>` (release-allowed flag)
+  - [ ] `GpuBackend.initialize()` before `runApp`
+  - [ ] Landscape lock (`SystemChrome.setPreferredOrientations`) + Android `screenOrientation`
+  - Done when: a lit `CuboidMesh` renders on a physical Android phone in debug and release
+- [ ] M1.2 Grid world: `GridMeshComponent` builds terrain from a hard-coded 16x12 test map (soil, tunnel, room, surface)
+  - Merge cells into one mesh per chunk, not one component per cell (draw calls)
+  - Done when: map shows clearly, rebuilds a chunk in <4 ms when a cell changes
+- [ ] M1.3 Camera: `ColonyCamera` extends `CameraComponent3D`
+  - Fixed isometric-style angle (yaw 45°, pitch ~35°), perspective with low FOV vs orthographic: try both, pick one
+  - One-finger pan, pinch zoom, both clamped to map bounds; motion uses `dt`
+  - Done when: pan/zoom feel smooth at 60 fps, can't leave the map
+- [ ] M1.4 Tap picking: screen point to ray (inverse view-projection), ray to ground plane, plane to grid cell
+  - Done when: tapped cell highlights; unit test for ray math on known matrices
+- [ ] M1.5 Ant placeholder: primitive-mesh ant (spheres + cylinders), walk cycle by per-part transforms
+  - Then swap in the A1 test GLB with skeletal walk via `ModelParser.parse` + `playAnimationByName`
+  - Done when: both variants walk a looping path
+- [ ] M1.6 Shadows: blob shadow decal (alpha quad) under each ant
+- [ ] M1.7 Stress: 30, 60, 100 animated ants walking random paths; on-screen fps/frame-time overlay
+- [ ] M1.8 Device test: one low-end (Android 10-11, ~3 GB RAM, Vulkan-less if possible) and one mid-range phone
+  - Record fps (avg/1% low), memory, APK/AAB size, cold start time, GLES fallback behaviour
+  - Done when: results table added to ADR-0002, go/no-go recorded (fallback: 2.5D sprites)
+- [ ] M1.9 `flutter build appbundle --release` passes with R8; app runs from the AAB on device
+
+---
 
 ## M2: Simulation foundation (weeks 3-4)
 **TODO**
-- [ ] Engine: grid model, cell types, deterministic fixed tick, seeded RNG
-- [ ] Engine: A* pathfinding over walkable cells
-- [ ] Engine: task model (categories, priorities, eligibility) and assignment by priority share
-- [ ] Engine: worker state machine (lifecycle §7.1), gathering, carrying, storage
-- [ ] Simulation bloc wiring engine ticks to Flame
+All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
+
+- [ ] M2.1 Core types: `GridPos`, `Cell` (soil, rock, tunnel, room, surface, blocked), `ColonyGrid` with bounds and neighbours
+- [ ] M2.2 Fixed-tick `Simulation` (e.g. 10 ticks/s), seeded `Rng`, `SimSnapshot` for rendering; same seed + inputs gives same snapshot (test)
+- [ ] M2.3 A* pathfinding over walkable cells; path cache invalidated on grid change; perf test: 64x48 grid, 50 queries < 5 ms
+- [ ] M2.4 Resources: `ResourceType` (food, wood, leaves, amber), `ResourceNode` (amount, regrow?), `Inventory`, storage capacity
+- [ ] M2.5 Tasks: `TaskCategory` (gather, transport, construct, nursery, defend, explore), `Task` with location, eligibility, reservation
+- [ ] M2.6 Assignment: workforce share per category (priority sliders), fair pick by distance + priority; no task taken twice
+- [ ] M2.7 Worker state machine: idle, seekTask, travel, work, carry, deliver (lifecycle §7.1); stuck handling when path breaks
+- [ ] M2.8 App side: `SimulationBloc` ticks engine, exposes snapshot; Flame `AntsLayer` reads snapshot and interpolates positions between ticks
+- [ ] M2.9 Priority UI: HUD panel with category sliders (sum 100%)
+- Done when (milestone): workers gather food from 2 nodes into a storage room on device, priorities change behaviour visibly
+
+---
 
 ## M3: Construction (weeks 5-6)
 **TODO**
-- [ ] Engine: placement rules and costs, tunnel digging, room types (storage, nursery, ...)
-- [ ] Engine: connectivity graph, disconnected-room detection
-- [ ] UI: build menu, placement preview (valid/invalid not by colour alone)
+- [ ] M3.1 Engine: `StructureType` data (cost, size, allowed cells, build time), placement validation with reasons (blocked, no connection, cost)
+- [ ] M3.2 Engine: dig tunnel tasks; construction tasks consume delivered resources over time
+- [ ] M3.3 Engine: connectivity graph (flood fill from queen chamber), disconnected rooms list, change events
+- [ ] M3.4 Room types MVP: storage, nursery, queen chamber, soldier barracks (effects data-driven)
+- [ ] M3.5 Build menu UI + placement preview ghost: valid/invalid shown by colour and icon/pattern (not colour alone)
+- [ ] M3.6 Runtime mesh update when tunnels/rooms change (uses A2 tunnel kit)
+- [ ] M3.7 Feedback: dig dust VFX, build-complete sound, error toast with reason
+- Done when: player digs tunnels, places rooms, workers build them; invalid placement explains why
+
+---
 
 ## M4: Core gameplay (weeks 7-8)
 **TODO**
-- [ ] Level JSON schema + loader + validation tests
-- [ ] Objectives, failure conditions, star scoring
-- [ ] Queen growth, soldiers, one predator encounter
-- [ ] Colony Pulse (overlay, boost, cost, cooldown)
-- [ ] Pause, level result screen
+- [ ] M4.1 Level JSON schema (`docs/level_schema.md`) + loader + validator; invalid file gives clear error (tests)
+- [ ] M4.2 Objectives: collect N, build X, reach population, survive, time/efficiency target; optional objectives
+- [ ] M4.3 Failure conditions: queen dies, food runs out for T seconds, time limit
+- [ ] M4.4 Star scoring from objectives (pure function, tested)
+- [ ] M4.5 Queen growth: lays eggs when nursery + food conditions met; egg, larva, adult timings
+- [ ] M4.6 Soldiers + one predator (A3): spawn, approach, fight, retreat/death; defend task category
+- [ ] M4.7 Hazards for MVP levels: blocked tunnel, food shortage (confirm list with owner)
+- [ ] M4.8 Colony Pulse: cost/cooldown in data, connectivity overlay, disconnected rooms, blocked tasks, efficiency boost, HUD timer
+- [ ] M4.9 Pause menu, level briefing, level result screen
+- Done when: 3 test levels playable start to win/fail with stars
+
+---
 
 ## M5: Progression (weeks 9-10)
 **TODO**
-- [ ] World map / level select, unlocks, replay
-- [ ] Local save (atomic, versioned; failed level never corrupts progress)
-- [ ] Upgrade shop, Colony Collection, settings
-- [ ] Tutorial and hints
+- [ ] M5.1 `ProgressRepository` + `BlobStore` interface; file store with atomic write (temp + rename) and schema version; fake for tests
+- [ ] M5.2 Save rules: write only on level complete/settings change; failed or quit level never touches saved progress (test)
+- [ ] M5.3 World map / level select: 3 chapters, locked/unlocked/stars, replay
+- [ ] M5.4 Upgrade shop: basic upgrades bought with level rewards (no real-money currency)
+- [ ] M5.5 Colony Collection screen (insects and structures met so far)
+- [ ] M5.6 Settings: music, sfx, vibration, gameplay speed; persisted
+- [ ] M5.7 Tutorial: data-driven hints in level JSON, first 3 levels guided
+- [ ] M5.8 Splash and main menu
+- Done when: full flow splash, menu, map, level, result, map works offline and survives app kill
+
+---
 
 ## M6: Content (weeks 11-12)
 **TODO**
-- [ ] 15 levels (3 chapters), environment variations, animations, UI art, audio
+- [ ] M6.1 Levels 1-5 Backyard Beginnings
+- [ ] M6.2 Levels 6-10 Mushroom Forest
+- [ ] M6.3 Levels 11-15 Rocky Underground
+- [ ] M6.4 Level test: engine bot plays each level JSON headless and proves it is winnable without ads/upgrades (test)
+- [ ] M6.5 Audio: music loops x2, sfx set (generated in tool/)
+- [ ] M6.6 UI art pass: icons, buttons, panels (2D, generated)
+
+---
 
 ## M7: Optimization and QA (weeks 13-14)
 **TODO**
-- [ ] Device matrix testing, balancing pass, performance, bug fixing
+- [ ] M7.1 Device matrix (3+ phones, 2+ aspect ratios), frame-time profiling, fix hot spots
+- [ ] M7.2 Asset budgets audit (tris, textures, draw calls), LOD or mesh merge where needed
+- [ ] M7.3 Balancing pass on all 15 levels (data only)
+- [ ] M7.4 Integration tests for main flows; bug fixing
+
+---
 
 ## M8: Release prep (weeks 15-16)
 **TODO**
-- [ ] Ads service (test ids, opt-in rewarded only) if kept in MVP
-- [ ] Signing, R8, privacy policy, store listing assets, closed testing
+- [ ] M8.1 Ads (if kept): `AdsService` + fake, test ids only, rewarded opt-in, reward on completion callback
+- [ ] M8.2 Signing from key.properties (not committed), R8 keep rules, versioning
+- [ ] M8.3 Privacy policy page, store listing text, screenshots, feature graphic
+- [ ] M8.4 Closed testing track, crash-free check, final fixes
+
+---
+
+# 3D asset track
+
+Rules: every asset is made by code in `tool/` (ADR-0003), output committed to `assets/models/` as `.glb`, rerun by `bash scripts/gen_assets.sh`. Low-poly, flat-shaded, one shared 256x256 palette texture per scene (UVs point at palette swatches) so most meshes share one material.
+
+Budgets (check in M1.7, tune in M7.2):
+| Asset kind | Triangles | Bones | Notes |
+|---|---|---|---|
+| Ant (worker/soldier) | ≤ 800 | ≤ 16 | 30-60 on screen |
+| Queen | ≤ 1500 | ≤ 20 | 1 per level |
+| Predator | ≤ 2000 | ≤ 24 | 1-3 on screen |
+| Resource prop | ≤ 300 | 0 | many |
+| Room / tunnel piece | ≤ 500 | 0 | merged per chunk |
+| Environment prop | ≤ 600 | 0 | |
+
+## A0: Asset pipeline (weeks 1-2, needed by M1.5)
+**TODO**
+- [ ] A0.1 Owner decision (ADR-0003): generator = pure Dart GLB writer in `tool/` vs scripted headless Blender (pinned version). Recommendation: pure Dart (no install, deterministic, agents can run it)
+- [ ] A0.2 `tool/models/`: mesh builder (box, cylinder, sphere, capsule, extrude, merge, flat normals, palette UVs)
+- [ ] A0.3 GLB writer: nodes, meshes, skin (joints, inverse bind matrices), animations (translation/rotation channels, linear)
+- [ ] A0.4 Palette texture generator (`assets/models/palette.png`) + swatch name constants shared with code
+- [ ] A0.5 Verification: tool test loads each GLB back with `flame_3d` parser (or a glTF validator) and checks tri/bone budgets
+- [ ] A0.6 `scripts/gen_assets.sh` runs the model generator; CI-style check fails if committed GLBs are stale
+- Done when: a generated test GLB (cube with 2-bone wave animation) loads and animates in the M1 prototype
+
+## A1: Ants (weeks 1-4, needed by M1.5, M2.8)
+**TODO**
+- [ ] A1.1 Worker rig: head, thorax, abdomen, 6 legs x 2 segments, antennae, mandibles (≤ 16 bones)
+- [ ] A1.2 Worker animations: idle, walk (tripod gait), carry (item socket on mandibles), dig, build, deliver
+- [ ] A1.3 Soldier: worker rig with bigger head/mandibles; extra anims: attack, hit, die
+- [ ] A1.4 Queen: larger abdomen, wings stubs; anims: idle, lay egg
+- [ ] A1.5 Brood: egg, larva (wiggle anim), pupa
+- [ ] A1.6 Carried-item sockets: named node `socket_mandible` used by code to attach resource props
+- Done when: all ant GLBs pass budget check, animations play by name in-game
+
+## A2: World kit (weeks 3-6, needed by M1.2, M3.6)
+**TODO**
+- [ ] A2.1 Terrain blocks: soil (3 shades by depth), rock, surface grass, edge/cliff pieces
+- [ ] A2.2 Tunnel kit: straight, corner, T, cross, dead end, ramp to surface (auto-tiled from grid neighbours)
+- [ ] A2.3 Room shells: storage, nursery, queen chamber, barracks (floor + walls + identifying props, readable at small size)
+- [ ] A2.4 Construction stages: dig marker, scaffold/partial, complete
+- [ ] A2.5 Surface props chapter 1: grass tufts, pebbles, leaves, flower stems
+- Done when: test map built only from kit pieces looks coherent; chunk merge works with them
+
+## A3: Resources, predator, effects (weeks 5-8, needed by M2.4, M4.6, M4.8)
+**TODO**
+- [ ] A3.1 Resource props: food (crumb, seed, berry), wood (twig), leaf, amber (glowing), plus small carried versions
+- [ ] A3.2 Resource node states: full, half, depleted
+- [ ] A3.3 Predator (spider or beetle, owner picks): walk, attack, hit, die
+- [ ] A3.4 Effects meshes: Colony Pulse ring/wave, selection ring, blob shadow quad, dig dust puff, route highlight strip
+- Done when: all props/predator pass budgets and render in a test level
+
+## A4: Chapter environments (weeks 11-12, needed by M6)
+**TODO**
+- [ ] A4.1 Chapter 2 Mushroom Forest: mushrooms (3 sizes), moss, spore particles, palette variant
+- [ ] A4.2 Chapter 3 Rocky Underground: boulders, crystals, root tangles, palette variant
+- [ ] A4.3 Fallback if schedule slips: palette swap + prop swap of chapter 1 kit only (BRD allows reuse)
+
+## A5: 2D art and audio (weeks 9-12, needed by M5, M6)
+**TODO**
+- [ ] A5.1 App icon, splash art (rendered from 3D models in a headless scene or drawn in code)
+- [ ] A5.2 HUD icons: 4 resources, 6 task categories, Colony Pulse, pause, build items
+- [ ] A5.3 Insect/structure portraits for Colony Collection and briefing (render-to-image)
+- [ ] A5.4 Audio generator: sfx (dig, deliver, build done, pulse, alarm, win, lose, UI tap), 2 music loops
+
+## A6: Asset QA (weeks 13-14)
+**TODO**
+- [ ] A6.1 Readability check at smallest supported screen: every insect/room/resource tellable apart (also in greyscale)
+- [ ] A6.2 Budget and draw-call audit with M7.2; fix outliers
