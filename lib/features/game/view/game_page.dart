@@ -205,26 +205,29 @@ class _GameViewState extends State<GameView> {
                     alignment: Alignment.topLeft,
                     child: Padding(
                       padding: const EdgeInsets.all(8),
-                      child: BlocBuilder<SimulationCubit, SimulationState>(
-                        buildWhen: (a, b) =>
-                            a.primary != b.primary ||
-                            a.optional != b.optional ||
-                            a.seconds.floor() != b.seconds.floor(),
-                        builder: (context, s) => ObjectivesPanel(
-                          level: widget.page.level,
-                          primary: s.primary,
-                          optional: s.optional,
-                          seconds: s.seconds,
-                        ),
+                      // Hints sit under the objectives: centred at the top
+                      // they ran under the resource bar (seen on the
+                      // emulator).
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          BlocBuilder<SimulationCubit, SimulationState>(
+                            buildWhen: (a, b) =>
+                                a.primary != b.primary ||
+                                a.optional != b.optional ||
+                                a.seconds.floor() != b.seconds.floor(),
+                            builder: (context, s) => ObjectivesPanel(
+                              level: widget.page.level,
+                              primary: s.primary,
+                              optional: s.optional,
+                              seconds: s.seconds,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          HintBanner(hints: widget.page.level.hints),
+                        ],
                       ),
-                    ),
-                  ),
-                if (!widget.page.sandbox)
-                  Align(
-                    alignment: Alignment.topCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: HintBanner(hints: widget.page.level.hints),
                     ),
                   ),
                 if (widget.page.sandbox)

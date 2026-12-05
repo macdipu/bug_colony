@@ -18,25 +18,35 @@ class _HintBannerState extends State<HintBanner> {
     if (_index >= widget.hints.length) return const SizedBox.shrink();
     return GestureDetector(
       onTap: () => setState(() => _index++),
-      child: Card(
-        color: Colors.amber.shade100,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          // Dark ink set explicitly: the app runs a dark theme, whose
-          // light default text vanished on this pale card.
-          child: IconTheme.merge(
-            data: const IconThemeData(color: Colors.black87),
-            child: DefaultTextStyle.merge(
-              style: const TextStyle(color: Colors.black87),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.lightbulb, size: 18),
-                  const SizedBox(width: 8),
-                  Text(widget.hints[_index], key: const Key('hint_text')),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.close, size: 16),
-                ],
+      // Capped and wrapping: long hints ran under the resource bar and
+      // were cut off (seen on the emulator).
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: Card(
+          color: Colors.amber.shade100,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            // Dark ink set explicitly: the app runs a dark theme, whose
+            // light default text vanished on this pale card.
+            child: IconTheme.merge(
+              data: const IconThemeData(color: Colors.black87),
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(color: Colors.black87),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.lightbulb, size: 18),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        widget.hints[_index],
+                        key: const Key('hint_text'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.close, size: 16),
+                  ],
+                ),
               ),
             ),
           ),
