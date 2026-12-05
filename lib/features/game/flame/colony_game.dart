@@ -16,6 +16,8 @@ import 'package:bug_colony/features/game/flame/predators/predators_layer.dart';
 import 'package:bug_colony/features/game/flame/resources/resource_node_component.dart';
 import 'package:bug_colony/features/game/flame/world/cell_highlight_component.dart';
 import 'package:bug_colony/features/game/flame/world/colony_grid_component.dart';
+import 'package:bug_colony/features/game/flame/world/decor_layer.dart';
+import 'package:bug_colony/features/game/flame/world/decor_scatter.dart';
 import 'package:flame_3d/camera.dart';
 import 'package:flame_3d/components.dart';
 import 'package:flame_3d/game.dart';
@@ -56,6 +58,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
   late final PredatorsLayer _predators = PredatorsLayer(cubit: cubit);
   late final PulseOverlay _pulse = PulseOverlay(cubit: cubit);
   late final DustLayer _dust = DustLayer(cubit: cubit);
+  late final DecorLayer _decor = DecorLayer(cubit: cubit);
   final Component3D _level = _Group();
 
   /// Selected cell, for the HUD.
@@ -108,6 +111,10 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     for (final type in ResourceType.values) {
       _pileModels[type] = await _loadModel('${type.name}_pile');
     }
+    for (final kind in DecorKind.values) {
+      final model = await _loadModel(kind.model);
+      if (model != null) _decor.models[kind] = model;
+    }
     final cx = cubit.grid.width / 2;
     final cz = cubit.grid.height / 2;
     await world.addAll([
@@ -120,6 +127,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
         intensity: 1800,
       ),
       _level,
+      _decor,
       _orders,
       _pulse,
       _brood,
@@ -151,6 +159,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
   Future<void> restart(LevelSession Function() factory) async {
     cubit.restart(factory);
     _ants.rebuild();
+    _decor.rebuild();
     await _buildLevel();
   }
 
@@ -158,6 +167,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
   Future<void> reset() async {
     cubit.reset();
     _ants.rebuild();
+    _decor.rebuild();
     await _buildLevel();
   }
 

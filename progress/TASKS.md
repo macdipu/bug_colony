@@ -175,7 +175,7 @@ Budgets (check in M1.7, tune in M7.2):
 - [ ] A2.2 Tunnel kit: straight, corner, T, cross, dead end, ramp to surface (auto-tiled from grid neighbours)
 - [ ] A2.3 Room shells: storage, nursery, queen chamber, barracks (floor + walls + identifying props, readable at small size)
 - [ ] A2.4 Construction stages: dig marker, scaffold/partial, complete
-- [ ] A2.5 Surface props chapter 1: grass tufts, pebbles, leaves, flower stems
+- [x] A2.5 Surface props chapter 1: grass tufts, pebbles, leaves, flower stems. grass_tuft (56 tris), pebbles (144), daisy (172); DecorLayer scatters them deterministically on open surface cells, off cell centres and resource cells; leaves covered by leaves_pile. Not yet seen on a device
 - Done when: test map built only from kit pieces looks coherent; chunk merge works with them
 
 ## A3: Resources, predator, effects (weeks 5-8, needed by M2.4, M4.6, M4.8)

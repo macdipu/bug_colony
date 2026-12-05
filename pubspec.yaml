@@ -74,6 +74,9 @@ flutter:
     - assets/models/wood_pile.glb
     - assets/models/leaves_pile.glb
     - assets/models/amber_pile.glb
+    - assets/models/grass_tuft.glb
+    - assets/models/pebbles.glb
+    - assets/models/daisy.glb
     - assets/levels/
     - assets/audio/
 
