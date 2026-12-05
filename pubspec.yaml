@@ -92,6 +92,7 @@ flutter:
     - assets/models/carried_amber.glb
     - assets/levels/
     - assets/audio/
+    - assets/portraits/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

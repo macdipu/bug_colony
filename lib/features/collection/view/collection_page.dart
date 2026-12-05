@@ -1,4 +1,5 @@
 import 'package:bug_colony/features/collection/data/collection_entry.dart';
+import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/levels/data/level_repository.dart';
 import 'package:bug_colony/features/progress/cubit/progress_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -67,7 +68,10 @@ class _Card extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(met ? entry.icon : Icons.help_outline),
+                if (met)
+                  Portrait(id: entry.id, fallback: entry.icon)
+                else
+                  const Icon(Icons.help_outline, size: 40),
                 const SizedBox(width: 8),
                 Text(met ? entry.title : '???', style: theme.titleMedium),
               ],

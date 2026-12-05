@@ -1,9 +1,11 @@
+import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/game/flame/resources/resource_meshes.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Colony stock: one chip per resource, with an icon shape per type so it
-/// reads without colour (GAME_DESIGN §10).
+/// Colony stock: one chip per resource, with a rendered pile per type
+/// whose shape reads without colour (GAME_DESIGN §10); the icons are the
+/// fallback.
 class ResourceBar extends StatelessWidget {
   const ResourceBar({required this.inventory, super.key});
 
@@ -24,7 +26,12 @@ class ResourceBar extends StatelessWidget {
         for (final type in ResourceType.values)
           Chip(
             key: Key('resource_${type.name}'),
-            avatar: Icon(icons[type], color: ResourceMeshes.colors[type]),
+            avatar: Portrait(
+              id: type.name,
+              fallback: icons[type]!,
+              size: 22,
+              color: ResourceMeshes.colors[type],
+            ),
             label: Text('${inventory[type]}'),
             visualDensity: VisualDensity.compact,
           ),

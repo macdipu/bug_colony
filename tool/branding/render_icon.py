@@ -10,12 +10,15 @@ Run through scripts/gen_branding.sh. EEVEE output can differ in the last
 bit between GPUs, so the PNGs are committed and only rerun on art changes.
 """
 
-import math
 import os
+import sys
 
 import bpy
 import numpy as np
-from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import render_lib  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GLB = os.path.join(ROOT, "assets", "models", "worker_ant.glb")
@@ -30,58 +33,7 @@ EDGE = np.array([0.36, 0.62, 0.25])
 
 
 def render_ant(path, fill):
-    """Transparent render of the ant's 3/4 face; fill = share of frame."""
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=GLB)
-    scene = bpy.context.scene
-    for img in bpy.data.images:
-        img.colorspace_settings.name = "Non-Color"
-    # Bounds from posed vertices: skinned objects' bound_box is unreliable.
-    deps = bpy.context.evaluated_depsgraph_get()
-    pts = []
-    for obj in scene.objects:
-        # Skip importer bone-shape helpers: only the skinned ant counts.
-        if obj.type == "MESH" and obj.find_armature():
-            ev = obj.evaluated_get(deps)
-            pts += [ev.matrix_world @ v.co for v in ev.to_mesh().vertices]
-            ev.to_mesh_clear()
-    mins = Vector([min(p[i] for p in pts) for i in range(3)])
-    maxs = Vector([max(p[i] for p in pts) for i in range(3)])
-    centre = (mins + maxs) / 2
-    radius = (maxs - mins).length / 2
-
-    cam_data = bpy.data.cameras.new("cam")
-    cam_data.type = "ORTHO"
-    cam_data.ortho_scale = radius * 2 / fill
-    cam = bpy.data.objects.new("cam", cam_data)
-    scene.collection.objects.link(cam)
-    # The ant faces +X: look from front-right, a little above, so the face
-    # and mandibles lead.
-    d = Vector((math.cos(math.radians(-35)), math.sin(math.radians(-35)), 0.6))
-    cam.location = centre + d.normalized() * radius * 4
-    cam.rotation_euler = (centre - cam.location).to_track_quat("-Z", "Y").to_euler()
-    scene.camera = cam
-
-    for energy, rot in ((4.0, (40, 10, -40)), (1.2, (60, 0, 140))):
-        sun_data = bpy.data.lights.new("sun", "SUN")
-        sun_data.energy = energy
-        sun = bpy.data.objects.new("sun", sun_data)
-        sun.rotation_euler = tuple(math.radians(a) for a in rot)
-        scene.collection.objects.link(sun)
-    world = bpy.data.worlds.new("w")
-    world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.9, 0.85, 0.7, 1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.9
-    scene.world = world
-
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
-    scene.render.resolution_x = SIZE
-    scene.render.resolution_y = SIZE
-    scene.render.film_transparent = True
-    scene.view_settings.view_transform = "Standard"
-    scene.render.image_settings.color_mode = "RGBA"
-    scene.render.filepath = path
-    bpy.ops.render.render(write_still=True)
+    render_lib.render(GLB, path, SIZE, fill)
 
 
 def load(path):
