@@ -13,6 +13,7 @@ import 'package:bug_colony/features/game/flame/camera/iso_camera_rig.dart';
 import 'package:bug_colony/features/game/flame/colony/brood_layer.dart';
 import 'package:bug_colony/features/game/flame/colony/dust_layer.dart';
 import 'package:bug_colony/features/game/flame/colony/pulse_overlay.dart';
+import 'package:bug_colony/features/game/flame/colony/pulse_wave.dart';
 import 'package:bug_colony/features/game/flame/predators/predators_layer.dart';
 import 'package:bug_colony/features/game/flame/resources/resource_node_component.dart';
 import 'package:bug_colony/features/game/flame/world/cell_highlight_component.dart';
@@ -60,6 +61,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
   late final PredatorsLayer _predators = PredatorsLayer(cubit: cubit);
   late final PulseOverlay _pulse = PulseOverlay(cubit: cubit);
   late final DustLayer _dust = DustLayer(cubit: cubit);
+  late final PulseWave _wave = PulseWave(cubit: cubit);
   late final DecorLayer _decor = DecorLayer(cubit: cubit);
   late final RoomsLayer _rooms = RoomsLayer(cubit: cubit);
   final Component3D _level = _Group();
@@ -140,6 +142,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
       _rooms,
       _orders,
       _pulse,
+      _wave,
       _brood,
       _highlight..select(null, cubit.grid),
       _footprint..hide(),
