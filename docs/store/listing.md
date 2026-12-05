@@ -54,5 +54,5 @@ No data collected, no data shared. Progress is stored only on the device.
 
 ## Graphics checklist
 - [x] App icon 512 x 512: scale `assets/branding/icon_1024.png`
-- [ ] Feature graphic 1024 x 500 (render from the models)
+- [x] Feature graphic 1024 x 500: `assets/branding/feature_graphic.png` (tool/branding/render_feature.py)
 - [ ] Phone screenshots, landscape, at least 2 (needs a device or emulator)
