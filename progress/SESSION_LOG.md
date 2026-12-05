@@ -9,3 +9,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-05 08:02 · machine: chowdhury · branch: main@8270cff
 - **Summary:** App runs levels through LevelSession: level select, objectives panel, hints, pause, result card with retry/next; sandbox kept for stress test
 - **Next:** M4.9 briefing card, then M4.5 queen growth (brood, population objective, food failure)
+
+### 2026-12-05 13:51 · machine: chowdhury · branch: main@b144f5e
+- **Summary:** Assets: brood, resource piles, soldier (defenders swap model), surface decor for 3 chapters, room dressing, app icon; supply-drop rewarded ad behind AdsService (NoAdsService default); dig dust, spores, chapter terrain palettes
+- **Next:** Device check of new visuals (M1.8); owner: ad SDK decision + hazard list; next code: A3.1 carried GLBs, A2.1/A2.2 terrain and tunnel kit, A5.2 HUD icons
