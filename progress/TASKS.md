@@ -70,7 +70,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [x] M3.4 Room types MVP: storage (deliveries), nursery (brood), queen chamber (faster laying), barracks (defender damage); levels limit rooms via `structures` (engine-enforced)
 - [x] M3.5 Build menu UI (tap to preview, tap again to build; invalid = red + X + reason text) + placement preview ghost: valid/invalid shown by colour and icon/pattern (not colour alone)
 - [ ] M3.6 Runtime mesh update when tunnels/rooms change (done with code-built blocks; A2 tunnel kit swap open)
-- [ ] M3.7 Feedback: error/ok banner with reason (done); event sounds incl. build-complete (done); dig dust VFX (open)
+- [x] M3.7 Feedback: error/ok banner with reason (done); event sounds incl. build-complete (done); dig dust VFX (done: pooled DustLayer puff when a dig order completes; not yet seen on a device)
 - Done when: player digs tunnels, places rooms, workers build them; invalid placement explains why
 
 ---

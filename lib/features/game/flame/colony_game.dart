@@ -10,6 +10,7 @@ import 'package:bug_colony/features/game/flame/build/orders_layer.dart';
 import 'package:bug_colony/features/game/flame/camera/colony_camera.dart';
 import 'package:bug_colony/features/game/flame/camera/iso_camera_rig.dart';
 import 'package:bug_colony/features/game/flame/colony/brood_layer.dart';
+import 'package:bug_colony/features/game/flame/colony/dust_layer.dart';
 import 'package:bug_colony/features/game/flame/colony/pulse_overlay.dart';
 import 'package:bug_colony/features/game/flame/predators/predators_layer.dart';
 import 'package:bug_colony/features/game/flame/resources/resource_node_component.dart';
@@ -54,6 +55,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
   late final BroodLayer _brood = BroodLayer(cubit: cubit);
   late final PredatorsLayer _predators = PredatorsLayer(cubit: cubit);
   late final PulseOverlay _pulse = PulseOverlay(cubit: cubit);
+  late final DustLayer _dust = DustLayer(cubit: cubit);
   final Component3D _level = _Group();
 
   /// Selected cell, for the HUD.
@@ -125,6 +127,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
       _footprint..hide(),
       _ants,
       _predators,
+      _dust,
     ]);
     await _buildLevel();
     _buildSub = build.stream.listen(_showBuildState);
