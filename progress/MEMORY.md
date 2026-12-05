@@ -16,6 +16,9 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Blender 4.5.10 LTS installed at C:/Program Files/Blender Foundation/Blender 4.5/ (machine chowdhury). Set BLENDER=... elsewhere.
 - Gestures come from a Flutter GestureDetector around GameWidget (Flame TapDetector is deprecated and conflicts with scale).
 - web/ target exists only for local visual checks (flutter run -d chrome); flame_3d web uses WebGPU and is experimental.
+- flame_3d 0.3.2 keyframe sampler throws "This should never happen" when the animation clock equals a clip's last key time exactly. The throw happens mid-flush and leaves the render context broken, so the whole 3D scene went blank for the rest of the level while the HUD kept running (intermittent, seen on the emulator). Every animated model therefore uses AnimatedModelComponent, which skips the model for that frame. Statics never sample, so plain ModelComponent is fine for them.
+- logcat on the emulator rotates quickly (audio codec spam), so read it right after a repro: `adb logcat -d | grep "I flutter"`.
+- Emulator testing: launch with `adb shell am start -n com.chowdhuryelab.bug_colony/.MainActivity`, not `monkey ... 1` (monkey injects one random input, which once fired the pulse).
 
 ## Decisions
 - 3D assets: Python scripts in pinned headless Blender export .glb (ADR-0003). Look "toy diorama" low-poly. Predator: spider.

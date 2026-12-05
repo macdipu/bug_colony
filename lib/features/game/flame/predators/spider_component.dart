@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:bug_colony/features/game/flame/ants/ant_meshes.dart';
+import 'package:bug_colony/features/game/flame/model/animated_model_component.dart';
 import 'package:bug_colony/features/game/flame/predators/spider_meshes.dart';
 import 'package:flame_3d/components.dart';
 import 'package:flame_3d/game.dart';
@@ -10,13 +11,13 @@ import 'package:flame_3d/model.dart';
 /// generated spider GLB when given, else primitive meshes.
 class SpiderComponent extends Component3D {
   factory SpiderComponent({Model? model}) => SpiderComponent._(
-    model: model == null ? null : ModelComponent(model: model),
+    model: model == null ? null : AnimatedModelComponent(model: model),
     legsA: model == null ? MeshComponent(mesh: SpiderMeshes.legsA) : null,
     legsB: model == null ? MeshComponent(mesh: SpiderMeshes.legsB) : null,
   );
 
   SpiderComponent._({
-    required ModelComponent? model,
+    required AnimatedModelComponent? model,
     required MeshComponent? legsA,
     required MeshComponent? legsB,
   }) : _model = model,
@@ -32,7 +33,7 @@ class SpiderComponent extends Component3D {
          ],
        );
 
-  final ModelComponent? _model;
+  final AnimatedModelComponent? _model;
   final MeshComponent? _legsA;
   final MeshComponent? _legsB;
 

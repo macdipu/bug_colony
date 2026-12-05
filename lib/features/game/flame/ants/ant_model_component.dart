@@ -1,4 +1,4 @@
-import 'package:flame_3d/model.dart';
+import 'package:bug_colony/features/game/flame/model/animated_model_component.dart';
 
 /// Clips the worker and soldier GLBs share (tool/models/assets/
 /// worker_ant.py, soldier_ant.py); each model also has its own extras.
@@ -12,7 +12,7 @@ abstract final class AntClips {
 
 /// GLB ant with clip switching that only restarts on change, and a
 /// playback rate (flame_3d plays clips at 1x only).
-class AntModelComponent extends ModelComponent {
+class AntModelComponent extends AnimatedModelComponent {
   AntModelComponent({required super.model, this.playbackRate = 1});
 
   /// Speeds clips up or down; walk cycles should match ground speed.

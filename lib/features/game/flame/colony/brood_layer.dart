@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:bug_colony/features/game/cubit/simulation_cubit.dart';
 import 'package:bug_colony/features/game/flame/ants/ant_meshes.dart';
 import 'package:bug_colony/features/game/flame/colony/brood_meshes.dart';
+import 'package:bug_colony/features/game/flame/model/animated_model_component.dart';
 import 'package:flame_3d/components.dart';
 import 'package:flame_3d/game.dart';
 import 'package:flame_3d/model.dart';
@@ -59,7 +60,7 @@ class BroodLayer extends Component3D {
         rotation: rotation,
       );
     }
-    final figure = ModelComponent(
+    final figure = AnimatedModelComponent(
       model: model,
       position: position,
       rotation: rotation,
@@ -81,7 +82,7 @@ class BroodLayer extends Component3D {
       children: [
         MeshComponent(mesh: AntMeshes.shadow),
         if (model != null)
-          ModelComponent(model: model)..playAnimationByName('idle')
+          AnimatedModelComponent(model: model)..playAnimationByName('idle')
         else ...[
           MeshComponent(mesh: AntMeshes.body),
           MeshComponent(mesh: AntMeshes.legsA),
