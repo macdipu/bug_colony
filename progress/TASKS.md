@@ -83,7 +83,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [x] M4.4 Star scoring from objectives (pure function, tested)
 - [x] M4.5 Queen growth: lays eggs when nursery + food conditions met; egg, larva, adult timings (larvae need nursery-worker feeding; cap `maxPopulation`; primitive queen/egg/larva render; level 1-4 teaches it)
 - [x] M4.6 Soldiers + one predator (A3): spawn, approach, fight, retreat/death; defend task category (defend-share workers act as soldiers, barracks add damage, `repel` objective, primitive spider until A3.3, level 1-5)
-- [ ] M4.7 Hazards for MVP levels: blocked tunnel, food shortage (confirm list with owner)
+- [ ] M4.7 Hazards for MVP levels: blocked tunnel, food shortage (confirm list with owner). Built: `caveIns` (blocked tunnel) and `starveSeconds` (food shortage); waiting on owner to confirm the list
 - [x] M4.8 Colony Pulse: cost/cooldown in data, connectivity overlay, disconnected rooms, blocked tasks, efficiency boost, HUD timer
 - [x] M4.9 Pause menu, level briefing, level result screen (+ hint banner)
 - Done when: 3 test levels playable start to win/fail with stars

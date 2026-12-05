@@ -21,6 +21,7 @@ Levels live in `assets/levels/<id>.json`, parsed by `LevelDefinition.fromJson` i
 | `queen` | [x, y] | no | Queen's room cell. Enables eggs (cost food, need a built nursery connected to the core), larvae (need nursery-worker feeding) and new workers |
 | `starveSeconds` | int | no | Lose when food stays at 0 this long. Needs `queen` |
 | `predators` | object[] | no | Spider attacks: `spawn` [x, y] on a walkable cell, `atSeconds`, optional `health` (40). It walks to the queen (or raids storage without one), bites ants within one cell, retreats at 30% health. Reaching the queen loses the level |
+| `caveIns` | object[] | no | Hazard: `atSeconds` and `cells` ([x, y][]) of tunnels that fill with soil. Ants inside step out; loaded ants cut off from storage dig their way back |
 | `pulse` | object | no | Colony Pulse tuning: `foodCost` (3), `cooldownSeconds` (60), `boostSeconds` (15), `boostPercent` (50) |
 | `rewardAmber` | int | no | Amber granted on first win |
 | `hints` | string[] | no | Tutorial lines shown in order |

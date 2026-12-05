@@ -105,6 +105,17 @@ List<String> validateLevel(LevelDefinition level) {
     }
     if (p.health <= 0) errors.add('predator ${i + 1}: health must be positive');
   }
+  for (final (i, c) in level.caveIns.indexed) {
+    for (final cell in c.cells) {
+      if (!grid.contains(cell) || grid[cell] != CellType.tunnel) {
+        errors.add('cave-in ${i + 1}: $cell is not a tunnel');
+      }
+    }
+    final limit = level.timeLimitSeconds;
+    if (limit != null && c.atSeconds >= limit) {
+      errors.add('cave-in ${i + 1} happens after the time limit');
+    }
+  }
   if (level.starveSeconds != null && queen == null) {
     errors.add('starveSeconds needs a queen');
   }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:game_engine/src/build/structure_type.dart';
+import 'package:game_engine/src/colony/cave_in.dart';
 import 'package:game_engine/src/colony/predator.dart';
 import 'package:game_engine/src/grid/colony_grid.dart';
 import 'package:game_engine/src/grid/grid_pos.dart';
@@ -32,6 +33,7 @@ class LevelDefinition {
     this.starveSeconds,
     this.predators = const [],
     this.config = const SimConfig(),
+    this.caveIns = const [],
     this.rewardAmber = 0,
     this.hints = const [],
     this.seed = 1,
@@ -77,6 +79,10 @@ class LevelDefinition {
       timeLimitSeconds: json['timeLimitSeconds'] as int?,
       queen: json['queen'] == null ? null : pos(json['queen']),
       starveSeconds: json['starveSeconds'] as int?,
+      caveIns: [
+        for (final c in list('caveIns'))
+          CaveIn.fromJson(c! as Map<String, Object?>),
+      ],
       config: _pulseConfig(json['pulse'] as Map<String, Object?>?),
       predators: [
         for (final p in list('predators'))
@@ -135,6 +141,9 @@ class LevelDefinition {
   /// Simulation balancing; levels may tune the Colony Pulse with `pulse`.
   final SimConfig config;
 
+  /// Timed tunnel collapses (hazard).
+  final List<CaveIn> caveIns;
+
   static SimConfig _pulseConfig(Map<String, Object?>? json) {
     if (json == null) return const SimConfig();
     const d = SimConfig();
@@ -169,6 +178,7 @@ class LevelDefinition {
       queen: queen,
       predators: predators,
       config: config,
+      caveIns: caveIns,
       seed: seed,
     );
   }

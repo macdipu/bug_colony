@@ -2,6 +2,7 @@ import 'package:game_engine/src/build/placement.dart';
 import 'package:game_engine/src/build/structure.dart';
 import 'package:game_engine/src/build/structure_type.dart';
 import 'package:game_engine/src/colony/brood.dart';
+import 'package:game_engine/src/colony/cave_in.dart';
 import 'package:game_engine/src/colony/predator.dart';
 import 'package:game_engine/src/colony/pulse.dart';
 import 'package:game_engine/src/grid/cell_type.dart';
@@ -35,9 +36,12 @@ class Simulation {
     Inventory inventory = Inventory.empty,
     this.queen,
     List<PredatorSpec> predators = const [],
+    List<CaveIn> caveIns = const [],
     this.config = const SimConfig(),
     int seed = 1,
-  }) : _queenAlive = queen != null,
+  }) : _caveIns = List.of(caveIns)
+         ..sort((a, b) => a.atSeconds.compareTo(b.atSeconds)),
+       _queenAlive = queen != null,
        _nextWorkerId = workerStarts.length,
        _predators = [
          for (final (i, p) in predators.indexed)
@@ -83,6 +87,9 @@ class Simulation {
   final List<Structure> _structures = [];
 
   final List<Predator> _predators;
+
+  /// Pending cave-ins, earliest first.
+  final List<CaveIn> _caveIns;
   bool _queenAlive;
   int _nextWorkerId;
   int _repelled = 0;
@@ -301,6 +308,38 @@ class Simulation {
     }
     _tickPredators();
     _tickColony();
+    _tickCaveIns();
+  }
+
+  void _tickCaveIns() {
+    while (_caveIns.isNotEmpty &&
+        _tick >= _caveIns.first.atSeconds * config.ticksPerSecond) {
+      _caveIns.removeAt(0).cells.forEach(_collapse);
+    }
+  }
+
+  /// Fills a tunnel cell with soil. Ants inside step out to a free
+  /// neighbour and re-plan; a cell with no way out stays open.
+  void _collapse(GridPos cell) {
+    if (!grid.contains(cell) || grid[cell] != CellType.tunnel) return;
+    final escape = GridPos.directions
+        .map((d) => cell + d)
+        .where(grid.isWalkable)
+        .firstOrNull;
+    final inside = _workers.where((w) => w.cell == cell).toList();
+    if (inside.isNotEmpty && escape == null) return;
+    grid[cell] = CellType.soil;
+    for (final w in inside) {
+      _abandon(w);
+      w.cell = escape!;
+    }
+    for (final p in _predators) {
+      if (p.cell == cell && escape != null) {
+        p
+          ..cell = escape
+          ..setPath(const []);
+      }
+    }
   }
 
   void _tickPredators() {
@@ -555,6 +594,10 @@ class Simulation {
         w
           ..state = WorkerState.toStorage
           ..setPath(path);
+      } else if (!_startDig(w)) {
+        // Cut off from storage (cave-in): dig, keeping the load, so the
+        // way home can open again.
+        _startBuild(w);
       }
       return;
     }
@@ -567,17 +610,20 @@ class Simulation {
     if (active.isEmpty) return;
     final wanted = priorities.split(_workers.length, active);
     final busy = _countByCategory();
-    // Category with the biggest shortfall; enum order breaks ties.
-    TaskCategory? best;
-    var bestGap = 0;
-    for (final c in TaskCategory.values) {
-      final gap = wanted[c]! - busy[c]!;
-      if (gap > bestGap) {
-        best = c;
-        bestGap = gap;
-      }
+    // Biggest shortfall first (enum order breaks ties). Then any other
+    // active category, so work nobody can reach never idles the colony.
+    final short = [
+      for (final c in TaskCategory.values)
+        if (wanted[c]! - busy[c]! > 0) c,
+    ]..sort((x, y) => (wanted[y]! - busy[y]!).compareTo(wanted[x]! - busy[x]!));
+    for (final c in [...short, ...TaskCategory.values.where(active.contains)]) {
+      _start(w, c);
+      if (w.state != WorkerState.idle) return;
     }
-    switch (best) {
+  }
+
+  void _start(Worker w, TaskCategory c) {
+    switch (c) {
       case TaskCategory.gather:
         _startGather(w);
       case TaskCategory.construct:
@@ -586,15 +632,9 @@ class Simulation {
         _startFeed(w);
       case TaskCategory.defend:
         _startDefend(w);
-      case _:
+      case TaskCategory.transport:
+      case TaskCategory.explore:
         break;
-    }
-    // Unreachable construct work must not idle the colony: fall back to
-    // gathering until a route opens.
-    if (w.state == WorkerState.idle &&
-        best != TaskCategory.gather &&
-        active.contains(TaskCategory.gather)) {
-      _startGather(w);
     }
   }
 
