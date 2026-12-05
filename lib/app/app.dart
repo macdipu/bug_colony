@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bug_colony/features/ads/ads_service.dart';
 import 'package:bug_colony/features/audio/audio_service.dart';
 import 'package:bug_colony/features/audio/flame_audio_service.dart';
 import 'package:bug_colony/features/levels/data/level_repository.dart';
@@ -13,7 +14,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class App extends StatelessWidget {
-  const App({required this.store, this.levels, this.audio, super.key});
+  const App({
+    required this.store,
+    this.levels,
+    this.audio,
+    this.ads,
+    super.key,
+  });
 
   /// Where progress is saved (a file store on device, memory in tests).
   final BlobStore store;
@@ -24,6 +31,9 @@ class App extends StatelessWidget {
   /// Overrides real audio (tests).
   final AudioService? audio;
 
+  /// Rewarded ads; none until an ad SDK is chosen (M8.1).
+  final AdsService? ads;
+
   @override
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
@@ -32,6 +42,9 @@ class App extends StatelessWidget {
           create: (_) => levels ?? AssetLevelRepository(),
         ),
         RepositoryProvider(create: (_) => ProgressRepository(store)),
+        RepositoryProvider<AdsService>(
+          create: (_) => ads ?? const NoAdsService(),
+        ),
         RepositoryProvider<AudioService>(
           create: (_) {
             final service = audio ?? FlameAudioService();

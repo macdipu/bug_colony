@@ -126,7 +126,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 
 ## M8: Release prep (weeks 15-16)
 **TODO**
-- [ ] M8.1 Ads (if kept): `AdsService` + fake, test ids only, rewarded opt-in, reward on completion callback
+- [ ] M8.1 Ads (if kept): `AdsService` + fake, test ids only, rewarded opt-in, reward on completion callback. Interface, `NoAdsService` default, `FakeAdsService` and the supply-drop placement done; ad SDK integration waits on owner decision (MEMORY.md)
 - [x] M8.2 Signing from key.properties (not committed, debug-key fallback), R8 via Flutter defaults (no custom keep rules needed yet), versioning; steps in docs/release.md. Release APK 49.4 MB
 - [ ] M8.3 Privacy policy page, store listing text, screenshots, feature graphic
 - [ ] M8.4 Closed testing track, crash-free check, final fixes

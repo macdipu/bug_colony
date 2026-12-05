@@ -24,10 +24,11 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Feature-first layout kept over the BRD's layer-first folder proposal.
 - Simulation is deterministic (fixed tick, seeded RNG) and lives only in game_engine.
 - Amber is a reward-only resource; no real-money currency packs (CLAUDE.md guardrail).
+- Ads (M8.1): `AdsService` with `NoAdsService` as the shipped default, so no ad SDK is in the app yet. One placement: supply drop (+15 food, once per attempt, game paused while the ad shows, food only on the reward callback). Adding an SDK (google_mobile_ads, test IDs only in dev, UMP consent, privacy policy) waits on the owner.
 
 ## Open questions
 - Which Blender LTS version to pin (decide when installing, A0.2).
 - FR-009 to FR-013 are missing from the BRD copy received.
 - Hazard list for MVP: which of predator, food shortage, blocked tunnel, food source loss?
-- Rewarded ads in MVP or deferred? Persistence: plain JSON file vs Hive/SQLite (lean: JSON file, atomic write).
+- Rewarded ads in MVP or deferred? Code side is ready behind `AdsService`; the owner decides on shipping an ad SDK.
 - Target low-end test device.

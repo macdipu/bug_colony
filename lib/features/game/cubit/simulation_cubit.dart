@@ -25,6 +25,7 @@ class SimulationCubit extends Cubit<SimulationState> {
         optional: s.optional,
         outcome: s.outcome,
         seconds: s.simulation.seconds,
+        supplyUsed: s.simulation.supplyUsed,
       );
 
   Simulation get _sim => _session.simulation;
@@ -85,6 +86,20 @@ class SimulationCubit extends Cubit<SimulationState> {
     }
     return result;
   }
+
+  /// Grants the supply drop after a completed rewarded ad. Returns false
+  /// if this attempt already used it.
+  bool supplyDrop() {
+    final ok = _sim.supplyDrop();
+    if (ok) {
+      _emitSim();
+      emit(state.copyWith(supplyUsed: true));
+    }
+    return ok;
+  }
+
+  /// Food the supply drop gives in this level.
+  int get supplyFood => _sim.config.supplyFood;
 
   /// Food the pulse costs in this level.
   int get pulseFoodCost => _sim.config.pulseFoodCost;

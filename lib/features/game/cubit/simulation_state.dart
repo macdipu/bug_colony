@@ -11,6 +11,7 @@ class SimulationState extends Equatable {
     this.paused = false,
     this.seconds = 0,
     this.lastPulse,
+    this.supplyUsed = false,
   });
 
   final SimSnapshot snapshot;
@@ -29,6 +30,9 @@ class SimulationState extends Equatable {
   /// Report of the most recent Colony Pulse, for the overlay.
   final PulseReport? lastPulse;
 
+  /// True once this attempt's supply drop was taken.
+  final bool supplyUsed;
+
   SimulationState copyWith({
     SimSnapshot? snapshot,
     Priorities? priorities,
@@ -38,6 +42,7 @@ class SimulationState extends Equatable {
     bool? paused,
     double? seconds,
     PulseReport? lastPulse,
+    bool? supplyUsed,
   }) => SimulationState(
     snapshot: snapshot ?? this.snapshot,
     priorities: priorities ?? this.priorities,
@@ -47,6 +52,7 @@ class SimulationState extends Equatable {
     paused: paused ?? this.paused,
     seconds: seconds ?? this.seconds,
     lastPulse: lastPulse ?? this.lastPulse,
+    supplyUsed: supplyUsed ?? this.supplyUsed,
   );
 
   @override
@@ -59,5 +65,6 @@ class SimulationState extends Equatable {
     paused,
     seconds,
     lastPulse,
+    supplyUsed,
   ];
 }

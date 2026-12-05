@@ -99,6 +99,21 @@ void main() {
     expect(cubit.ticksPerSecond, 10);
   });
 
+  test('supply drop adds food once and resets on restart', () {
+    final cubit = build();
+    final before = cubit.state.snapshot.inventory[ResourceType.food];
+    expect(cubit.state.supplyUsed, isFalse);
+    expect(cubit.supplyDrop(), isTrue);
+    expect(cubit.state.supplyUsed, isTrue);
+    expect(
+      cubit.state.snapshot.inventory[ResourceType.food],
+      before + cubit.supplyFood,
+    );
+    expect(cubit.supplyDrop(), isFalse);
+    cubit.reset();
+    expect(cubit.state.supplyUsed, isFalse, reason: 'a new attempt');
+  });
+
   test('game speed scales simulated time', () {
     final cubit = build()
       ..speed = 2

@@ -132,4 +132,15 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('supply drop adds food once per level', () {
+    final sim = makeSim();
+    final before = sim.inventory[ResourceType.food];
+    expect(sim.supplyUsed, isFalse);
+    expect(sim.supplyDrop(), isTrue);
+    expect(sim.inventory[ResourceType.food], before + sim.config.supplyFood);
+    expect(sim.supplyUsed, isTrue);
+    expect(sim.supplyDrop(), isFalse, reason: 'only once');
+    expect(sim.inventory[ResourceType.food], before + sim.config.supplyFood);
+  });
 }

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:bug_colony/features/ads/ads_service.dart';
+import 'package:bug_colony/features/ads/widgets/supply_drop_button.dart';
 import 'package:bug_colony/features/audio/audio_service.dart';
 import 'package:bug_colony/features/audio/sound_cues.dart';
 import 'package:bug_colony/features/game/cubit/build_cubit.dart';
@@ -108,6 +110,9 @@ class _GameViewState extends State<GameView> {
   }
 
   late final AudioService _audio;
+
+  /// True while a rewarded ad is loading or on screen.
+  bool _adBusy = false;
 
   void _start() {
     setState(() => _briefing = false);
@@ -308,14 +313,34 @@ class _GameViewState extends State<GameView> {
                           _secs(a.snapshot.pulseCooldown) !=
                               _secs(b.snapshot.pulseCooldown) ||
                           _secs(a.snapshot.boostTicksLeft) !=
-                              _secs(b.snapshot.boostTicksLeft),
+                              _secs(b.snapshot.boostTicksLeft) ||
+                          a.supplyUsed != b.supplyUsed ||
+                          a.outcome.runtimeType != b.outcome.runtimeType,
                       builder: (context, s) {
                         final cubit = context.read<SimulationCubit>();
-                        return PulseButton(
-                          cooldownSeconds: _secs(s.snapshot.pulseCooldown),
-                          boostSeconds: _secs(s.snapshot.boostTicksLeft),
-                          foodCost: cubit.pulseFoodCost,
-                          onPressed: () => _pulse(cubit),
+                        final offerSupply =
+                            context.read<AdsService>().available &&
+                            !s.supplyUsed &&
+                            s.outcome is LevelRunning;
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            PulseButton(
+                              cooldownSeconds: _secs(s.snapshot.pulseCooldown),
+                              boostSeconds: _secs(s.snapshot.boostTicksLeft),
+                              foodCost: cubit.pulseFoodCost,
+                              onPressed: () => _pulse(cubit),
+                            ),
+                            if (offerSupply) ...[
+                              const SizedBox(width: 8),
+                              SupplyDropButton(
+                                food: cubit.supplyFood,
+                                onPressed: _adBusy
+                                    ? null
+                                    : () => unawaited(_supply(cubit)),
+                              ),
+                            ],
+                          ],
                         );
                       },
                     ),
@@ -363,6 +388,33 @@ class _GameViewState extends State<GameView> {
   int _secs(int ticks) {
     final tps = context.read<SimulationCubit>().ticksPerSecond;
     return (ticks + tps - 1) ~/ tps;
+  }
+
+  /// Plays a rewarded ad with the game paused; food arrives only if the
+  /// ad network reports the reward (CLAUDE.md §5).
+  Future<void> _supply(SimulationCubit cubit) async {
+    final ads = context.read<AdsService>();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _adBusy = true);
+    final pausedHere = !cubit.state.paused;
+    if (pausedHere) cubit.togglePause();
+    final rewarded = await ads.showRewarded(AdPlacement.supplyDrop);
+    if (!mounted) return;
+    if (pausedHere && cubit.state.paused) cubit.togglePause();
+    setState(() => _adBusy = false);
+    final granted = rewarded && cubit.supplyDrop();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            granted
+                ? '+${cubit.supplyFood} food delivered'
+                : 'No reward: the ad did not finish',
+          ),
+          duration: const Duration(seconds: 3),
+        ),
+      );
   }
 
   void _pulse(SimulationCubit cubit) {

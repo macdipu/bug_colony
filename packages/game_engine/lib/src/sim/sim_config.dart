@@ -28,6 +28,7 @@ class SimConfig {
     this.pulseCooldownTicks = 600,
     this.pulseBoostTicks = 150,
     this.pulseBoostPercent = 50,
+    this.supplyFood = 15,
   });
 
   final int ticksPerSecond;
@@ -101,6 +102,9 @@ class SimConfig {
   final int pulseBoostTicks;
   final int pulseBoostPercent;
 
+  /// Food from the once-per-level supply drop (optional rewarded ad, M8.1).
+  final int supplyFood;
+
   SimConfig copyWith({
     int? ticksPerSecond,
     int? ticksPerCell,
@@ -128,6 +132,7 @@ class SimConfig {
     int? pulseCooldownTicks,
     int? pulseBoostTicks,
     int? pulseBoostPercent,
+    int? supplyFood,
   }) => SimConfig(
     ticksPerSecond: ticksPerSecond ?? this.ticksPerSecond,
     ticksPerCell: ticksPerCell ?? this.ticksPerCell,
@@ -155,6 +160,7 @@ class SimConfig {
     pulseCooldownTicks: pulseCooldownTicks ?? this.pulseCooldownTicks,
     pulseBoostTicks: pulseBoostTicks ?? this.pulseBoostTicks,
     pulseBoostPercent: pulseBoostPercent ?? this.pulseBoostPercent,
+    supplyFood: supplyFood ?? this.supplyFood,
   );
 
   double get secondsPerTick => 1 / ticksPerSecond;

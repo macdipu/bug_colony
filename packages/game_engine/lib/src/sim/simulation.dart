@@ -157,6 +157,21 @@ class Simulation {
     return left > 0 ? left : 0;
   }
 
+  bool _supplyUsed = false;
+
+  /// True once this level's supply drop was taken.
+  bool get supplyUsed => _supplyUsed;
+
+  /// Optional bonus the player earns by watching a rewarded ad (M8.1):
+  /// adds [SimConfig.supplyFood] food, once per level. Levels are tuned
+  /// to be winnable without it. Returns false when already used.
+  bool supplyDrop() {
+    if (_supplyUsed) return false;
+    _supplyUsed = true;
+    _inventory = _inventory.add(ResourceType.food, config.supplyFood);
+    return true;
+  }
+
   /// Player command: Colony Pulse. Spends food, speeds workers up for a
   /// while and reports where the colony reaches and what is stuck.
   PulseResult pulse() {
