@@ -1,3 +1,4 @@
+import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/game/cubit/build_cubit.dart';
 import 'package:bug_colony/features/game/cubit/build_tool.dart';
 import 'package:game_engine/game_engine.dart';
@@ -102,7 +103,14 @@ class BuildToolbar extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 2),
                         child: ChoiceChip(
                           key: Key('tool_${t.name}'),
-                          avatar: Icon(icons[t], size: 18),
+                          // Rooms show their rendered portrait (A5.2).
+                          avatar: t.structure == null
+                              ? Icon(icons[t], size: 18)
+                              : Portrait(
+                                  id: t.structure!.name,
+                                  fallback: icons[t]!,
+                                  size: 22,
+                                ),
                           label: Text(label(t)),
                           selected: t == tool,
                           onSelected: (_) => onTool(t),

@@ -1,3 +1,4 @@
+import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +26,13 @@ class PriorityPanel extends StatelessWidget {
     TaskCategory.nursery: 'Nursery',
   };
 
+  /// Rendered portraits for categories that have a clear one (A5.2).
+  static const Map<TaskCategory, String> portraits = {
+    TaskCategory.gather: 'food',
+    TaskCategory.defend: 'soldier',
+    TaskCategory.nursery: 'brood',
+  };
+
   static const Map<TaskCategory, IconData> icons = {
     TaskCategory.gather: Icons.bakery_dining,
     TaskCategory.construct: Icons.construction,
@@ -49,7 +57,10 @@ class PriorityPanel extends StatelessWidget {
               for (final c in categories)
                 Row(
                   children: [
-                    Icon(icons[c], size: 18, color: Colors.white),
+                    if (portraits[c] case final id?)
+                      Portrait(id: id, fallback: icons[c]!, size: 20)
+                    else
+                      Icon(icons[c], size: 18, color: Colors.white),
                     const SizedBox(width: 4),
                     SizedBox(
                       width: 56,

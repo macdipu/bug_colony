@@ -2,15 +2,18 @@ import 'dart:io';
 
 import 'package:bug_colony/features/collection/data/collection_entry.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
+import 'package:bug_colony/features/game/widgets/priority_panel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('every collection card and resource has a rendered portrait', () {
+  test('every card, resource, room and portrait category has an image', () {
     final ids = [
       for (final e in collectionEntries) e.id,
       for (final r in ResourceType.values) r.name,
+      for (final t in StructureType.values) t.name,
+      ...PriorityPanel.portraits.values,
     ];
     for (final id in ids) {
       expect(File(Portrait.path(id)).existsSync(), isTrue, reason: id);
