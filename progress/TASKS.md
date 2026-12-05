@@ -52,7 +52,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [x] M2.1 Core types: `GridPos`, `Cell` (soil, rock, tunnel, room, surface, blocked), `ColonyGrid` with bounds and neighbours
 - [x] M2.2 Fixed-tick `Simulation` (e.g. 10 ticks/s), seeded `Rng`, `SimSnapshot` for rendering; same seed + inputs gives same snapshot (test)
 - [x] M2.3 A* pathfinding over walkable cells (+ nearest-goal BFS). Path cache skipped: 98 us/tick with 80 workers (packages/game_engine/tool/bench.dart, desktop JIT); re-check in M7.1 device profiling
-- [ ] M2.4 Resources: `ResourceType`, `ResourceNode`, `Inventory` (done); storage capacity (open)
+- [ ] M2.4 Resources: `ResourceType`, `ResourceNode`, `Inventory` (done); storage capacity (open: not in GAME_DESIGN, owner decides if wanted)
 - [x] M2.5 Tasks (categories; gather is the only task kind until M3/M4; node `maxGatherers` is the reservation): `TaskCategory` (gather, transport, construct, nursery, defend, explore), `Task` with location, eligibility, reservation
 - [x] M2.6 Assignment: workforce share per category (priority sliders), fair pick by distance + priority; no task taken twice
 - [x] M2.7 Worker state machine (idle, toTask, working, toStorage; blocked path drops job, keeps load): idle, seekTask, travel, work, carry, deliver (lifecycle §7.1); stuck handling when path breaks
@@ -128,7 +128,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 **TODO**
 - [ ] M8.1 Ads (if kept): `AdsService` + fake, test ids only, rewarded opt-in, reward on completion callback. Interface, `NoAdsService` default, `FakeAdsService` and the supply-drop placement done; ad SDK integration waits on owner decision (MEMORY.md)
 - [x] M8.2 Signing from key.properties (not committed, debug-key fallback), R8 via Flutter defaults (no custom keep rules needed yet), versioning; steps in docs/release.md. Release APK 49.4 MB
-- [ ] M8.3 Privacy policy page, store listing text, screenshots, feature graphic
+- [ ] M8.3 Privacy policy page, store listing text, screenshots, feature graphic. Drafts in docs/store/ (privacy_policy.md, listing.md) with owner placeholders; feature graphic and screenshots left
 - [ ] M8.4 Closed testing track, crash-free check, final fixes
 
 ---

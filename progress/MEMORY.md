@@ -32,3 +32,5 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Hazard list for MVP: which of predator, food shortage, blocked tunnel, food source loss?
 - Rewarded ads in MVP or deferred? Code side is ready behind `AdsService`; the owner decides on shipping an ad SDK.
 - Target low-end test device.
+- Storage capacity (M2.4): GAME_DESIGN does not mention a cap. Add one, or drop the item?
+- Store drafts (docs/store/) need developer name, contact email and a hosting URL for the privacy policy.
