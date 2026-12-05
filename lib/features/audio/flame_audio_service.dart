@@ -6,11 +6,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// [AudioService] on flame_audio. Each effect is rate-limited so a busy
-/// colony does not turn into noise.
+/// colony does not turn into noise, and plays from a small pool of reused
+/// players: a fresh player per sound made Android open a new decoder each
+/// time, and on the emulator those stalled into 30 s timeouts.
 class FlameAudioService implements AudioService {
   static const Duration _minGap = Duration(milliseconds: 140);
+  static const int _poolSize = 3;
 
   final Map<Sfx, DateTime> _last = {};
+  final Map<Sfx, AudioPool> _pools = {};
   bool _music = true;
   bool _sfx = true;
   bool _vibration = true;
@@ -26,6 +30,17 @@ class FlameAudioService implements AudioService {
     } on Object catch (e) {
       // No audio is better than no game.
       debugPrint('audio preload failed: $e');
+      return;
+    }
+    for (final s in Sfx.values) {
+      try {
+        _pools[s] = await FlameAudio.createPool(
+          '${s.file}.wav',
+          maxPlayers: _poolSize,
+        );
+      } on Object catch (e) {
+        debugPrint('audio pool ${s.file} failed: $e');
+      }
     }
   }
 
@@ -36,7 +51,11 @@ class FlameAudioService implements AudioService {
     final last = _last[sfx];
     if (last != null && now.difference(last) < _minGap) return;
     _last[sfx] = now;
-    unawaited(_guard(FlameAudio.play('${sfx.file}.wav', volume: 0.7)));
+    // Effects without a pool (preload failed or not done yet) stay silent
+    // rather than fall back to a new player per sound.
+    final pool = _pools[sfx];
+    if (pool == null) return;
+    unawaited(_guard(pool.start(volume: 0.7)));
   }
 
   @override
