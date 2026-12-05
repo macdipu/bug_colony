@@ -11,6 +11,7 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Requirements source: BRD v1.0 (Draft), summarized in docs/GAME_DESIGN.md.
 
 ## Decisions
+- 3D assets: Python scripts in pinned headless Blender export .glb (ADR-0003). Look "toy diorama" low-poly. Predator: spider.
 - Rendering: flame_3d for the game world, exact version pinned, 3D code only in lib/features/game/flame/ (ADR-0002). Fallback: 2.5D sprites.
 - State: flutter_bloc + flame_bloc (ADR-0001); BRD's GetX option rejected.
 - Feature-first layout kept over the BRD's layer-first folder proposal.
@@ -18,8 +19,7 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Amber is a reward-only resource; no real-money currency packs (CLAUDE.md guardrail).
 
 ## Open questions
-- ADR-0003 / A0.1: asset generator = pure Dart GLB writer (recommended) or pinned headless Blender?
-- A3.3: predator = spider or beetle?
+- Which Blender LTS version to pin (decide when installing, A0.2).
 - FR-009 to FR-013 are missing from the BRD copy received.
 - Hazard list for MVP: which of predator, food shortage, blocked tunnel, food source loss?
 - Rewarded ads in MVP or deferred? Persistence: plain JSON file vs Hive/SQLite (lean: JSON file, atomic write).

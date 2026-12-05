@@ -134,7 +134,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 
 # 3D asset track
 
-Rules: every asset is made by code in `tool/` (ADR-0003), output committed to `assets/models/` as `.glb`, rerun by `bash scripts/gen_assets.sh`. Low-poly, flat-shaded, one shared 256x256 palette texture per scene (UVs point at palette swatches) so most meshes share one material.
+Rules (ADR-0003): every 3D asset is built by Python scripts run in pinned headless Blender (`tool/models/`), exported as `.glb` to `assets/models/` (committed), rerun by `bash scripts/gen_assets.sh`. Look: "toy diorama" stylized low-poly, soft bevels, one shared palette texture + baked AO. Predator: spider.
 
 Budgets (check in M1.7, tune in M7.2):
 | Asset kind | Triangles | Bones | Notes |
@@ -148,12 +148,14 @@ Budgets (check in M1.7, tune in M7.2):
 
 ## A0: Asset pipeline (weeks 1-2, needed by M1.5)
 **TODO**
-- [ ] A0.1 Owner decision (ADR-0003): generator = pure Dart GLB writer in `tool/` vs scripted headless Blender (pinned version). Recommendation: pure Dart (no install, deterministic, agents can run it)
-- [ ] A0.2 `tool/models/`: mesh builder (box, cylinder, sphere, capsule, extrude, merge, flat normals, palette UVs)
-- [ ] A0.3 GLB writer: nodes, meshes, skin (joints, inverse bind matrices), animations (translation/rotation channels, linear)
-- [ ] A0.4 Palette texture generator (`assets/models/palette.png`) + swatch name constants shared with code
-- [ ] A0.5 Verification: tool test loads each GLB back with `flame_3d` parser (or a glTF validator) and checks tri/bone budgets
-- [ ] A0.6 `scripts/gen_assets.sh` runs the model generator; CI-style check fails if committed GLBs are stale
+- [x] A0.1 Generator decided: scripted headless Blender (ADR-0003 accepted, 2026-12-05)
+- [ ] A0.2 Install current Blender LTS on each asset machine; write the version to `tool/models/BLENDER_VERSION`; `build_all.py` refuses other versions
+- [ ] A0.3 `tool/models/lib/`: Python helpers: clean scene, primitives with bevel/subdivision, mirror, palette UV assignment, armature builder, keyframe helpers, AO bake to palette/vertex colour
+- [ ] A0.4 Exporter wrapper: glTF binary, +Y up, apply modifiers, skins + animations (NLA tracks named `idle`, `walk`, ...), no cameras/lights
+- [ ] A0.5 Palette texture (`assets/models/palette.png`, 256x256) + swatch names exported as JSON for code
+- [ ] A0.6 Checker: after export, read each GLB, verify tris/bones/materials against budgets and required animation/socket names; fail on violation
+- [ ] A0.7 `scripts/gen_assets.sh` runs `blender --background --factory-startup --python tool/models/build_all.py`; re-export twice gives identical files
+- [ ] A0.8 `tool/models/preview.py`: renders a turntable PNG of each asset to `build/asset_previews/` for quick review (not committed)
 - Done when: a generated test GLB (cube with 2-bone wave animation) loads and animates in the M1 prototype
 
 ## A1: Ants (weeks 1-4, needed by M1.5, M2.8)
@@ -179,7 +181,7 @@ Budgets (check in M1.7, tune in M7.2):
 **TODO**
 - [ ] A3.1 Resource props: food (crumb, seed, berry), wood (twig), leaf, amber (glowing), plus small carried versions
 - [ ] A3.2 Resource node states: full, half, depleted
-- [ ] A3.3 Predator (spider or beetle, owner picks): walk, attack, hit, die
+- [ ] A3.3 Predator spider (8 legs x 3 segments within 24 bones): walk, lunge attack, hit, die
 - [ ] A3.4 Effects meshes: Colony Pulse ring/wave, selection ring, blob shadow quad, dig dust puff, route highlight strip
 - Done when: all props/predator pass budgets and render in a test level
 
