@@ -26,9 +26,20 @@ void main() {
     expect(key(scatterDecor(grid, [])), key(scatterDecor(grid, [])));
   });
 
-  test('uses every kind on a large meadow', () {
+  test('each chapter uses exactly its own mix', () {
     final big = ColonyGrid.fromRows(List.filled(12, '.' * 20));
-    final kinds = scatterDecor(big, []).map((s) => s.kind).toSet();
-    expect(kinds, DecorKind.values.toSet());
+    for (final MapEntry(key: chapter, value: mix) in chapterDecor.entries) {
+      final kinds = scatterDecor(
+        big,
+        [],
+        chapter: chapter,
+      ).map((s) => s.kind).toSet();
+      expect(kinds, mix.toSet(), reason: 'chapter $chapter');
+    }
+    expect(
+      scatterDecor(big, [], chapter: 9).map((s) => s.kind).toSet(),
+      chapterDecor[1]!.toSet(),
+      reason: 'unknown chapter falls back to the backyard',
+    );
   });
 }

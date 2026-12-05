@@ -31,7 +31,7 @@ class DecorLayer extends Component3D {
     removeAll(children);
     final spots = scatterDecor(cubit.grid, [
       for (final n in cubit.nodes) n.pos,
-    ]);
+    ], chapter: cubit.level.chapter);
     final props = <Component3D>[];
     for (final s in spots) {
       final model = models[s.kind];

@@ -2,15 +2,29 @@ import 'dart:math' as math;
 
 import 'package:game_engine/game_engine.dart';
 
-/// Kinds of surface decor; the GLB is `models/<name>.glb` (asset A2.5).
+/// Kinds of surface decor; the GLB is `models/<name>.glb` (assets A2.5,
+/// A4.1, A4.2).
 enum DecorKind {
   grassTuft('grass_tuft'),
   pebbles('pebbles'),
-  daisy('daisy');
+  daisy('daisy'),
+  mushroom('mushroom'),
+  moss('moss'),
+  boulder('boulder'),
+  crystal('crystal'),
+  roots('roots');
 
   DecorKind(this.model);
   final String model;
 }
+
+/// Decor mix per chapter, most common first: Backyard, Mushroom Forest,
+/// Rocky Underground. Unknown chapters use the first.
+const Map<int, List<DecorKind>> chapterDecor = {
+  1: [DecorKind.grassTuft, DecorKind.daisy, DecorKind.pebbles],
+  2: [DecorKind.mushroom, DecorKind.moss, DecorKind.grassTuft],
+  3: [DecorKind.pebbles, DecorKind.boulder, DecorKind.crystal, DecorKind.roots],
+};
 
 /// One decor prop on the surface, in world units (cell = 1).
 class DecorSpot {
@@ -32,8 +46,13 @@ class DecorSpot {
 /// Picks decor for open surface cells. Pure and deterministic per cell,
 /// so a restart or a rebuild after digging shows the same meadow. Cells
 /// with a resource node stay clear so piles read cleanly.
-List<DecorSpot> scatterDecor(ColonyGrid grid, Iterable<GridPos> occupied) {
+List<DecorSpot> scatterDecor(
+  ColonyGrid grid,
+  Iterable<GridPos> occupied, {
+  int chapter = 1,
+}) {
   final skip = occupied.toSet();
+  final mix = chapterDecor[chapter] ?? chapterDecor[1]!;
   final spots = <DecorSpot>[];
   for (var y = 0; y < grid.height; y++) {
     for (var x = 0; x < grid.width; x++) {
@@ -44,11 +63,11 @@ List<DecorSpot> scatterDecor(ColonyGrid grid, Iterable<GridPos> occupied) {
       final count = h % 8 < 3 ? 0 : (h % 8 < 7 ? 1 : 2);
       for (var i = 0; i < count; i++) {
         final r = _hash(x * 31 + i, y * 17 + i * 7);
-        final kind = r % 10 < 6
-            ? DecorKind.grassTuft
-            : r % 10 < 8
-            ? DecorKind.daisy
-            : DecorKind.pebbles;
+        // First kind about half the time, the rest share the remainder.
+        final roll = r % 10;
+        final kind = roll < 5
+            ? mix.first
+            : mix[1 + (roll - 5) % (mix.length - 1)];
         // Near a corner: the cell centre is where ants walk.
         final cx = (r >> 4) & 1 == 0 ? 0.18 : 0.82;
         final cz = (r >> 5) & 1 == 0 ? 0.18 : 0.82;

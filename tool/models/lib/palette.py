@@ -47,6 +47,10 @@ SWATCHES = [
     ("highlight", "FFE27A"),
     ("test_red", "D04040"),
     ("test_blue", "4060D0"),
+    ("moss", "6E9A3A"),
+    ("crystal", "8FD3E8"),
+    ("crystal_light", "D8F3FA"),
+    ("root", "7A5236"),
 ]
 
 _INDEX = {name: i for i, (name, _) in enumerate(SWATCHES)}

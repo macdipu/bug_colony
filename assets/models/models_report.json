@@ -11,6 +11,30 @@
     "primitives": 1,
     "tris": 288
   },
+  "boulder": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "boulder",
+      "boulder_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 112
+  },
+  "crystal": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "crystal",
+      "crystal_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 160
+  },
   "daisy": {
     "animations": [],
     "bones": 1,
@@ -87,6 +111,30 @@
     "primitives": 1,
     "tris": 160
   },
+  "moss": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "moss",
+      "moss_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 112
+  },
+  "mushroom": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "mushroom",
+      "mushroom_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 184
+  },
   "pebbles": {
     "animations": [],
     "bones": 1,
@@ -128,6 +176,18 @@
     ],
     "primitives": 1,
     "tris": 820
+  },
+  "roots": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "root",
+      "roots",
+      "roots_rig"
+    ],
+    "primitives": 1,
+    "tris": 80
   },
   "soldier_ant": {
     "animations": [
