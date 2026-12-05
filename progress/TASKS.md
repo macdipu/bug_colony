@@ -98,7 +98,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [x] M5.4 Upgrade shop: 4 upgrades x 3 tiers (1/2/3 amber), amber only from first wins (22 in the campaign, 24 to max all); levels proven winnable without upgrades
 - [x] M5.5 Colony Collection screen (insects and structures met so far; icons until A5.3 portraits)
 - [x] M5.6 Settings: music, sfx, vibration, gameplay speed; persisted and applied
-- [ ] M5.7 Tutorial: data-driven hints in level JSON, first 3 levels guided
+- [x] M5.7 Tutorial: data-driven hints in level JSON (tap-through banner), first 3 levels guided (camera, shares, building, pulse)
 - [ ] M5.8 Splash and main menu (menu done: Play, Settings; branded splash waits for A5 art)
 - Done when: full flow splash, menu, map, level, result, map works offline and survives app kill
 

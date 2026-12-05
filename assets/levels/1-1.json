@@ -25,6 +25,7 @@
   "parSeconds": 150,
   "rewardAmber": 1,
   "hints": [
+    "Drag to look around, pinch to zoom.",
     "Your workers find food on their own.",
     "Slide Food higher to send more ants out."
   ]

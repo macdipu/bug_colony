@@ -30,5 +30,8 @@
   "timeLimitSeconds": 360,
   "parSeconds": 240,
   "rewardAmber": 1,
-  "hints": ["The sun sets when the clock runs out. Balance food and wood."]
+  "hints": [
+    "The sun sets when the clock runs out. Balance food and wood.",
+    "Stuck? Tap Pulse: it shows what your colony can reach and speeds workers up."
+  ]
 }
