@@ -7,27 +7,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart';
 
 /// Storage room left, tunnel row 2, soil below, rich colony.
-Simulation sim() => Simulation(
-  grid: ColonyGrid.fromRows([
-    'oo######',
-    'oo######',
-    'tttttt##',
-    '########',
-    '#####RR#',
-  ]),
-  nodes: const [],
-  storage: {const GridPos(0, 0)},
-  workerStarts: const [GridPos(0, 0)],
-  inventory: Inventory.of(const {
-    ResourceType.wood: 50,
-    ResourceType.leaves: 50,
-    ResourceType.food: 50,
+LevelSession session() => LevelSession(
+  LevelDefinition.fromJson(const {
+    'id': 'build',
+    'name': 'Build',
+    'chapter': 0,
+    'map': ['oo######', 'oo######', 'tttttt##', '########', '#####RR#'],
+    'storage': [
+      [0, 0],
+    ],
+    'workers': 1,
+    'inventory': {'wood': 50, 'leaves': 50, 'food': 50},
+    'structures': ['storage', 'nursery', 'barracks'],
+    'objectives': [
+      {'kind': 'survive', 'seconds': 3600},
+    ],
   }),
 );
 
 void main() {
   late SimulationCubit simCubit;
-  setUp(() => simCubit = SimulationCubit(sim));
+  setUp(() => simCubit = SimulationCubit(session));
 
   blocTest<BuildCubit, BuildState>(
     'inspect just moves the cursor',

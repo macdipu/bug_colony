@@ -5,31 +5,58 @@ import 'package:bug_colony/features/game/cubit/simulation_state.dart';
 import 'package:bug_colony/features/game/flame/colony_game.dart';
 import 'package:bug_colony/features/game/level/prototype_level.dart';
 import 'package:bug_colony/features/game/widgets/build_toolbar.dart';
+import 'package:bug_colony/features/game/widgets/hint_banner.dart';
+import 'package:bug_colony/features/game/widgets/objectives_panel.dart';
 import 'package:bug_colony/features/game/widgets/priority_panel.dart';
 import 'package:bug_colony/features/game/widgets/prototype_hud.dart';
 import 'package:bug_colony/features/game/widgets/resource_bar.dart';
+import 'package:bug_colony/features/game/widgets/result_overlay.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// One level attempt. [levels] and [index] let the result card offer
+/// "Next" without going back to the level list.
 class GamePage extends StatelessWidget {
-  const GamePage({super.key});
+  const GamePage({
+    required this.levels,
+    required this.index,
+    this.sandbox = false,
+    super.key,
+  });
+
+  /// The sandbox (M1 stress test): worker presets, no objectives card.
+  factory GamePage.sandbox({Key? key}) => GamePage(
+    levels: [PrototypeLevel.definition()],
+    index: 0,
+    sandbox: true,
+    key: key,
+  );
+
+  final List<LevelDefinition> levels;
+  final int index;
+  final bool sandbox;
+
+  LevelDefinition get level => levels[index];
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => SimulationCubit(PrototypeLevel.simulation),
+      create: (_) => SimulationCubit(() => LevelSession(level)),
       child: BlocProvider(
         create: (context) => BuildCubit(context.read<SimulationCubit>()),
-        child: const GameView(),
+        child: GameView(page: this),
       ),
     );
   }
 }
 
 class GameView extends StatefulWidget {
-  const GameView({super.key});
+  const GameView({required this.page, super.key});
+
+  final GamePage page;
 
   @override
   State<GameView> createState() => _GameViewState();
@@ -66,43 +93,85 @@ class _GameViewState extends State<GameView> {
           SafeArea(
             child: Stack(
               children: [
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: ListenableBuilder(
-                    listenable: Listenable.merge([
-                      _game.fps,
-                      _game.selectedCell,
-                    ]),
-                    builder: (context, _) => PrototypeHud(
-                      fps: _game.fps.value,
-                      antCount: context
-                          .read<SimulationCubit>()
-                          .state
-                          .snapshot
-                          .workers
-                          .length,
-                      selectedCell: _game.selectedCell.value,
-                      onAntCount: (n) async {
-                        await _game.restart(
-                          () => PrototypeLevel.simulation(workers: n),
-                        );
-                        setState(() {});
-                      },
-                      glbAnts: _game.glbAnts,
-                      onGlbAnts: (on) =>
-                          setState(() => _game.setGlbAnts(enabled: on)),
+                if (!widget.page.sandbox)
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: BlocBuilder<SimulationCubit, SimulationState>(
+                        buildWhen: (a, b) =>
+                            a.primary != b.primary ||
+                            a.optional != b.optional ||
+                            a.seconds.floor() != b.seconds.floor(),
+                        builder: (context, s) => ObjectivesPanel(
+                          level: widget.page.level,
+                          primary: s.primary,
+                          optional: s.optional,
+                          seconds: s.seconds,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                if (!widget.page.sandbox)
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: HintBanner(hints: widget.page.level.hints),
+                    ),
+                  ),
+                if (widget.page.sandbox)
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: ListenableBuilder(
+                      listenable: Listenable.merge([
+                        _game.fps,
+                        _game.selectedCell,
+                      ]),
+                      builder: (context, _) => PrototypeHud(
+                        fps: _game.fps.value,
+                        antCount: context
+                            .read<SimulationCubit>()
+                            .state
+                            .snapshot
+                            .workers
+                            .length,
+                        selectedCell: _game.selectedCell.value,
+                        onAntCount: (n) async {
+                          await _game.restart(
+                            () => PrototypeLevel.session(workers: n),
+                          );
+                          setState(() {});
+                        },
+                        glbAnts: _game.glbAnts,
+                        onGlbAnts: (on) =>
+                            setState(() => _game.setGlbAnts(enabled: on)),
+                      ),
+                    ),
+                  ),
                 Align(
                   alignment: Alignment.topRight,
                   child: Padding(
                     padding: const EdgeInsets.all(8),
-                    child: BlocBuilder<SimulationCubit, SimulationState>(
-                      buildWhen: (a, b) =>
-                          a.snapshot.inventory != b.snapshot.inventory,
-                      builder: (context, s) =>
-                          ResourceBar(inventory: s.snapshot.inventory),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        BlocBuilder<SimulationCubit, SimulationState>(
+                          buildWhen: (a, b) =>
+                              a.snapshot.inventory != b.snapshot.inventory,
+                          builder: (context, s) =>
+                              ResourceBar(inventory: s.snapshot.inventory),
+                        ),
+                        IconButton.filledTonal(
+                          key: const Key('pause_button'),
+                          tooltip: 'Pause',
+                          onPressed: context
+                              .read<SimulationCubit>()
+                              .togglePause,
+                          icon: const Icon(Icons.pause),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -135,7 +204,81 @@ class _GameViewState extends State<GameView> {
               ],
             ),
           ),
+          BlocBuilder<SimulationCubit, SimulationState>(
+            buildWhen: (a, b) => a.paused != b.paused || a.outcome != b.outcome,
+            builder: (context, s) {
+              if (s.outcome is! LevelRunning) {
+                return ResultOverlay(
+                  outcome: s.outcome,
+                  onRetry: _game.reset,
+                  onLevels: () => Navigator.of(context).maybePop(),
+                  onNext: _hasNext ? _openNext : null,
+                );
+              }
+              if (s.paused) return _PauseOverlay(onLevels: _leave);
+              return const SizedBox.shrink();
+            },
+          ),
         ],
+      ),
+    );
+  }
+
+  bool get _hasNext => widget.page.index + 1 < widget.page.levels.length;
+
+  void _leave() => Navigator.of(context).maybePop();
+
+  void _openNext() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            GamePage(levels: widget.page.levels, index: widget.page.index + 1),
+      ),
+    );
+  }
+}
+
+class _PauseOverlay extends StatelessWidget {
+  const _PauseOverlay({required this.onLevels});
+
+  final VoidCallback onLevels;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<SimulationCubit>();
+    return ColoredBox(
+      color: Colors.black45,
+      child: Center(
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Paused',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    OutlinedButton(
+                      key: const Key('pause_levels'),
+                      onPressed: onLevels,
+                      child: const Text('Levels'),
+                    ),
+                    FilledButton(
+                      key: const Key('pause_resume'),
+                      onPressed: cubit.togglePause,
+                      child: const Text('Resume'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

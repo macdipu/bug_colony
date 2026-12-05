@@ -3,28 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart';
 
 void main() {
-  test('every resource node is reachable from storage', () {
-    final grid = PrototypeLevel.grid();
-    final finder = PathFinder(grid);
-    final storage = PrototypeLevel.storage();
-    for (final cell in storage) {
-      expect(grid[cell], CellType.room, reason: '$cell');
-    }
-    for (final node in PrototypeLevel.nodes()) {
-      expect(grid.isWalkable(node.pos), isTrue, reason: 'node ${node.id}');
-      expect(
-        finder.findNearest(node.pos, storage),
-        isNotNull,
-        reason: 'node ${node.id} cannot reach storage',
-      );
-    }
+  test('the sandbox is a valid level', () {
+    expect(validateLevel(PrototypeLevel.definition()), isEmpty);
   });
 
-  test('starts reuse storage cells for any worker count', () {
-    expect(PrototypeLevel.starts(20), hasLength(20));
-    expect(
-      PrototypeLevel.storage().containsAll(PrototypeLevel.starts(20)),
-      isTrue,
-    );
+  test('sessions honour the worker count and never end early', () {
+    final session = PrototypeLevel.session(workers: 20);
+    expect(session.simulation.workerCount, 20);
+    for (var i = 0; i < 600; i++) {
+      session.advance(0.1);
+    }
+    expect(session.outcome, isA<LevelRunning>());
+    expect(session.simulation.inventory.total, greaterThan(0));
   });
 }

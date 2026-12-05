@@ -1,58 +1,54 @@
 import 'package:bug_colony/features/game/flame/prototype_map.dart';
 import 'package:game_engine/game_engine.dart';
 
-/// Hard-coded M1/M2 test level: the prototype map, a few resource piles on
-/// the surface and the top-left room as storage. Replaced by level JSON
-/// in M4.
+/// The M1/M2 sandbox as a level: big map, every room buildable, no time
+/// limit. Used for the stress test (worker presets) and free play.
 class PrototypeLevel {
   PrototypeLevel._();
 
-  static ColonyGrid grid() => ColonyGrid.fromRows(prototypeMap);
-
-  static List<ResourceNode> nodes() => [
-    ResourceNode(
-      id: 1,
-      pos: const GridPos(3, 0),
-      type: ResourceType.food,
-      amount: 60,
-    ),
-    ResourceNode(
-      id: 2,
-      pos: const GridPos(20, 1),
-      type: ResourceType.food,
-      amount: 60,
-    ),
-    ResourceNode(
-      id: 3,
-      pos: const GridPos(7, 1),
-      type: ResourceType.wood,
-      amount: 30,
-    ),
-    ResourceNode(
-      id: 4,
-      pos: const GridPos(16, 0),
-      type: ResourceType.leaves,
-      amount: 40,
-    ),
+  /// Room cells at rows 5-7, columns 4-6.
+  static final List<List<int>> _storage = [
+    for (var y = 5; y <= 7; y++)
+      for (var x = 4; x <= 6; x++) [x, y],
   ];
 
-  /// Room cells at rows 5-7, columns 4-6.
-  static Set<GridPos> storage() => {
-    for (var y = 5; y <= 7; y++)
-      for (var x = 4; x <= 6; x++) GridPos(x, y),
-  };
+  static LevelDefinition definition({int workers = 12}) =>
+      LevelDefinition.fromJson({
+        'id': 'sandbox',
+        'name': 'Sandbox',
+        'chapter': 0,
+        'map': prototypeMap,
+        'storage': _storage,
+        'workers': workers,
+        'inventory': {'wood': 10, 'leaves': 10, 'food': 10},
+        'structures': ['storage', 'nursery', 'barracks'],
+        'nodes': [
+          {
+            'type': 'food',
+            'pos': [3, 0],
+            'amount': 60,
+          },
+          {
+            'type': 'food',
+            'pos': [20, 1],
+            'amount': 60,
+          },
+          {
+            'type': 'wood',
+            'pos': [7, 1],
+            'amount': 30,
+          },
+          {
+            'type': 'leaves',
+            'pos': [16, 0],
+            'amount': 40,
+          },
+        ],
+        'objectives': [
+          {'kind': 'survive', 'seconds': 3600},
+        ],
+      });
 
-  /// Workers start spread over the storage room.
-  static List<GridPos> starts(int count) {
-    final cells = storage().toList();
-    return [for (var i = 0; i < count; i++) cells[i % cells.length]];
-  }
-
-  static Simulation simulation({int workers = 12, int seed = 1}) => Simulation(
-    grid: grid(),
-    nodes: nodes(),
-    storage: storage(),
-    workerStarts: starts(workers),
-    seed: seed,
-  );
+  static LevelSession session({int workers = 12}) =>
+      LevelSession(definition(workers: workers));
 }

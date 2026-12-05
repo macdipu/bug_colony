@@ -2,22 +2,33 @@ import 'package:bloc/bloc.dart';
 import 'package:bug_colony/features/game/cubit/simulation_state.dart';
 import 'package:game_engine/game_engine.dart';
 
-/// Owns the engine [Simulation] (ADR-0001: rules in game_engine, the cubit
-/// orchestrates). The Flame game calls [advance] every frame; the cubit
-/// emits only when a tick actually ran (10 Hz), not every frame.
+/// Owns one level attempt ([LevelSession]: simulation + win/lose rules).
+/// ADR-0001: rules live in game_engine, the cubit orchestrates. The Flame
+/// game calls [advance] every frame; the cubit emits only when a tick ran
+/// (10 Hz), not every frame.
 class SimulationCubit extends Cubit<SimulationState> {
-  factory SimulationCubit(Simulation Function() factory) =>
+  factory SimulationCubit(LevelSession Function() factory) =>
       SimulationCubit._(factory, factory());
 
-  SimulationCubit._(this._factory, Simulation sim)
-    : _sim = sim,
-      super(
-        SimulationState(snapshot: sim.snapshot(), priorities: sim.priorities),
+  SimulationCubit._(this._factory, LevelSession session)
+    : _session = session,
+      super(_stateOf(session, session.simulation.priorities));
+
+  final LevelSession Function() _factory;
+  LevelSession _session;
+
+  static SimulationState _stateOf(LevelSession s, Priorities priorities) =>
+      SimulationState(
+        snapshot: s.simulation.snapshot(),
+        priorities: priorities,
+        primary: s.primary,
+        optional: s.optional,
+        outcome: s.outcome,
+        seconds: s.simulation.seconds,
       );
 
-  final Simulation Function() _factory;
-  Simulation _sim;
-
+  Simulation get _sim => _session.simulation;
+  LevelDefinition get level => _session.level;
   ColonyGrid get grid => _sim.grid;
   List<ResourceNode> get nodes => _sim.nodes;
 
@@ -26,10 +37,18 @@ class SimulationCubit extends Cubit<SimulationState> {
 
   void advance(double dt) {
     if (state.paused) return;
-    if (_sim.advance(dt) > 0) {
-      emit(state.copyWith(snapshot: _sim.snapshot()));
-    }
+    if (_session.advance(dt) > 0) _emitSim();
   }
+
+  void _emitSim() => emit(
+    state.copyWith(
+      snapshot: _sim.snapshot(),
+      primary: _session.primary,
+      optional: _session.optional,
+      outcome: _session.outcome,
+      seconds: _sim.seconds,
+    ),
+  );
 
   void setShare(TaskCategory category, int value, Set<TaskCategory> among) {
     final p = state.priorities.withShare(category, value, among: among);
@@ -50,18 +69,19 @@ class SimulationCubit extends Cubit<SimulationState> {
 
   PlacementResult _command(PlacementResult Function() run) {
     final result = run();
-    if (result.ok) emit(state.copyWith(snapshot: _sim.snapshot()));
+    if (result.ok) _emitSim();
     return result;
   }
 
   void togglePause() => emit(state.copyWith(paused: !state.paused));
 
-  /// Rebuilds the simulation from the factory (new worker count, restart).
-  void restart(Simulation Function() factory) {
-    _sim = factory()..priorities = state.priorities;
-    emit(state.copyWith(snapshot: _sim.snapshot()));
+  /// Starts a new attempt from [factory] (another level or worker count).
+  void restart(LevelSession Function() factory) {
+    _session = factory();
+    _sim.priorities = state.priorities;
+    emit(_stateOf(_session, state.priorities));
   }
 
-  /// Restarts with the original factory.
+  /// Retries the current level from the start.
   void reset() => restart(_factory);
 }

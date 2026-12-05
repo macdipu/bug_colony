@@ -1,0 +1,122 @@
+import 'package:bug_colony/features/game/widgets/hint_banner.dart';
+import 'package:bug_colony/features/game/widgets/objectives_panel.dart';
+import 'package:bug_colony/features/game/widgets/result_overlay.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game_engine/game_engine.dart';
+import 'package:material_ui/material_ui.dart';
+
+Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
+
+final _level = LevelDefinition.fromJson({
+  'id': 'x',
+  'name': 'Crumbs',
+  'chapter': 1,
+  'map': ['o.'],
+  'storage': [
+    [0, 0],
+  ],
+  'workers': 1,
+  'objectives': [
+    {'kind': 'collect', 'resource': 'food', 'amount': 10},
+  ],
+  'optional': [
+    {'kind': 'survive', 'seconds': 30},
+  ],
+  'timeLimitSeconds': 120,
+});
+
+void main() {
+  testWidgets('objectives show progress, bonus and time left', (t) async {
+    await t.pumpWidget(
+      _wrap(
+        ObjectivesPanel(
+          level: _level,
+          primary: const [ObjectiveProgress(4, 10)],
+          optional: const [ObjectiveProgress(30, 30)],
+          seconds: 45.7,
+        ),
+      ),
+    );
+    expect(find.text('Crumbs · 1:14 left'), findsOneWidget);
+    expect(find.text('Collect 10 food  4/10'), findsOneWidget);
+    expect(find.text('Survive 30s (bonus)  30/30'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+  });
+
+  testWidgets('without a time limit the clock counts up', (t) async {
+    final open = LevelDefinition.fromJson({
+      'id': 'y',
+      'name': 'Open',
+      'chapter': 1,
+      'map': ['o.'],
+      'storage': [
+        [0, 0],
+      ],
+      'workers': 1,
+      'objectives': [
+        {'kind': 'survive', 'seconds': 5},
+      ],
+    });
+    await t.pumpWidget(
+      _wrap(
+        ObjectivesPanel(
+          level: open,
+          primary: const [],
+          optional: const [],
+          seconds: 65,
+        ),
+      ),
+    );
+    expect(find.text('Open · 1:05'), findsOneWidget);
+    expect(find.text('Survive 5s'), findsOneWidget);
+  });
+
+  testWidgets('a win shows stars and every button', (t) async {
+    var retried = 0;
+    var next = 0;
+    var levels = 0;
+    await t.pumpWidget(
+      _wrap(
+        ResultOverlay(
+          outcome: const LevelWon(stars: 2, seconds: 50),
+          onRetry: () => retried++,
+          onLevels: () => levels++,
+          onNext: () => next++,
+        ),
+      ),
+    );
+    expect(find.text('2 of 3 stars'), findsOneWidget);
+    expect(find.byIcon(Icons.star), findsNWidgets(2));
+    await t.tap(find.byKey(const Key('result_next')));
+    await t.tap(find.byKey(const Key('result_retry')));
+    await t.tap(find.byKey(const Key('result_levels')));
+    expect([retried, next, levels], [1, 1, 1]);
+  });
+
+  testWidgets('a loss offers retry but not next', (t) async {
+    await t.pumpWidget(
+      _wrap(
+        ResultOverlay(
+          outcome: const LevelLost(LossReason.timeUp),
+          onRetry: () {},
+          onLevels: () {},
+          onNext: () {},
+        ),
+      ),
+    );
+    expect(find.text('Out of time'), findsOneWidget);
+    expect(find.byKey(const Key('result_next')), findsNothing);
+    expect(find.byKey(const Key('result_stars')), findsNothing);
+  });
+
+  testWidgets('hints advance on tap and then disappear', (t) async {
+    await t.pumpWidget(_wrap(const HintBanner(hints: ['one', 'two'])));
+    expect(find.text('one'), findsOneWidget);
+    await t.tap(find.byKey(const Key('hint_text')));
+    await t.pump();
+    expect(find.text('two'), findsOneWidget);
+    await t.tap(find.byKey(const Key('hint_text')));
+    await t.pump();
+    expect(find.byKey(const Key('hint_text')), findsNothing);
+  });
+}

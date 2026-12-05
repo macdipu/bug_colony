@@ -114,8 +114,15 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
 
   /// Restarts the simulation from [factory], e.g. with another worker
   /// count for the stress test (M1.7).
-  Future<void> restart(Simulation Function() factory) async {
+  Future<void> restart(LevelSession Function() factory) async {
     cubit.restart(factory);
+    _ants.rebuild();
+    await _buildLevel();
+  }
+
+  /// Retries the current level from the start.
+  Future<void> reset() async {
+    cubit.reset();
     _ants.rebuild();
     await _buildLevel();
   }

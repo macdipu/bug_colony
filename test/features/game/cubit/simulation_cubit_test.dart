@@ -7,7 +7,7 @@ import 'package:game_engine/game_engine.dart';
 
 void main() {
   SimulationCubit build() =>
-      SimulationCubit(() => PrototypeLevel.simulation(workers: 4));
+      SimulationCubit(() => PrototypeLevel.session(workers: 4));
 
   test('starts at tick 0 with standard priorities', () {
     final cubit = build();
@@ -66,7 +66,7 @@ void main() {
         TaskCategory.defend,
       })
       ..advance(1)
-      ..restart(() => PrototypeLevel.simulation(workers: 9));
+      ..restart(() => PrototypeLevel.session(workers: 9));
     expect(cubit.state.snapshot.tick, 0);
     expect(cubit.state.snapshot.workers, hasLength(9));
     expect(cubit.state.priorities[TaskCategory.gather], 70);
@@ -77,7 +77,7 @@ void main() {
   });
 
   test('workers bring resources home within a minute of game time', () {
-    final cubit = SimulationCubit(PrototypeLevel.simulation);
+    final cubit = SimulationCubit(PrototypeLevel.session);
     for (var i = 0; i < 600; i++) {
       cubit.advance(0.1);
     }

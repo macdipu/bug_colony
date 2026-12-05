@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:game_engine/game_engine.dart';
@@ -230,12 +231,26 @@ void main() {
         ? (levelDir
               .listSync()
               .whereType<File>()
-              .where((f) => f.path.endsWith('.json'))
+              .where(
+                (f) =>
+                    f.path.endsWith('.json') && !f.path.endsWith('index.json'),
+              )
               .toList()
             ..sort((a, b) => a.path.compareTo(b.path)))
         : <File>[];
 
     test('the folder has levels', () => expect(files, isNotEmpty));
+
+    test('index.json lists every level file exactly once', () {
+      final index =
+          jsonDecode(File('${levelDir.path}/index.json').readAsStringSync())
+              as Map<String, Object?>;
+      final ids = (index['levels']! as List<Object?>).cast<String>();
+      expect(ids.toSet(), hasLength(ids.length), reason: 'duplicate ids');
+      expect(ids.toSet(), {
+        for (final f in files) f.uri.pathSegments.last.replaceAll('.json', ''),
+      });
+    });
 
     for (final f in files) {
       final name = f.uri.pathSegments.last;

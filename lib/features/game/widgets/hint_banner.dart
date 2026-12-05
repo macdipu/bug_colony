@@ -1,0 +1,39 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Tutorial lines from the level file, one at a time; tap to advance.
+class HintBanner extends StatefulWidget {
+  const HintBanner({required this.hints, super.key});
+
+  final List<String> hints;
+
+  @override
+  State<HintBanner> createState() => _HintBannerState();
+}
+
+class _HintBannerState extends State<HintBanner> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_index >= widget.hints.length) return const SizedBox.shrink();
+    return GestureDetector(
+      onTap: () => setState(() => _index++),
+      child: Card(
+        color: Colors.amber.shade100,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.lightbulb, size: 18),
+              const SizedBox(width: 8),
+              Text(widget.hints[_index], key: const Key('hint_text')),
+              const SizedBox(width: 8),
+              const Icon(Icons.close, size: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

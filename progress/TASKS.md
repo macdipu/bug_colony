@@ -76,16 +76,16 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 ---
 
 ## M4: Core gameplay (weeks 7-8)
-**TODO**
-- [ ] M4.1 Level JSON schema (`docs/level_schema.md`) + loader + validator; invalid file gives clear error (tests)
-- [ ] M4.2 Objectives: collect N, build X, reach population, survive, time/efficiency target; optional objectives
-- [ ] M4.3 Failure conditions: queen dies, food runs out for T seconds, time limit
-- [ ] M4.4 Star scoring from objectives (pure function, tested)
+**IN PROGRESS** (chowdhury, 2026-12-05)
+- [x] M4.1 Level JSON schema (`docs/level_schema.md`) + loader + validator; invalid file gives clear error (tests). App loads `assets/levels/index.json` via `LevelRepository` (fake for tests); engine test checks the index lists every file
+- [ ] M4.2 Objectives: collect N, build X, reach population, survive, time/efficiency target; optional objectives (collect/build/survive + optional + HUD panel done; population waits for M4.5)
+- [ ] M4.3 Failure conditions: queen dies, food runs out for T seconds, time limit (time limit done; queen/food wait for M4.5)
+- [x] M4.4 Star scoring from objectives (pure function, tested)
 - [ ] M4.5 Queen growth: lays eggs when nursery + food conditions met; egg, larva, adult timings
 - [ ] M4.6 Soldiers + one predator (A3): spawn, approach, fight, retreat/death; defend task category
 - [ ] M4.7 Hazards for MVP levels: blocked tunnel, food shortage (confirm list with owner)
 - [ ] M4.8 Colony Pulse: cost/cooldown in data, connectivity overlay, disconnected rooms, blocked tasks, efficiency boost, HUD timer
-- [ ] M4.9 Pause menu, level briefing, level result screen
+- [ ] M4.9 Pause menu, level briefing, level result screen (pause + result card with retry/next + hint banner done; briefing card open)
 - Done when: 3 test levels playable start to win/fail with stars
 
 ---
@@ -94,7 +94,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 **TODO**
 - [ ] M5.1 `ProgressRepository` + `BlobStore` interface; file store with atomic write (temp + rename) and schema version; fake for tests
 - [ ] M5.2 Save rules: write only on level complete/settings change; failed or quit level never touches saved progress (test)
-- [ ] M5.3 World map / level select: 3 chapters, locked/unlocked/stars, replay
+- [ ] M5.3 World map / level select: 3 chapters, locked/unlocked/stars, replay (plain level grid + sandbox entry exists; unlocks and stars need M5.1)
 - [ ] M5.4 Upgrade shop: basic upgrades bought with level rewards (no real-money currency)
 - [ ] M5.5 Colony Collection screen (insects and structures met so far)
 - [ ] M5.6 Settings: music, sfx, vibration, gameplay speed; persisted
