@@ -12,4 +12,11 @@ enum GridMaterial {
   tunnelAlt,
   room,
   roomAlt,
+
+  /// Soil tops in the middle and bottom thirds of the map (A2.1): earth
+  /// darkens with depth so the player reads how far down a tunnel runs.
+  soilTopMid,
+  soilTopMidAlt,
+  soilTopDeep,
+  soilTopDeepAlt,
 }

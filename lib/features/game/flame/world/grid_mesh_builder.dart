@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bug_colony/features/game/flame/mesh/geometry.dart';
 import 'package:bug_colony/features/game/flame/world/grid_material.dart';
 import 'package:flame_3d/game.dart';
@@ -19,6 +21,14 @@ class GridMeshBuilder {
     CellType.rock => rockHeight,
     _ => 0,
   };
+
+  /// Soil top for row [y]: three depth bands, each with a checker variant.
+  static GridMaterial soilTop(int y, int height, {required bool alt}) =>
+      switch (y * 3 ~/ math.max(height, 1)) {
+        0 => alt ? GridMaterial.soilTopAlt : GridMaterial.soilTop,
+        1 => alt ? GridMaterial.soilTopMidAlt : GridMaterial.soilTopMid,
+        _ => alt ? GridMaterial.soilTopDeepAlt : GridMaterial.soilTopDeep,
+      };
 
   Map<GridMaterial, Geometry> build(
     ColonyGrid grid, {
@@ -51,7 +61,7 @@ class GridMeshBuilder {
             null,
           ),
           CellType.soil => (
-            alt ? GridMaterial.soilTopAlt : GridMaterial.soilTop,
+            soilTop(y, grid.height, alt: alt),
             GridMaterial.soilSide,
           ),
           CellType.rock => (GridMaterial.rockTop, GridMaterial.rockSide),

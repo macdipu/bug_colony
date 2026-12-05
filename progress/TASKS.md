@@ -171,7 +171,7 @@ Budgets (check in M1.7, tune in M7.2):
 
 ## A2: World kit (weeks 3-6, needed by M1.2, M3.6)
 **TODO**
-- [ ] A2.1 Terrain blocks: soil (3 shades by depth), rock, surface grass, edge/cliff pieces
+- [ ] A2.1 Terrain blocks: soil (3 shades by depth), rock, surface grass, edge/cliff pieces. Soil 3 depth bands done in the code-built grid (mixed per chapter palette); rock and grass blocks are code-built; modelled edge/cliff pieces left
 - [ ] A2.2 Tunnel kit: straight, corner, T, cross, dead end, ramp to surface (auto-tiled from grid neighbours)
 - [ ] A2.3 Room shells: storage, nursery, queen chamber, barracks (floor + walls + identifying props, readable at small size). Identifying prop sets done (storage goods heaps 534 tris, nursery leaf cradles, barracks thorn palisade, queen chamber petal cushion + amber pillars); RoomsLayer adds them when a room finishes. Walls and pre-built level storage dressing left; not yet seen on a device
 - [ ] A2.4 Construction stages: dig marker, scaffold/partial, complete

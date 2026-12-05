@@ -18,6 +18,10 @@ void main() {
       GridMaterial.roomAlt,
       GridMaterial.soilTop,
       GridMaterial.soilTopAlt,
+      GridMaterial.soilTopMid,
+      GridMaterial.soilTopMidAlt,
+      GridMaterial.soilTopDeep,
+      GridMaterial.soilTopDeepAlt,
       GridMaterial.rockTop,
     ].fold<int>(0, (sum, m) => sum + (parts[m]?.triangleCount ?? 0) ~/ 2);
     expect(tops, 6);
@@ -59,6 +63,19 @@ void main() {
     expect(tops, 2);
     // Neighbours outside the chunk are solid, so only the 2 map edges show.
     expect(part[GridMaterial.soilSide]!.triangleCount, 4);
+  });
+
+  test('soil darkens in three bands by depth', () {
+    GridMaterial top(int y) => GridMeshBuilder.soilTop(y, 9, alt: false);
+    expect(top(0), GridMaterial.soilTop);
+    expect(top(2), GridMaterial.soilTop);
+    expect(top(3), GridMaterial.soilTopMid);
+    expect(top(6), GridMaterial.soilTopDeep);
+    expect(top(8), GridMaterial.soilTopDeep);
+    expect(
+      GridMeshBuilder.soilTop(4, 9, alt: true),
+      GridMaterial.soilTopMidAlt,
+    );
   });
 
   test('heightOf covers every cell type', () {

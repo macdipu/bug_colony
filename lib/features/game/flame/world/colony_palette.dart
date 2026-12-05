@@ -48,11 +48,21 @@ class ColonyPalette {
     },
   };
 
-  /// Terrain colours for [chapter].
-  static Map<GridMaterial, Color> gridColorsFor(int chapter) => {
-    ...gridColors,
-    ...?chapterGridColors[chapter],
-  };
+  /// Terrain colours for [chapter]. Deeper soil bands are mixed from the
+  /// chapter's soil top towards its side colour, so every palette gets
+  /// them without listing them.
+  static Map<GridMaterial, Color> gridColorsFor(int chapter) {
+    final c = {...gridColors, ...?chapterGridColors[chapter]};
+    Color mix(GridMaterial top, double t) =>
+        Color.lerp(c[top], c[GridMaterial.soilSide], t)!;
+    return {
+      ...c,
+      GridMaterial.soilTopMid: mix(GridMaterial.soilTop, 0.3),
+      GridMaterial.soilTopMidAlt: mix(GridMaterial.soilTopAlt, 0.3),
+      GridMaterial.soilTopDeep: mix(GridMaterial.soilTop, 0.6),
+      GridMaterial.soilTopDeepAlt: mix(GridMaterial.soilTopAlt, 0.6),
+    };
+  }
 
   static const Color antBody = Color(0xFF2B1D16);
   static const Color antLeg = Color(0xFF1C130E);
