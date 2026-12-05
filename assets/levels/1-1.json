@@ -1,0 +1,31 @@
+{
+  "id": "1-1",
+  "name": "First Crumbs",
+  "chapter": 1,
+  "environment": "backyard",
+  "map": [
+    "................",
+    "................",
+    "######t#########",
+    "######t#########",
+    "##ooo#t#########",
+    "##ooottt########",
+    "##ooo###########",
+    "################"
+  ],
+  "storage": [[2, 4], [3, 4], [4, 4], [2, 5], [3, 5], [4, 5], [2, 6], [3, 6], [4, 6]],
+  "workers": 6,
+  "nodes": [
+    {"type": "food", "pos": [2, 0], "amount": 15},
+    {"type": "food", "pos": [12, 1], "amount": 15},
+    {"type": "leaves", "pos": [9, 0], "amount": 8}
+  ],
+  "objectives": [{"kind": "collect", "resource": "food", "amount": 20}],
+  "optional": [{"kind": "collect", "resource": "leaves", "amount": 6}],
+  "parSeconds": 150,
+  "rewardAmber": 1,
+  "hints": [
+    "Your workers find food on their own.",
+    "Slide Food higher to send more ants out."
+  ]
+}

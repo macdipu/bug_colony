@@ -1,0 +1,191 @@
+import 'dart:convert';
+
+import 'package:game_engine/src/build/structure_type.dart';
+import 'package:game_engine/src/grid/colony_grid.dart';
+import 'package:game_engine/src/grid/grid_pos.dart';
+import 'package:game_engine/src/level/objective.dart';
+import 'package:game_engine/src/resources/inventory.dart';
+import 'package:game_engine/src/resources/resource_node.dart';
+import 'package:game_engine/src/resources/resource_type.dart';
+import 'package:game_engine/src/sim/simulation.dart';
+
+/// A handcrafted level, loaded from JSON (format: docs/level_schema.md).
+class LevelDefinition {
+  const LevelDefinition({
+    required this.id,
+    required this.name,
+    required this.chapter,
+    required this.environment,
+    required this.map,
+    required this.storage,
+    required this.workers,
+    required this.nodes,
+    required this.objectives,
+    this.optional = const [],
+    this.inventory = Inventory.empty,
+    this.structures = const {},
+    this.timeLimitSeconds,
+    this.parSeconds,
+    this.rewardAmber = 0,
+    this.hints = const [],
+    this.seed = 1,
+    this.solution = const [],
+  });
+
+  factory LevelDefinition.fromJson(Map<String, Object?> json) {
+    List<Object?> list(String key) => (json[key] as List<Object?>?) ?? const [];
+    GridPos pos(Object? v) {
+      final l = v! as List<Object?>;
+      return GridPos(l[0]! as int, l[1]! as int);
+    }
+
+    return LevelDefinition(
+      id: json['id']! as String,
+      name: json['name']! as String,
+      chapter: json['chapter']! as int,
+      environment: (json['environment'] as String?) ?? 'backyard',
+      map: [for (final r in list('map')) r! as String],
+      storage: {for (final p in list('storage')) pos(p)},
+      workers: json['workers']! as int,
+      nodes: [
+        for (final (i, n) in list('nodes').indexed)
+          ResourceNodeSpec.fromJson(i + 1, n! as Map<String, Object?>),
+      ],
+      objectives: [
+        for (final o in list('objectives'))
+          Objective.fromJson(o! as Map<String, Object?>),
+      ],
+      optional: [
+        for (final o in list('optional'))
+          Objective.fromJson(o! as Map<String, Object?>),
+      ],
+      inventory: Inventory.of({
+        for (final e
+            in ((json['inventory'] as Map<String, Object?>?) ?? {}).entries)
+          ResourceType.values.byName(e.key): e.value! as int,
+      }),
+      structures: {
+        for (final s in list('structures'))
+          StructureType.values.byName(s! as String),
+      },
+      timeLimitSeconds: json['timeLimitSeconds'] as int?,
+      parSeconds: json['parSeconds'] as int?,
+      rewardAmber: (json['rewardAmber'] as int?) ?? 0,
+      hints: [for (final h in list('hints')) h! as String],
+      seed: (json['seed'] as int?) ?? 1,
+      solution: [
+        for (final c in list('solution'))
+          LevelCommand.fromJson(c! as Map<String, Object?>),
+      ],
+    );
+  }
+
+  factory LevelDefinition.parse(String source) =>
+      LevelDefinition.fromJson(jsonDecode(source) as Map<String, Object?>);
+
+  final String id;
+  final String name;
+  final int chapter;
+  final String environment;
+  final List<String> map;
+  final Set<GridPos> storage;
+  final int workers;
+  final List<ResourceNodeSpec> nodes;
+  final List<Objective> objectives;
+  final List<Objective> optional;
+  final Inventory inventory;
+
+  /// Rooms the player may build here.
+  final Set<StructureType> structures;
+
+  /// Lose when the clock passes this, if set.
+  final int? timeLimitSeconds;
+
+  /// Finish within this for the third star, if set.
+  final int? parSeconds;
+
+  final int rewardAmber;
+
+  /// Tutorial lines shown in order (M5.7).
+  final List<String> hints;
+  final int seed;
+
+  /// Designer's known-good commands; tests replay them to prove the level
+  /// can be won without ads or upgrades (M6.4). The game ignores them.
+  final List<LevelCommand> solution;
+
+  /// A fresh simulation for one attempt.
+  Simulation createSimulation() {
+    final starts = storage.toList()
+      ..sort((a, b) => a.y != b.y ? a.y.compareTo(b.y) : a.x.compareTo(b.x));
+    return Simulation(
+      grid: ColonyGrid.fromRows(map),
+      nodes: [for (final n in nodes) n.create()],
+      storage: storage,
+      workerStarts: [
+        for (var i = 0; i < workers; i++) starts[i % starts.length],
+      ],
+      inventory: inventory,
+      seed: seed,
+    );
+  }
+}
+
+/// A player command recorded in a level's solution.
+class LevelCommand {
+  const LevelCommand.dig(this.at) : structure = null;
+  const LevelCommand.place(this.structure, this.at);
+
+  factory LevelCommand.fromJson(Map<String, Object?> json) {
+    final at = json['at']! as List<Object?>;
+    final pos = GridPos(at[0]! as int, at[1]! as int);
+    final place = json['place'] as String?;
+    return place == null
+        ? LevelCommand.dig(pos)
+        : LevelCommand.place(StructureType.values.byName(place), pos);
+  }
+
+  /// Room to place, or null for a dig order.
+  final StructureType? structure;
+  final GridPos at;
+
+  /// Applies the command; true when the simulation accepted it.
+  bool applyTo(Simulation sim) =>
+      structure == null ? sim.orderDig(at).ok : sim.place(structure!, at).ok;
+}
+
+/// Starting resource pile in a level file.
+class ResourceNodeSpec {
+  const ResourceNodeSpec(
+    this.id,
+    this.pos,
+    this.type,
+    this.amount,
+    this.maxGatherers,
+  );
+
+  factory ResourceNodeSpec.fromJson(int id, Map<String, Object?> json) {
+    final p = json['pos']! as List<Object?>;
+    return ResourceNodeSpec(
+      id,
+      GridPos(p[0]! as int, p[1]! as int),
+      ResourceType.values.byName(json['type']! as String),
+      json['amount']! as int,
+      (json['maxGatherers'] as int?) ?? 3,
+    );
+  }
+
+  final int id;
+  final GridPos pos;
+  final ResourceType type;
+  final int amount;
+  final int maxGatherers;
+
+  ResourceNode create() => ResourceNode(
+    id: id,
+    pos: pos,
+    type: type,
+    amount: amount,
+    maxGatherers: maxGatherers,
+  );
+}

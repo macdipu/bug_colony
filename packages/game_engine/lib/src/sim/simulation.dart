@@ -66,11 +66,18 @@ class Simulation {
   /// their new jobs as they finish their current trip.
   Priorities priorities;
   Inventory _inventory;
+
+  /// Everything ever delivered, for collect objectives (spending does not
+  /// lower it).
+  Inventory _collected = Inventory.empty;
   int _tick = 0;
   double _accumulator = 0;
 
   int get tick => _tick;
   Inventory get inventory => _inventory;
+  Inventory get collected => _collected;
+  int get workerCount => _workers.length;
+  double get seconds => _tick * config.secondsPerTick;
   List<ResourceNode> get nodes => List.unmodifiable(_nodes);
   List<Structure> get structures => List.unmodifiable(_structures);
   List<GridPos> get digOrders => List.unmodifiable(_digOrders);
@@ -371,6 +378,7 @@ class Simulation {
   void _deliver(Worker w) {
     if (w.carrying != null && _storage.contains(w.cell)) {
       _inventory = _inventory.add(w.carrying!, w.carryAmount);
+      _collected = _collected.add(w.carrying!, w.carryAmount);
     }
     w
       ..carrying = null

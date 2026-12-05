@@ -1,0 +1,83 @@
+import 'package:game_engine/src/grid/cell_type.dart';
+import 'package:game_engine/src/grid/colony_grid.dart';
+import 'package:game_engine/src/level/level_definition.dart';
+import 'package:game_engine/src/level/objective.dart';
+import 'package:game_engine/src/path/path_finder.dart';
+import 'package:game_engine/src/resources/resource_type.dart';
+
+/// Checks a level file for mistakes a designer can make. Returns
+/// human-readable problems; empty means valid. Run in tests over every
+/// shipped level (M4.1, M6.4).
+List<String> validateLevel(LevelDefinition level) {
+  final errors = <String>[];
+  ColonyGrid grid;
+  try {
+    grid = ColonyGrid.fromRows(level.map);
+  } on FormatException catch (e) {
+    return ['map: ${e.message}'];
+  }
+
+  if (level.workers <= 0) errors.add('workers must be at least 1');
+  if (level.storage.isEmpty) errors.add('storage: at least one cell needed');
+  for (final c in level.storage) {
+    if (!grid.contains(c)) {
+      errors.add('storage $c is outside the map');
+    } else if (grid[c] != CellType.room) {
+      errors.add('storage $c is ${grid[c].name}, must be a room cell (o)');
+    }
+  }
+  if (level.objectives.isEmpty) errors.add('objectives: at least one needed');
+
+  final finder = PathFinder(grid);
+  final ids = <int>{};
+  for (final n in level.nodes) {
+    if (!ids.add(n.id)) errors.add('node ${n.id}: duplicate id');
+    if (n.amount <= 0) errors.add('node ${n.id}: amount must be positive');
+    if (!grid.contains(n.pos)) {
+      errors.add('node ${n.id} at ${n.pos} is outside the map');
+      continue;
+    }
+    if (!grid[n.pos].walkable) {
+      errors.add('node ${n.id} at ${n.pos} sits on ${grid[n.pos].name}');
+      continue;
+    }
+    if (level.storage.isNotEmpty &&
+        finder.findNearest(n.pos, level.storage) == null) {
+      errors.add('node ${n.id} at ${n.pos} cannot reach storage');
+    }
+  }
+
+  // Collect goals must be possible with what the map holds.
+  for (final o in [...level.objectives, ...level.optional]) {
+    switch (o) {
+      case CollectObjective(:final resource, :final amount):
+        final available = level.nodes
+            .where((n) => n.type == resource)
+            .fold(0, (s, n) => s + n.amount);
+        if (available < amount) {
+          errors.add(
+            '"${o.label}" needs $amount ${resource.name}, map has $available',
+          );
+        }
+      case BuildObjective(:final structure):
+        if (!level.structures.contains(structure)) {
+          errors.add('"${o.label}" but ${structure.name} is not buildable');
+        }
+      case SurviveObjective(:final seconds):
+        final limit = level.timeLimitSeconds;
+        if (limit != null && seconds > limit) {
+          errors.add('"${o.label}" is longer than the time limit ($limit s)');
+        }
+    }
+  }
+
+  final par = level.parSeconds;
+  final limit = level.timeLimitSeconds;
+  if (par != null && limit != null && par > limit) {
+    errors.add('parSeconds ($par) is above timeLimitSeconds ($limit)');
+  }
+  if (level.inventory[ResourceType.amber] > 0) {
+    errors.add('amber is reward-only; levels must not start with it');
+  }
+  return errors;
+}

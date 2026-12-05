@@ -1,0 +1,31 @@
+# Level file format
+
+Levels live in `assets/levels/<id>.json`, parsed by `LevelDefinition.fromJson` in `packages/game_engine` and checked by `validateLevel`. Engine tests load every shipped file, validate it and replay its `solution` to prove it is winnable without ads or upgrades.
+
+| Key | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | string | yes | Unique id, e.g. `"1-3"` (chapter-level) |
+| `name` | string | yes | Display name |
+| `chapter` | int | yes | 1 to 3 |
+| `environment` | string | no | `backyard` (default), `mushroom_forest`, `rocky_underground` |
+| `map` | string[] | yes | Rows of cell symbols, all the same length. `.` surface, `#` soil, `R` rock, `t` tunnel, `o` room |
+| `storage` | [x, y][] | yes | Room cells that accept deliveries; also the colony core for connectivity. Workers start here |
+| `workers` | int | yes | Starting worker count |
+| `inventory` | {resource: int} | no | Starting stock. Never `amber` (reward-only) |
+| `nodes` | object[] | no | Resource piles: `type` (`food`, `wood`, `leaves`, `amber`), `pos` [x, y] on a walkable cell, `amount`, optional `maxGatherers` (default 3) |
+| `structures` | string[] | no | Rooms the player may build: `storage`, `nursery`, `barracks`, `queenChamber` |
+| `objectives` | object[] | yes | Primary goals; all must be done to win |
+| `optional` | object[] | no | Extra goals for the second star |
+| `timeLimitSeconds` | int | no | Lose when the clock reaches it |
+| `parSeconds` | int | no | Win within it for the third star |
+| `rewardAmber` | int | no | Amber granted on first win |
+| `hints` | string[] | no | Tutorial lines shown in order |
+| `seed` | int | no | Simulation seed (default 1) |
+| `solution` | object[] | no | Known-good commands for tests: `{"dig": [x, y]}` style is `{"at": [x, y]}`; rooms are `{"place": "nursery", "at": [x, y]}` |
+
+Objective kinds:
+- `{"kind": "collect", "resource": "food", "amount": 30}`: deliver that much over the level (spending does not undo it).
+- `{"kind": "build", "structure": "nursery", "count": 1}`: finish rooms. The structure must be listed in `structures`.
+- `{"kind": "survive", "seconds": 120}`: keep going that long.
+
+Stars: 1 for the primary objectives, +1 when all optional objectives are done, +1 within `parSeconds`. A level without optional objectives or par gives those stars for free.

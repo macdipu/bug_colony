@@ -1,0 +1,37 @@
+{
+  "id": "1-2",
+  "name": "A Room for the Brood",
+  "chapter": 1,
+  "environment": "backyard",
+  "map": [
+    "................",
+    "................",
+    "#####t##########",
+    "#####t##########",
+    "#ooo#t##########",
+    "#ooottttt#######",
+    "#ooo############",
+    "################",
+    "################",
+    "################"
+  ],
+  "storage": [[1, 4], [2, 4], [3, 4], [1, 5], [2, 5], [3, 5], [1, 6], [2, 6], [3, 6]],
+  "workers": 6,
+  "inventory": {"food": 4, "leaves": 4},
+  "nodes": [
+    {"type": "food", "pos": [3, 0], "amount": 20},
+    {"type": "food", "pos": [13, 1], "amount": 10}
+  ],
+  "structures": ["nursery"],
+  "objectives": [
+    {"kind": "build", "structure": "nursery"},
+    {"kind": "collect", "resource": "food", "amount": 12}
+  ],
+  "parSeconds": 240,
+  "rewardAmber": 1,
+  "hints": [
+    "Pick Nursery, tap next to a tunnel, then tap again to build.",
+    "Builders dig the room out first."
+  ],
+  "solution": [{"place": "nursery", "at": [6, 6]}]
+}
