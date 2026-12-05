@@ -30,6 +30,8 @@ class ColonyPalette {
   static const Color queenBody = Color(0xFF5A2E1A);
   static const Color egg = Color(0xFFF4EEDC);
   static const Color larva = Color(0xFFE8D9B0);
+  static const Color spider = Color(0xFF24202A);
+  static const Color spiderMark = Color(0xFFB8432E);
 
   /// Matte lit material. Colours here are authored in sRGB; flame_3d's
   /// shader works in linear space and gamma-corrects at the end, so convert.

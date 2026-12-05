@@ -16,6 +16,13 @@ class SimConfig {
     this.feedsPerLarva = 2,
     this.feedTicks = 15,
     this.maxPopulation = 80,
+    this.predatorTicksPerCell = 6,
+    this.biteTicks = 25,
+    this.fightTicks = 5,
+    this.defenderDamage = 1,
+    this.barracksDamage = 1,
+    this.retreatHealthPercent = 30,
+    this.stealFood = 10,
   });
 
   final int ticksPerSecond;
@@ -58,6 +65,25 @@ class SimConfig {
 
   /// Worker cap; keeps frame time bounded on low-end phones (NFR).
   final int maxPopulation;
+
+  /// Predator speed: ticks to cross one cell (slower than ants).
+  final int predatorTicksPerCell;
+
+  /// Ticks between predator bites; each bite kills one ant on its cell.
+  final int biteTicks;
+
+  /// Ticks between a defender's hits.
+  final int fightTicks;
+
+  /// Damage per defender hit, plus [barracksDamage] per finished barracks.
+  final int defenderDamage;
+  final int barracksDamage;
+
+  /// A predator at or below this share of its health runs away.
+  final int retreatHealthPercent;
+
+  /// Food a predator takes from storage before leaving.
+  final int stealFood;
 
   double get secondsPerTick => 1 / ticksPerSecond;
 }

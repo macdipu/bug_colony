@@ -9,6 +9,9 @@ enum LossReason {
 
   /// The food store stayed empty for the level's starveSeconds.
   starved,
+
+  /// A predator reached the queen.
+  queenLost,
 }
 
 /// Where an attempt stands.
@@ -93,6 +96,10 @@ class LevelSession {
         ),
         seconds: seconds,
       );
+      return;
+    }
+    if (level.queen != null && !simulation.queenAlive) {
+      _outcome = const LevelLost(LossReason.queenLost);
       return;
     }
     final starve = level.starveSeconds;

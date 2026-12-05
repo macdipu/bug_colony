@@ -28,6 +28,9 @@ class Worker {
   /// Larva being fed, for nursery tasks.
   int? broodId;
 
+  /// Predator being fought, for defend tasks.
+  int? predatorId;
+
   List<GridPos> path = const [];
 
   /// Index in [path] of the next cell to enter.
@@ -60,6 +63,7 @@ class Worker {
     digCell = null;
     structureId = null;
     broodId = null;
+    predatorId = null;
     path = const [];
     pathIndex = 0;
     moveTicks = 0;

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:game_engine/src/build/structure_type.dart';
+import 'package:game_engine/src/colony/predator.dart';
 import 'package:game_engine/src/grid/colony_grid.dart';
 import 'package:game_engine/src/grid/grid_pos.dart';
 import 'package:game_engine/src/level/objective.dart';
@@ -28,6 +29,7 @@ class LevelDefinition {
     this.parSeconds,
     this.queen,
     this.starveSeconds,
+    this.predators = const [],
     this.rewardAmber = 0,
     this.hints = const [],
     this.seed = 1,
@@ -73,6 +75,10 @@ class LevelDefinition {
       timeLimitSeconds: json['timeLimitSeconds'] as int?,
       queen: json['queen'] == null ? null : pos(json['queen']),
       starveSeconds: json['starveSeconds'] as int?,
+      predators: [
+        for (final p in list('predators'))
+          PredatorSpec.fromJson(p! as Map<String, Object?>),
+      ],
       parSeconds: json['parSeconds'] as int?,
       rewardAmber: (json['rewardAmber'] as int?) ?? 0,
       hints: [for (final h in list('hints')) h! as String],
@@ -120,6 +126,9 @@ class LevelDefinition {
   /// Lose when food stays at 0 this long (needs a queen).
   final int? starveSeconds;
 
+  /// Predator attacks, each spawning once at its time.
+  final List<PredatorSpec> predators;
+
   /// Designer's known-good commands; tests replay them to prove the level
   /// can be won without ads or upgrades (M6.4). The game ignores them.
   final List<LevelCommand> solution;
@@ -137,6 +146,7 @@ class LevelDefinition {
       ],
       inventory: inventory,
       queen: queen,
+      predators: predators,
       seed: seed,
     );
   }

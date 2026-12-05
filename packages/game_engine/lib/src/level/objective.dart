@@ -34,6 +34,7 @@ sealed class Objective extends Equatable {
       ),
       'survive' => SurviveObjective(json['seconds']! as int),
       'population' => PopulationObjective(json['count']! as int),
+      'repel' => RepelObjective(json['count']! as int),
       _ => throw FormatException('unknown objective kind', kind),
     };
   }
@@ -113,6 +114,24 @@ class PopulationObjective extends Objective {
 
   @override
   String get label => 'Reach $count ants';
+
+  @override
+  List<Object?> get props => [count];
+}
+
+/// Beat off [count] predator attacks (kill them or drive them away).
+class RepelObjective extends Objective {
+  const RepelObjective(this.count);
+
+  final int count;
+
+  @override
+  ObjectiveProgress progress(Simulation sim) =>
+      ObjectiveProgress(sim.predatorsRepelled, count);
+
+  @override
+  String get label =>
+      count == 1 ? 'Drive off the spider' : 'Drive off $count spider attacks';
 
   @override
   List<Object?> get props => [count];

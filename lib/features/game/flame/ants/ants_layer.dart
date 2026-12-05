@@ -4,6 +4,7 @@ import 'package:bug_colony/features/game/cubit/simulation_cubit.dart';
 import 'package:bug_colony/features/game/flame/ants/ant_component.dart';
 import 'package:flame_3d/components.dart';
 import 'package:flame_3d/model.dart';
+import 'package:game_engine/game_engine.dart';
 
 /// Keeps one [AntComponent] per simulated worker and moves them every
 /// frame, interpolating between simulation ticks.
@@ -23,18 +24,34 @@ class AntsLayer extends Component3D {
     _ants.clear();
   }
 
+  bool _sameIds(List<WorkerView> workers) {
+    for (final w in workers) {
+      if (!_ants.containsKey(w.id)) return false;
+    }
+    return true;
+  }
+
   @override
   void update(double dt) {
     super.update(dt);
     final workers = cubit.state.snapshot.workers;
     final alpha = cubit.alpha;
-    if (_ants.length != workers.length) {
-      rebuild();
-      for (final w in workers) {
-        final ant = AntComponent(model: model);
-        _ants[w.id] = ant;
+    // Sync by id: ants hatch and die during play.
+    if (_ants.length != workers.length || !_sameIds(workers)) {
+      final live = {for (final w in workers) w.id};
+      _ants.removeWhere((id, ant) {
+        if (live.contains(id)) return false;
+        ant.removeFromParent();
+        return true;
+      });
+      final born = [
+        for (final w in workers)
+          if (!_ants.containsKey(w.id)) w.id,
+      ];
+      for (final id in born) {
+        _ants[id] = AntComponent(model: model);
       }
-      unawaited(addAll(_ants.values));
+      unawaited(addAll([for (final id in born) _ants[id]!]));
     }
     for (final w in workers) {
       final ant = _ants[w.id]!;

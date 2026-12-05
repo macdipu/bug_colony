@@ -35,6 +35,8 @@ class ResultOverlay extends StatelessWidget {
                     LevelWon() => 'Colony thriving!',
                     LevelLost(reason: LossReason.starved) =>
                       'The colony starved',
+                    LevelLost(reason: LossReason.queenLost) =>
+                      'The queen was lost',
                     _ => 'Out of time',
                   },
                   key: const Key('result_title'),

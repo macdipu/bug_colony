@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:game_engine/src/build/structure_type.dart';
 import 'package:game_engine/src/colony/brood.dart';
+import 'package:game_engine/src/colony/predator.dart';
 import 'package:game_engine/src/grid/grid_pos.dart';
 import 'package:game_engine/src/resources/inventory.dart';
 import 'package:game_engine/src/resources/resource_type.dart';
@@ -62,6 +63,32 @@ class StructureView extends Equatable {
   List<Object?> get props => [id, type, origin, progress, dug];
 }
 
+/// Read-only predator for rendering.
+class PredatorView extends Equatable {
+  const PredatorView({
+    required this.id,
+    required this.x,
+    required this.y,
+    required this.nextX,
+    required this.nextY,
+    required this.state,
+    required this.health,
+  });
+
+  final int id;
+  final double x;
+  final double y;
+  final double nextX;
+  final double nextY;
+  final PredatorState state;
+
+  /// Remaining health, 0 to 1.
+  final double health;
+
+  @override
+  List<Object?> get props => [id, x, y, nextX, nextY, state, health];
+}
+
 /// Read-only egg or larva for rendering.
 class BroodView extends Equatable {
   const BroodView({
@@ -92,6 +119,7 @@ class SimSnapshot extends Equatable {
     this.structures = const [],
     this.queen,
     this.brood = const [],
+    this.predators = const [],
   });
 
   final int tick;
@@ -111,6 +139,9 @@ class SimSnapshot extends Equatable {
   final GridPos? queen;
   final List<BroodView> brood;
 
+  /// Predators on the map (spawned, not dead or gone).
+  final List<PredatorView> predators;
+
   @override
   List<Object?> get props => [
     tick,
@@ -122,5 +153,6 @@ class SimSnapshot extends Equatable {
     structures,
     queen,
     brood,
+    predators,
   ];
 }

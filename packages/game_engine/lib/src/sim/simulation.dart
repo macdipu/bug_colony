@@ -2,6 +2,7 @@ import 'package:game_engine/src/build/placement.dart';
 import 'package:game_engine/src/build/structure.dart';
 import 'package:game_engine/src/build/structure_type.dart';
 import 'package:game_engine/src/colony/brood.dart';
+import 'package:game_engine/src/colony/predator.dart';
 import 'package:game_engine/src/grid/cell_type.dart';
 import 'package:game_engine/src/grid/colony_grid.dart';
 import 'package:game_engine/src/grid/connectivity.dart';
@@ -32,9 +33,21 @@ class Simulation {
     Priorities? priorities,
     Inventory inventory = Inventory.empty,
     this.queen,
+    List<PredatorSpec> predators = const [],
     this.config = const SimConfig(),
     int seed = 1,
-  }) : _nodes = List.of(nodes)..sort((a, b) => a.id.compareTo(b.id)),
+  }) : _queenAlive = queen != null,
+       _nextWorkerId = workerStarts.length,
+       _predators = [
+         for (final (i, p) in predators.indexed)
+           Predator(
+             id: i + 1,
+             spawn: p.spawn,
+             spawnTick: p.atSeconds * config.ticksPerSecond,
+             maxHealth: p.health,
+           ),
+       ],
+       _nodes = List.of(nodes)..sort((a, b) => a.id.compareTo(b.id)),
        _storage = Set.of(storage),
        _root = Set.unmodifiable(storage),
        priorities = priorities ?? Priorities.standard(),
@@ -68,6 +81,10 @@ class Simulation {
   final List<Worker> _workers = [];
   final List<Structure> _structures = [];
 
+  final List<Predator> _predators;
+  bool _queenAlive;
+  int _nextWorkerId;
+  int _repelled = 0;
   final List<Brood> _brood = [];
   int _nextBroodId = 1;
   int _layTimer = 0;
@@ -96,6 +113,12 @@ class Simulation {
   int get workerCount => _workers.length;
   double get seconds => _tick * config.secondsPerTick;
   int get broodCount => _brood.length;
+
+  /// False once a predator reached the queen (always false without one).
+  bool get queenAlive => _queenAlive;
+
+  /// Predator attacks beaten off (killed or driven away).
+  int get predatorsRepelled => _repelled;
 
   /// Seconds the food store has been empty (0 without a queen).
   double get starvingSeconds => _starvingTicks * config.secondsPerTick;
@@ -203,20 +226,192 @@ class Simulation {
         case WorkerState.idle:
           _assign(w);
         case WorkerState.toTask:
-          if (_move(w)) _arriveAtTask(w);
+          if (_closingIn(w) || _move(w)) _arriveAtTask(w);
         case WorkerState.working:
           if (--w.workTicks <= 0) _finishWork(w);
         case WorkerState.toStorage:
           if (_move(w)) _deliver(w);
       }
     }
+    _tickPredators();
     _tickColony();
+  }
+
+  void _tickPredators() {
+    for (final p in _predators) {
+      _checkHealth(p);
+      switch (p.state) {
+        case PredatorState.pending:
+          if (_tick >= p.spawnTick) {
+            p.state = PredatorState.approaching;
+            _planPredator(p);
+          }
+        case PredatorState.approaching:
+          if (_workersNear(p.cell).isNotEmpty) {
+            p
+              ..state = PredatorState.fighting
+              ..biteTicks = 0;
+          } else if (_movePredator(p)) {
+            _predatorArrived(p);
+          }
+        case PredatorState.fighting:
+          final victims = _workersNear(p.cell);
+          if (victims.isEmpty) {
+            p.state = PredatorState.approaching;
+            _planPredator(p);
+          } else if (++p.biteTicks >= config.biteTicks) {
+            p.biteTicks = 0;
+            _workers.remove(victims.first);
+          }
+        case PredatorState.retreating:
+          if (_movePredator(p) && p.cell == p.spawn) {
+            p.state = PredatorState.gone;
+          }
+        case PredatorState.dead:
+        case PredatorState.gone:
+          break;
+      }
+    }
+  }
+
+  /// Death or retreat from defender damage; both count as repelled.
+  void _checkHealth(Predator p) {
+    final attacking =
+        p.state == PredatorState.approaching ||
+        p.state == PredatorState.fighting;
+    if (p.active && p.health <= 0) {
+      if (attacking) _repelled++;
+      p.state = PredatorState.dead;
+    } else if (attacking &&
+        p.health * 100 <= p.maxHealth * config.retreatHealthPercent) {
+      _repelled++;
+      _retreat(p);
+    }
+  }
+
+  void _retreat(Predator p) {
+    p
+      ..state = PredatorState.retreating
+      ..setPath(_pathFinder.find(p.cell, p.spawn) ?? const []);
+  }
+
+  Set<GridPos> _predatorTargets() => _queenAlive ? {queen!} : _storage;
+
+  void _planPredator(Predator p) => p.setPath(
+    _pathFinder.findNearest(p.cell, _predatorTargets()) ?? const [],
+  );
+
+  /// At the end of its path: bite the queen, raid the store, or re-plan.
+  void _predatorArrived(Predator p) {
+    if (_queenAlive && p.cell == queen) {
+      _queenAlive = false;
+      _brood.clear();
+      _retreat(p);
+    } else if (!_queenAlive && _storage.contains(p.cell)) {
+      final food = _inventory[ResourceType.food];
+      final take = food < config.stealFood ? food : config.stealFood;
+      if (take > 0) {
+        _inventory = _inventory.spend(Inventory.of({ResourceType.food: take}));
+      }
+      _retreat(p);
+    } else {
+      _planPredator(p);
+    }
+  }
+
+  /// One tick along the predator's path; true when the path is done.
+  bool _movePredator(Predator p) {
+    if (!p.moving) return true;
+    final next = p.nextCell!;
+    if (!grid.isWalkable(next)) {
+      p.setPath(const []);
+      return true;
+    }
+    if (++p.moveTicks >= config.predatorTicksPerCell) {
+      p
+        ..cell = next
+        ..pathIndex += 1
+        ..moveTicks = 0;
+    }
+    return !p.moving;
+  }
+
+  /// Ants within reach (same or adjacent cell). Reach 1, not same-cell:
+  /// ants and a predator walking at each other swap cells mid-step and
+  /// would otherwise pass through one another.
+  List<Worker> _workersNear(GridPos cell) => [
+    for (final w in _workers)
+      if (w.cell.manhattan(cell) <= 1) w,
+  ];
+
+  Predator? _predator(int? id) {
+    for (final p in _predators) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  /// A defender stops walking as soon as its target is within reach.
+  bool _closingIn(Worker w) {
+    final p = _predator(w.predatorId);
+    return p != null && p.active && p.cell.manhattan(w.cell) <= 1;
+  }
+
+  void _startDefend(Worker w) {
+    final targets = _predators.where((p) => p.active).toList()
+      ..sort((a, b) {
+        final d = a.cell.manhattan(w.cell).compareTo(b.cell.manhattan(w.cell));
+        return d != 0 ? d : a.id.compareTo(b.id);
+      });
+    for (final p in targets) {
+      final path = _pathFinder.find(w.cell, p.cell);
+      if (path == null) continue;
+      w
+        ..state = WorkerState.toTask
+        ..category = TaskCategory.defend
+        ..predatorId = p.id
+        ..setPath(path);
+      return;
+    }
+  }
+
+  /// Reached where the predator was: fight if it is still here, else chase.
+  void _arriveToFight(Worker w) {
+    final p = _predator(w.predatorId);
+    if (p == null || !p.active) {
+      w.clearTask();
+    } else if (p.cell.manhattan(w.cell) <= 1) {
+      w
+        ..state = WorkerState.working
+        ..workTicks = config.fightTicks
+        ..setPath([w.cell]);
+    } else {
+      final path = _pathFinder.find(w.cell, p.cell);
+      if (path == null) {
+        w.clearTask();
+      } else {
+        w.setPath(path);
+      }
+    }
+  }
+
+  void _finishDefend(Worker w) {
+    final p = _predator(w.predatorId);
+    if (p == null || !p.active || p.cell.manhattan(w.cell) > 1) {
+      w.clearTask();
+      return;
+    }
+    final barracks = _structures
+        .where((s) => s.type == StructureType.barracks && s.complete)
+        .length;
+    p.health -= config.defenderDamage + config.barracksDamage * barracks;
+    w.workTicks = config.fightTicks;
   }
 
   /// Queen and brood (M4.5). Runs after workers so hatchlings start next
   /// tick.
   void _tickColony() {
-    if (queen == null) return;
+    if (!_queenAlive) return;
     _starvingTicks = _inventory[ResourceType.food] == 0
         ? _starvingTicks + 1
         : 0;
@@ -264,7 +459,7 @@ class Simulation {
 
   void _hatch(Brood b) {
     _brood.remove(b);
-    _workers.add(Worker(id: _workers.length, cell: b.cell));
+    _workers.add(Worker(id: _nextWorkerId++, cell: b.cell));
   }
 
   /// Moves one tick along the path; true when the path is finished.
@@ -300,6 +495,7 @@ class Simulation {
       if (_nodes.any(_hasFreeSlot)) TaskCategory.gather,
       if (_hasConstructWork()) TaskCategory.construct,
       if (_brood.any(_feedFree)) TaskCategory.nursery,
+      if (_predators.any((p) => p.active)) TaskCategory.defend,
     };
     if (active.isEmpty) return;
     final wanted = priorities.split(_workers.length, active);
@@ -321,6 +517,8 @@ class Simulation {
         if (!_startDig(w)) _startBuild(w);
       case TaskCategory.nursery:
         _startFeed(w);
+      case TaskCategory.defend:
+        _startDefend(w);
       case _:
         break;
     }
@@ -427,6 +625,7 @@ class Simulation {
   }
 
   void _arriveAtTask(Worker w) {
+    if (w.predatorId != null) return _arriveToFight(w);
     w
       ..state = WorkerState.working
       ..workTicks = w.digCell != null
@@ -442,6 +641,7 @@ class Simulation {
     if (w.digCell != null) return _finishDig(w);
     if (w.structureId != null) return _finishBuild(w);
     if (w.broodId != null) return _finishFeed(w);
+    if (w.predatorId != null) return _finishDefend(w);
     final node = _node(w.nodeId);
     final got = node?.take(config.carryCapacity) ?? 0;
     if (got == 0) {
@@ -526,6 +726,7 @@ class Simulation {
       if (_nodes.any((n) => !n.depleted)) TaskCategory.gather,
       if (_hasConstructWork()) TaskCategory.construct,
       if (_brood.any(_feedFree)) TaskCategory.nursery,
+      if (_predators.any((p) => p.active)) TaskCategory.defend,
     });
     return _countByCategory()[c]! > wanted[c]!;
   }
@@ -573,7 +774,11 @@ class Simulation {
         ),
     ],
     workers: [for (final w in _workers) _view(w)],
-    queen: queen,
+    queen: _queenAlive ? queen : null,
+    predators: [
+      for (final p in _predators)
+        if (p.active) _predatorView(p),
+    ],
     brood: [
       for (final b in _brood)
         BroodView(id: b.id, cell: b.cell, stage: b.stage, fed: b.fed),
@@ -594,11 +799,29 @@ class Simulation {
     );
   }
 
-  (double, double) _position(Worker w, int ticks) {
-    final from = w.cell;
-    final to = w.nextCell;
+  PredatorView _predatorView(Predator p) {
+    final per = config.predatorTicksPerCell;
+    final (x, y) = _lerp(p.cell, p.nextCell, p.moveTicks, per);
+    final (nx, ny) = p.moving
+        ? _lerp(p.cell, p.nextCell, p.moveTicks + 1, per)
+        : (x, y);
+    return PredatorView(
+      id: p.id,
+      x: x,
+      y: y,
+      nextX: nx,
+      nextY: ny,
+      state: p.state,
+      health: p.health / p.maxHealth,
+    );
+  }
+
+  (double, double) _position(Worker w, int ticks) =>
+      _lerp(w.cell, w.nextCell, ticks, config.ticksPerCell);
+
+  (double, double) _lerp(GridPos from, GridPos? to, int ticks, int per) {
     if (to == null) return (from.x + 0.5, from.y + 0.5);
-    final t = (ticks / config.ticksPerCell).clamp(0.0, 1.0);
+    final t = (ticks / per).clamp(0.0, 1.0);
     return (
       from.x + 0.5 + (to.x - from.x) * t,
       from.y + 0.5 + (to.y - from.y) * t,

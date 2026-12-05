@@ -1,0 +1,44 @@
+{
+  "id": "1-5",
+  "name": "Eight Legs at the Door",
+  "chapter": 1,
+  "environment": "backyard",
+  "map": [
+    "................",
+    "................",
+    "#####t##########",
+    "#####t##########",
+    "#ooo#t##########",
+    "#ooottttt#######",
+    "#ooo############",
+    "################",
+    "################",
+    "################"
+  ],
+  "storage": [[1, 4], [2, 4], [3, 4], [1, 5], [2, 5], [3, 5], [1, 6], [2, 6], [3, 6]],
+  "queen": [1, 6],
+  "workers": 8,
+  "inventory": {"food": 8, "wood": 6},
+  "nodes": [
+    {"type": "food", "pos": [3, 0], "amount": 40},
+    {"type": "wood", "pos": [10, 1], "amount": 20}
+  ],
+  "structures": ["barracks"],
+  "predators": [
+    {"spawn": [15, 0], "atSeconds": 90, "health": 40}
+  ],
+  "objectives": [
+    {"kind": "repel", "count": 1}
+  ],
+  "optional": [
+    {"kind": "build", "structure": "barracks"}
+  ],
+  "parSeconds": 200,
+  "rewardAmber": 2,
+  "hints": [
+    "A spider is coming for the queen!",
+    "Raise the Defend share so ants fight it.",
+    "A barracks makes every defender bite harder."
+  ],
+  "solution": [{"place": "barracks", "at": [6, 6]}]
+}

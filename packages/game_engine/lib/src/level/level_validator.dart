@@ -70,6 +70,12 @@ List<String> validateLevel(LevelDefinition level) {
                 !level.structures.contains(StructureType.nursery))) {
           errors.add('"${o.label}" needs a queen and a buildable nursery');
         }
+      case RepelObjective(:final count):
+        if (count > level.predators.length) {
+          errors.add(
+            '"${o.label}" but the level has ${level.predators.length} attacks',
+          );
+        }
       case SurviveObjective(:final seconds):
         final limit = level.timeLimitSeconds;
         if (limit != null && seconds > limit) {
@@ -85,6 +91,19 @@ List<String> validateLevel(LevelDefinition level) {
     } else if (grid[queen] != CellType.room) {
       errors.add('queen $queen is ${grid[queen].name}, must be a room cell');
     }
+  }
+  for (final (i, p) in level.predators.indexed) {
+    final at = 'predator ${i + 1} spawn ${p.spawn}';
+    if (!grid.contains(p.spawn)) {
+      errors.add('$at is outside the map');
+    } else if (!grid[p.spawn].walkable) {
+      errors.add('$at sits on ${grid[p.spawn].name}');
+    }
+    final limit = level.timeLimitSeconds;
+    if (limit != null && p.atSeconds >= limit) {
+      errors.add('predator ${i + 1} arrives after the time limit');
+    }
+    if (p.health <= 0) errors.add('predator ${i + 1}: health must be positive');
   }
   if (level.starveSeconds != null && queen == null) {
     errors.add('starveSeconds needs a queen');
