@@ -98,4 +98,10 @@ void main() {
     expect(cubit.pulse().issue, PulseIssue.coolingDown);
     expect(cubit.ticksPerSecond, 10);
   });
+
+  test('game speed scales simulated time', () {
+    final cubit = build()..speed = 2;
+    cubit.advance(0.1);
+    expect(cubit.state.snapshot.tick, 2);
+  });
 }

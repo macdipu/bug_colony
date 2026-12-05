@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:bug_colony/features/levels/data/level_repository.dart';
-import 'package:bug_colony/features/levels/view/level_select_page.dart';
+import 'package:bug_colony/features/menu/view/menu_page.dart';
 import 'package:bug_colony/features/progress/cubit/progress_cubit.dart';
 import 'package:bug_colony/features/progress/data/blob_store.dart';
 import 'package:bug_colony/features/progress/data/progress_repository.dart';
+import 'package:bug_colony/features/settings/cubit/settings_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,12 +27,23 @@ class App extends StatelessWidget {
         ),
         RepositoryProvider(create: (_) => ProgressRepository(store)),
       ],
-      child: BlocProvider(
-        create: (context) {
-          final cubit = ProgressCubit(context.read<ProgressRepository>());
-          unawaited(cubit.load());
-          return cubit;
-        },
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (context) {
+              final cubit = ProgressCubit(context.read<ProgressRepository>());
+              unawaited(cubit.load());
+              return cubit;
+            },
+          ),
+          BlocProvider(
+            create: (_) {
+              final cubit = SettingsCubit(store);
+              unawaited(cubit.load());
+              return cubit;
+            },
+          ),
+        ],
         child: MaterialApp(
           title: 'Bug Colony',
           debugShowCheckedModeBanner: false,
@@ -41,7 +53,7 @@ class App extends StatelessWidget {
               brightness: Brightness.dark,
             ),
           ),
-          home: const LevelSelectPage(),
+          home: const MenuPage(),
         ),
       ),
     );

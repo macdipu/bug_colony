@@ -16,6 +16,7 @@ import 'package:bug_colony/features/game/widgets/pulse_button.dart';
 import 'package:bug_colony/features/game/widgets/resource_bar.dart';
 import 'package:bug_colony/features/game/widgets/result_overlay.dart';
 import 'package:bug_colony/features/progress/cubit/progress_cubit.dart';
+import 'package:bug_colony/features/settings/cubit/settings_cubit.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -80,6 +81,10 @@ class _GameViewState extends State<GameView> {
   @override
   void initState() {
     super.initState();
+    context.read<SimulationCubit>().speed = context
+        .read<SettingsCubit>()
+        .state
+        .speed;
     if (_briefing) context.read<SimulationCubit>().togglePause();
   }
 

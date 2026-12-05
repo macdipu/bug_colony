@@ -28,7 +28,8 @@ void main() {
 
   testWidgets('new player: first level open, the rest locked', (t) async {
     await t.pumpWidget(App(store: MemoryBlobStore(), levels: levels));
-    await t.pump();
+    await t.tap(find.byKey(const Key('menu_play')));
+    await t.pumpAndSettle();
     expect(find.text('1-1  First Crumbs'), findsOneWidget);
     expect(find.text('Collect 10 food'), findsNWidgets(3));
     expect(find.byIcon(Icons.lock), findsNWidgets(2));
@@ -42,7 +43,8 @@ void main() {
       ..blobs['progress'] = '{"version":1,"bestStars":{"1-1":2},"amber":3}';
     await t.pumpWidget(App(store: store, levels: levels));
     await t.pump();
-    await t.pump();
+    await t.tap(find.byKey(const Key('menu_play')));
+    await t.pumpAndSettle();
     expect(find.byIcon(Icons.lock), findsOneWidget);
     expect(t.widget<Text>(find.byKey(const Key('total_stars'))).data, ' 2');
     expect(t.widget<Text>(find.byKey(const Key('amber'))).data, ' 3');

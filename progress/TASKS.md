@@ -97,9 +97,9 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [ ] M5.3 World map / level select: 3 chapters, locked/unlocked/stars, replay (grid with locks, best stars, amber and total stars done; chapter grouping and map art open)
 - [ ] M5.4 Upgrade shop: basic upgrades bought with level rewards (no real-money currency)
 - [ ] M5.5 Colony Collection screen (insects and structures met so far)
-- [ ] M5.6 Settings: music, sfx, vibration, gameplay speed; persisted
+- [ ] M5.6 Settings: music, sfx, vibration, gameplay speed; persisted (all saved; speed applied; music/sfx/vibration toggles wait for M3.7 audio)
 - [ ] M5.7 Tutorial: data-driven hints in level JSON, first 3 levels guided
-- [ ] M5.8 Splash and main menu
+- [ ] M5.8 Splash and main menu (menu done: Play, Settings; branded splash waits for A5 art)
 - Done when: full flow splash, menu, map, level, result, map works offline and survives app kill
 
 ---

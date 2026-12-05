@@ -35,9 +35,12 @@ class SimulationCubit extends Cubit<SimulationState> {
   /// Fraction of the next tick already elapsed, for smooth rendering.
   double get alpha => _sim.alpha;
 
+  /// Game speed from settings (1x, 1.5x, 2x).
+  double speed = 1;
+
   void advance(double dt) {
     if (state.paused) return;
-    if (_session.advance(dt) > 0) _emitSim();
+    if (_session.advance(dt * speed) > 0) _emitSim();
   }
 
   void _emitSim() => emit(
