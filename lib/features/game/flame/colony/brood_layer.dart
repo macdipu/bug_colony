@@ -6,6 +6,7 @@ import 'package:bug_colony/features/game/flame/ants/ant_meshes.dart';
 import 'package:bug_colony/features/game/flame/colony/brood_meshes.dart';
 import 'package:flame_3d/components.dart';
 import 'package:flame_3d/game.dart';
+import 'package:flame_3d/model.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:game_engine/game_engine.dart';
 
@@ -15,6 +16,9 @@ class BroodLayer extends Component3D {
   BroodLayer({required this.cubit});
 
   final SimulationCubit cubit;
+
+  /// Generated queen GLB, or null for the primitive queen.
+  Model? queenModel;
 
   List<BroodView> _shown = const [];
   GridPos? _queenShown;
@@ -54,15 +58,20 @@ class BroodLayer extends Component3D {
     if (old != null) remove(old);
     _queen = null;
     if (cell == null) return;
+    final model = queenModel;
     final queen = _Queen(
       position: Vector3(cell.x + 0.5, 0, cell.y + 0.5),
-      scale: Vector3.all(1.8),
+      scale: Vector3.all(model == null ? 1.8 : 1.4),
       children: [
         MeshComponent(mesh: AntMeshes.shadow),
-        MeshComponent(mesh: AntMeshes.body),
-        MeshComponent(mesh: AntMeshes.legsA),
-        MeshComponent(mesh: AntMeshes.legsB),
-        MeshComponent(mesh: BroodMeshes.queenAbdomen),
+        if (model != null)
+          ModelComponent(model: model)..playAnimationByName('idle')
+        else ...[
+          MeshComponent(mesh: AntMeshes.body),
+          MeshComponent(mesh: AntMeshes.legsA),
+          MeshComponent(mesh: AntMeshes.legsB),
+          MeshComponent(mesh: BroodMeshes.queenAbdomen),
+        ],
       ],
     );
     _queen = queen;

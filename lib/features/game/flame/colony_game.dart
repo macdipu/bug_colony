@@ -78,15 +78,23 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
       ..rebuild();
   }
 
+  /// Loads a generated GLB, or null so the primitive stand-in is used: a
+  /// bad asset never blocks the scene.
+  static Future<Model?> _loadModel(String name) async {
+    try {
+      return await ModelParser.parse('models/$name.glb');
+    } on Exception catch (e) {
+      debugPrint('$name.glb failed to load: $e');
+      return null;
+    }
+  }
+
   @override
   Future<void> onLoad() async {
-    try {
-      _antModel = await ModelParser.parse('models/worker_ant.glb');
-      _ants.model = _antModel;
-    } on Exception catch (e) {
-      // Keep running on primitives so a bad asset never blocks the scene.
-      debugPrint('worker_ant.glb failed to load: $e');
-    }
+    _antModel = await _loadModel('worker_ant');
+    _ants.model = _antModel;
+    _brood.queenModel = await _loadModel('queen_ant');
+    _predators.model = await _loadModel('spider');
     final cx = cubit.grid.width / 2;
     final cz = cubit.grid.height / 2;
     await world.addAll([

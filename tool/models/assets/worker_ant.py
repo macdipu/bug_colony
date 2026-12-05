@@ -53,8 +53,13 @@ def bones():
     return out
 
 
-def build_mesh(material, accent=ACCENT, head_scale=1.0, mandible_scale=1.0,
-               abdomen_scale=1.0):
+def build_mesh(material, **variant):
+    return build_parts(**variant).to_object(NAME, material)
+
+
+def build_parts(accent=ACCENT, head_scale=1.0, mandible_scale=1.0,
+                abdomen_scale=1.0):
+    """Worker body parts; soldier and queen reuse it with other scales."""
     p = kit.PartBuilder()
     hs = head_scale
     # Abdomen with an accent band, petiole, thorax.
@@ -82,7 +87,7 @@ def build_mesh(material, accent=ACCENT, head_scale=1.0, mandible_scale=1.0,
             hip, knee, foot = leg_points(x, reach, s)
             p.limb("ant_leg", f"leg_{side}{leg}_upper", hip, knee, 0.018, 0.014)
             p.limb("ant_leg", f"leg_{side}{leg}_lower", knee, foot, 0.014, 0.007)
-    return p.to_object(NAME, material)
+    return p
 
 
 def leg_pose(rig, name, s, swing, lift):

@@ -20,7 +20,7 @@ import bpy  # noqa: E402
 
 from lib import kit, palette  # noqa: E402
 
-ASSETS = ["test_cube", "worker_ant"]
+ASSETS = ["test_cube", "worker_ant", "queen_ant", "spider"]
 
 
 def args():
@@ -88,6 +88,17 @@ def canonicalize(path):
             flat = [v for t in tris for v in t]
             struct.pack_into(f"<{count}{fmt}", data, start, *flat)
             assert size * count <= view["byteLength"]
+            # Normals carry ~1e-5 float noise between runs; snapping them to
+            # a 1/4096 grid (invisible in shading) makes them stable too.
+            normal = prim["attributes"].get("NORMAL")
+            if normal is not None:
+                nacc = gltf["accessors"][normal]
+                nview = gltf["bufferViews"][nacc["bufferView"]]
+                nstart = bin_start + nview.get("byteOffset", 0) + nacc.get("byteOffset", 0)
+                n = nacc["count"] * 3
+                vals = struct.unpack_from(f"<{n}f", data, nstart)
+                snapped = [round(v * 4096) / 4096 for v in vals]
+                struct.pack_into(f"<{n}f", data, nstart, *snapped)
     with open(path, "wb") as f:
         f.write(data)
 

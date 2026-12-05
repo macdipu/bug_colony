@@ -1,4 +1,61 @@
 {
+  "queen_ant": {
+    "animations": [
+      "idle",
+      "lay",
+      "walk"
+    ],
+    "bones": 15,
+    "materials": 1,
+    "nodes": [
+      "abdomen",
+      "head",
+      "leg_L1_lower",
+      "leg_L1_upper",
+      "leg_L2_lower",
+      "leg_L2_upper",
+      "leg_L3_lower",
+      "leg_L3_upper",
+      "leg_R1_lower",
+      "leg_R1_upper",
+      "leg_R2_lower",
+      "leg_R2_upper",
+      "leg_R3_lower",
+      "leg_R3_upper",
+      "queen_ant",
+      "queen_ant_rig",
+      "thorax"
+    ],
+    "primitives": 1,
+    "tris": 820
+  },
+  "spider": {
+    "animations": [
+      "attack",
+      "die",
+      "hit",
+      "idle",
+      "walk"
+    ],
+    "bones": 10,
+    "materials": 1,
+    "nodes": [
+      "abdomen",
+      "body",
+      "leg_L1",
+      "leg_L2",
+      "leg_L3",
+      "leg_L4",
+      "leg_R1",
+      "leg_R2",
+      "leg_R3",
+      "leg_R4",
+      "spider",
+      "spider_rig"
+    ],
+    "primitives": 1,
+    "tris": 824
+  },
   "test_cube": {
     "animations": [
       "wave"

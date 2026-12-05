@@ -100,8 +100,9 @@ void main() {
   });
 
   test('game speed scales simulated time', () {
-    final cubit = build()..speed = 2;
-    cubit.advance(0.1);
+    final cubit = build()
+      ..speed = 2
+      ..advance(0.1);
     expect(cubit.state.snapshot.tick, 2);
   });
 }
