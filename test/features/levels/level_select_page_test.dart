@@ -34,6 +34,7 @@ void main() {
     expect(find.text('Collect 10 food'), findsNWidgets(3));
     expect(find.byIcon(Icons.lock), findsNWidgets(2));
     expect(find.byKey(const Key('level_sandbox')), findsOneWidget);
+    expect(find.text('Chapter 1 · Backyard'), findsOneWidget);
   });
 
   testWidgets('saved progress shows stars, amber and the next unlock', (

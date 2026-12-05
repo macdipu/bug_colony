@@ -94,7 +94,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 **IN PROGRESS** (chowdhury, 2026-12-05)
 - [x] M5.1 `ProgressRepository` + `BlobStore` interface; file store with atomic write (temp + rename) and schema version; fake for tests
 - [x] M5.2 Save rules: write only on level complete/settings change; failed or quit level never touches saved progress (test)
-- [ ] M5.3 World map / level select: 3 chapters, locked/unlocked/stars, replay (grid with locks, best stars, amber and total stars done; chapter grouping and map art open)
+- [ ] M5.3 World map / level select: 3 chapters, locked/unlocked/stars, replay (chapters with locks, best stars, amber and total stars done; map art waits for A5)
 - [ ] M5.4 Upgrade shop: basic upgrades bought with level rewards (no real-money currency)
 - [ ] M5.5 Colony Collection screen (insects and structures met so far)
 - [ ] M5.6 Settings: music, sfx, vibration, gameplay speed; persisted (all saved; speed applied; music/sfx/vibration toggles wait for M3.7 audio)
@@ -105,11 +105,11 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 ---
 
 ## M6: Content (weeks 11-12)
-**TODO**
-- [ ] M6.1 Levels 1-5 Backyard Beginnings
-- [ ] M6.2 Levels 6-10 Mushroom Forest
-- [ ] M6.3 Levels 11-15 Rocky Underground
-- [ ] M6.4 Level test: engine bot plays each level JSON headless and proves it is winnable without ads/upgrades (test)
+**IN PROGRESS** (chowdhury, 2026-12-05)
+- [x] M6.1 Levels 1-5 Backyard Beginnings (first balance pass; playtest on device)
+- [x] M6.2 Levels 6-10 Mushroom Forest (2-1..2-5; environment art waits for A4)
+- [x] M6.3 Levels 11-15 Rocky Underground (3-1..3-5; environment art waits for A4)
+- [x] M6.4 Level test: engine bot plays each level JSON headless and proves it is winnable without ads/upgrades (test)
 - [ ] M6.5 Audio: music loops x2, sfx set (generated in tool/)
 - [ ] M6.6 UI art pass: icons, buttons, panels (2D, generated)
 

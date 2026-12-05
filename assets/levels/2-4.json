@@ -1,0 +1,45 @@
+{
+  "id": "2-4",
+  "name": "Two Hungry Visitors",
+  "chapter": 2,
+  "environment": "mushroom_forest",
+  "map": [
+    "..................",
+    "..................",
+    "####t#############",
+    "####t#############",
+    "#oootttttttt######",
+    "#ooo#######t######",
+    "#ooo#######t######",
+    "###########t######",
+    "###########tttt...",
+    "##################"
+  ],
+  "storage": [[1, 4], [2, 4], [3, 4], [1, 5], [2, 5], [3, 5], [1, 6], [2, 6], [3, 6]],
+  "queen": [1, 6],
+  "workers": 10,
+  "inventory": {"food": 10, "wood": 6},
+  "nodes": [
+    {"type": "food", "pos": [3, 0], "amount": 40},
+    {"type": "wood", "pos": [12, 1], "amount": 20},
+    {"type": "food", "pos": [16, 8], "amount": 40}
+  ],
+  "structures": ["barracks"],
+  "predators": [
+    {"spawn": [17, 0], "atSeconds": 80, "health": 40},
+    {"spawn": [17, 8], "atSeconds": 200, "health": 50}
+  ],
+  "objectives": [
+    {"kind": "repel", "count": 2}
+  ],
+  "optional": [
+    {"kind": "collect", "resource": "food", "amount": 40}
+  ],
+  "parSeconds": 260,
+  "rewardAmber": 2,
+  "hints": [
+    "Two spiders this time, from two directions.",
+    "Build the barracks before the second one arrives."
+  ],
+  "solution": [{"place": "barracks", "at": [6, 5]}]
+}

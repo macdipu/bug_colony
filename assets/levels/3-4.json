@@ -1,0 +1,175 @@
+{
+  "id": "3-4",
+  "name": "Falling Stones",
+  "chapter": 3,
+  "environment": "rocky_underground",
+  "map": [
+    "..................",
+    "..................",
+    "RRRRtRRRRRRRRRRRRR",
+    "RRRRtRRRRRRRRRRRRR",
+    "Rooottttttttttt...",
+    "RoooRRRRR###RRtRRR",
+    "RoooRRRRR###RRtRRR",
+    "RRRRRRRRRRRRRRtt..",
+    "RRRRRRRRRRRRRRRRRR"
+  ],
+  "storage": [
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      3,
+      6
+    ]
+  ],
+  "queen": [
+    1,
+    6
+  ],
+  "workers": 8,
+  "inventory": {
+    "food": 14,
+    "leaves": 6
+  },
+  "nodes": [
+    {
+      "type": "food",
+      "pos": [
+        3,
+        0
+      ],
+      "amount": 10
+    },
+    {
+      "type": "food",
+      "pos": [
+        17,
+        4
+      ],
+      "amount": 60
+    },
+    {
+      "type": "food",
+      "pos": [
+        17,
+        7
+      ],
+      "amount": 60
+    },
+    {
+      "type": "leaves",
+      "pos": [
+        10,
+        1
+      ],
+      "amount": 20
+    }
+  ],
+  "structures": [
+    "nursery"
+  ],
+  "caveIns": [
+    {
+      "atSeconds": 40,
+      "cells": [
+        [
+          7,
+          4
+        ],
+        [
+          8,
+          4
+        ]
+      ]
+    },
+    {
+      "atSeconds": 160,
+      "cells": [
+        [
+          14,
+          6
+        ]
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "kind": "population",
+      "count": 12
+    }
+  ],
+  "optional": [
+    {
+      "kind": "collect",
+      "resource": "food",
+      "amount": 80
+    }
+  ],
+  "starveSeconds": 40,
+  "timeLimitSeconds": 600,
+  "parSeconds": 200,
+  "rewardAmber": 2,
+  "hints": [
+    "The stone is restless. Re-dig fallen tunnels fast or the colony starves."
+  ],
+  "solution": [
+    {
+      "place": "nursery",
+      "at": [
+        9,
+        5
+      ]
+    },
+    {
+      "at": [
+        7,
+        4
+      ],
+      "atSeconds": 42
+    },
+    {
+      "at": [
+        8,
+        4
+      ],
+      "atSeconds": 42
+    },
+    {
+      "at": [
+        14,
+        6
+      ],
+      "atSeconds": 162
+    }
+  ]
+}

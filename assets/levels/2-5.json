@@ -1,0 +1,49 @@
+{
+  "id": "2-5",
+  "name": "Mushroom Fortress",
+  "chapter": 2,
+  "environment": "mushroom_forest",
+  "map": [
+    "..................",
+    "..................",
+    "####t#############",
+    "####t#############",
+    "#oootttttttt######",
+    "#ooo#######t######",
+    "#ooo#######t######",
+    "###########t######",
+    "###########tttt...",
+    "##################"
+  ],
+  "storage": [[1, 4], [2, 4], [3, 4], [1, 5], [2, 5], [3, 5], [1, 6], [2, 6], [3, 6]],
+  "queen": [1, 6],
+  "workers": 8,
+  "inventory": {"food": 16, "wood": 6, "leaves": 4},
+  "nodes": [
+    {"type": "food", "pos": [3, 0], "amount": 50},
+    {"type": "wood", "pos": [12, 1], "amount": 20},
+    {"type": "food", "pos": [16, 8], "amount": 60}
+  ],
+  "structures": ["nursery", "barracks"],
+  "predators": [
+    {"spawn": [17, 0], "atSeconds": 150, "health": 50},
+    {"spawn": [17, 8], "atSeconds": 300, "health": 60}
+  ],
+  "objectives": [
+    {"kind": "population", "count": 12},
+    {"kind": "repel", "count": 2}
+  ],
+  "optional": [
+    {"kind": "build", "structure": "barracks"}
+  ],
+  "starveSeconds": 60,
+  "parSeconds": 420,
+  "rewardAmber": 2,
+  "hints": [
+    "Grow the colony and guard it. Balance the shares as threats arrive."
+  ],
+  "solution": [
+    {"place": "nursery", "at": [6, 5]},
+    {"place": "barracks", "at": [8, 5]}
+  ]
+}

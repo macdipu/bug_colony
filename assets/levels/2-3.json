@@ -1,0 +1,124 @@
+{
+  "id": "2-3",
+  "name": "Growing Pains",
+  "chapter": 2,
+  "environment": "mushroom_forest",
+  "map": [
+    "..................",
+    "..................",
+    "####t#############",
+    "####t#############",
+    "#oootttttttt######",
+    "#ooo#######t######",
+    "#ooo#######t######",
+    "###########t######",
+    "###########tttt...",
+    "##################"
+  ],
+  "storage": [
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      3,
+      6
+    ]
+  ],
+  "queen": [
+    1,
+    6
+  ],
+  "workers": 6,
+  "inventory": {
+    "food": 12,
+    "leaves": 8
+  },
+  "nodes": [
+    {
+      "type": "food",
+      "pos": [
+        3,
+        0
+      ],
+      "amount": 40
+    },
+    {
+      "type": "food",
+      "pos": [
+        16,
+        8
+      ],
+      "amount": 60
+    },
+    {
+      "type": "leaves",
+      "pos": [
+        12,
+        1
+      ],
+      "amount": 20
+    }
+  ],
+  "structures": [
+    "nursery"
+  ],
+  "objectives": [
+    {
+      "kind": "population",
+      "count": 12
+    }
+  ],
+  "optional": [
+    {
+      "kind": "build",
+      "structure": "nursery",
+      "count": 2
+    }
+  ],
+  "starveSeconds": 45,
+  "timeLimitSeconds": 720,
+  "parSeconds": 240,
+  "rewardAmber": 1,
+  "hints": [
+    "Two nurseries raise twice the brood, but each egg costs food.",
+    "If the store stays empty too long, the colony starves."
+  ],
+  "solution": [
+    {
+      "place": "nursery",
+      "at": [
+        6,
+        5
+      ]
+    }
+  ]
+}

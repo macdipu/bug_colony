@@ -36,10 +36,14 @@ LevelDefinition minimal({
 /// priorities until it ends or [maxSeconds] pass.
 LevelOutcome play(LevelDefinition level, {int maxSeconds = 900}) {
   final session = LevelSession(level);
-  for (final c in level.solution) {
-    expect(c.applyTo(session.simulation), isTrue, reason: 'solution step');
-  }
+  final pending = [...level.solution]
+    ..sort((a, b) => a.atSeconds.compareTo(b.atSeconds));
   for (var t = 0; t < maxSeconds * 10; t++) {
+    while (pending.isNotEmpty &&
+        pending.first.atSeconds <= session.simulation.seconds) {
+      final c = pending.removeAt(0);
+      expect(c.applyTo(session.simulation), isTrue, reason: 'step ${c.at}');
+    }
     session.advance(0.1);
     if (session.outcome is! LevelRunning) break;
   }
@@ -173,7 +177,7 @@ void main() {
         validateLevel(minimal(map: ['oo..', '###'])).single,
         startsWith('map:'),
       );
-      final cut = minimal(map: ['oo#.', '####']);
+      final cut = minimal(map: ['ooR.', 'RRRR']);
       expect(validateLevel(cut).join(), contains('cannot reach storage'));
       final noGoals = LevelDefinition.fromJson({
         'id': 'n',

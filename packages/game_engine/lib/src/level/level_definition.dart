@@ -186,21 +186,30 @@ class LevelDefinition {
 
 /// A player command recorded in a level's solution.
 class LevelCommand {
-  const LevelCommand.dig(this.at) : structure = null;
-  const LevelCommand.place(this.structure, this.at);
+  const LevelCommand.dig(this.at, {this.atSeconds = 0}) : structure = null;
+  const LevelCommand.place(this.structure, this.at, {this.atSeconds = 0});
 
   factory LevelCommand.fromJson(Map<String, Object?> json) {
     final at = json['at']! as List<Object?>;
     final pos = GridPos(at[0]! as int, at[1]! as int);
     final place = json['place'] as String?;
+    final when = (json['atSeconds'] as int?) ?? 0;
     return place == null
-        ? LevelCommand.dig(pos)
-        : LevelCommand.place(StructureType.values.byName(place), pos);
+        ? LevelCommand.dig(pos, atSeconds: when)
+        : LevelCommand.place(
+            StructureType.values.byName(place),
+            pos,
+            atSeconds: when,
+          );
   }
 
   /// Room to place, or null for a dig order.
   final StructureType? structure;
   final GridPos at;
+
+  /// Game time the command is given (0 = at the start), e.g. re-digging
+  /// after a cave-in.
+  final int atSeconds;
 
   /// Applies the command; true when the simulation accepted it.
   bool applyTo(Simulation sim) =>

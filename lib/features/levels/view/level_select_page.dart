@@ -13,6 +13,13 @@ class LevelSelectPage extends StatefulWidget {
   State<LevelSelectPage> createState() => _LevelSelectPageState();
 }
 
+/// Chapter titles (GAME_DESIGN: three environments).
+const Map<int, String> chapterNames = {
+  1: 'Backyard',
+  2: 'Mushroom Forest',
+  3: 'Rocky Underground',
+};
+
 class _LevelSelectPageState extends State<LevelSelectPage> {
   // Loaded once; FutureBuilder must not restart it on rebuild.
   late final Future<List<LevelDefinition>> _levels = context
@@ -53,29 +60,51 @@ class _LevelSelectPageState extends State<LevelSelectPage> {
           }
           final ids = [for (final l in levels) l.id];
           final progress = context.watch<ProgressCubit>().state;
-          return GridView.extent(
+          Widget grid(List<Widget> tiles) => GridView.extent(
             maxCrossAxisExtent: 240,
-            padding: const EdgeInsets.all(16),
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
             childAspectRatio: 1.6,
+            children: tiles,
+          );
+          final chapters = {for (final l in levels) l.chapter}.toList()..sort();
+          return ListView(
+            padding: const EdgeInsets.all(16),
             children: [
-              for (final (i, level) in levels.indexed)
-                _LevelTile(
-                  key: Key('level_${level.id}'),
-                  title: '${level.id}  ${level.name}',
-                  subtitle: [for (final o in level.objectives) o.label]
-                      .join(' · '),
-                  stars: progress.starsFor(level.id),
-                  locked: !progress.isUnlocked(ids, i),
-                  onTap: () => _push(GamePage(levels: levels, index: i)),
+              for (final chapter in chapters) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    'Chapter $chapter · ${chapterNames[chapter] ?? ''}',
+                    key: Key('chapter_$chapter'),
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                 ),
-              _LevelTile(
-                key: const Key('level_sandbox'),
-                title: 'Sandbox',
-                subtitle: 'Free play and stress test',
-                onTap: () => _push(GamePage.sandbox()),
-              ),
+                grid([
+                  for (final (i, level) in levels.indexed)
+                    if (level.chapter == chapter)
+                      _LevelTile(
+                        key: Key('level_${level.id}'),
+                        title: '${level.id}  ${level.name}',
+                        subtitle: [for (final o in level.objectives) o.label]
+                            .join(' · '),
+                        stars: progress.starsFor(level.id),
+                        locked: !progress.isUnlocked(ids, i),
+                        onTap: () => _push(GamePage(levels: levels, index: i)),
+                      ),
+                ]),
+              ],
+              const SizedBox(height: 16),
+              grid([
+                _LevelTile(
+                  key: const Key('level_sandbox'),
+                  title: 'Sandbox',
+                  subtitle: 'Free play and stress test',
+                  onTap: () => _push(GamePage.sandbox()),
+                ),
+              ]),
             ],
           );
         },

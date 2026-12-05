@@ -1,0 +1,135 @@
+{
+  "id": "2-2",
+  "name": "Rumble Below",
+  "chapter": 2,
+  "environment": "mushroom_forest",
+  "map": [
+    "..................",
+    "..................",
+    "####t#############",
+    "####t#############",
+    "#oootttttttttttt..",
+    "#ooo#######t######",
+    "#ooo#######t######",
+    "###########t######",
+    "###########tttttt.",
+    "##################"
+  ],
+  "storage": [
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      3,
+      6
+    ]
+  ],
+  "workers": 8,
+  "nodes": [
+    {
+      "type": "food",
+      "pos": [
+        3,
+        0
+      ],
+      "amount": 10
+    },
+    {
+      "type": "food",
+      "pos": [
+        17,
+        4
+      ],
+      "amount": 50
+    },
+    {
+      "type": "food",
+      "pos": [
+        17,
+        8
+      ],
+      "amount": 50
+    }
+  ],
+  "caveIns": [
+    {
+      "atSeconds": 45,
+      "cells": [
+        [
+          13,
+          4
+        ],
+        [
+          14,
+          4
+        ]
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "kind": "collect",
+      "resource": "food",
+      "amount": 80
+    }
+  ],
+  "optional": [
+    {
+      "kind": "collect",
+      "resource": "food",
+      "amount": 100
+    }
+  ],
+  "timeLimitSeconds": 600,
+  "parSeconds": 150,
+  "rewardAmber": 1,
+  "hints": [
+    "Tunnels can cave in! Order a dig to reopen them.",
+    "Use the Colony Pulse to spot what is cut off."
+  ],
+  "solution": [
+    {
+      "at": [
+        13,
+        4
+      ],
+      "atSeconds": 50
+    },
+    {
+      "at": [
+        14,
+        4
+      ],
+      "atSeconds": 50
+    }
+  ]
+}

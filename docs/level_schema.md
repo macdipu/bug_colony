@@ -26,7 +26,7 @@ Levels live in `assets/levels/<id>.json`, parsed by `LevelDefinition.fromJson` i
 | `rewardAmber` | int | no | Amber granted on first win |
 | `hints` | string[] | no | Tutorial lines shown in order |
 | `seed` | int | no | Simulation seed (default 1) |
-| `solution` | object[] | no | Known-good commands for tests: `{"dig": [x, y]}` style is `{"at": [x, y]}`; rooms are `{"place": "nursery", "at": [x, y]}` |
+| `solution` | object[] | no | Known-good commands for the winnability test: digs are `{"at": [x, y]}`, rooms `{"place": "nursery", "at": [x, y]}`. Optional `atSeconds` gives a command later, e.g. re-digging after a cave-in. Try a level with `bash scripts/dart.sh run packages/game_engine/tool/play_level.dart assets/levels/2-1.json` |
 
 Objective kinds:
 - `{"kind": "collect", "resource": "food", "amount": 30}`: deliver that much over the level (spending does not undo it).

@@ -1,0 +1,55 @@
+{
+  "id": "3-5",
+  "name": "Colony Supreme",
+  "chapter": 3,
+  "environment": "rocky_underground",
+  "map": [
+    "....................",
+    "....................",
+    "RRRRtRRRRRRRRRRRRRRR",
+    "RRRRtRRRRRRRRRRRRRRR",
+    "RoootttttttttttttttR",
+    "RoooR######RR#####tR",
+    "RoooR######RR#####tR",
+    "RRRRRRRRRRRRRRRRRRt.",
+    "RRRRRRRRRRRRRRRRRRRR"
+  ],
+  "storage": [[1, 4], [2, 4], [3, 4], [1, 5], [2, 5], [3, 5], [1, 6], [2, 6], [3, 6]],
+  "queen": [1, 6],
+  "workers": 10,
+  "inventory": {"food": 20, "wood": 10, "leaves": 8},
+  "nodes": [
+    {"type": "food", "pos": [3, 0], "amount": 60},
+    {"type": "food", "pos": [19, 7], "amount": 80},
+    {"type": "wood", "pos": [12, 1], "amount": 30},
+    {"type": "leaves", "pos": [8, 0], "amount": 20}
+  ],
+  "structures": ["storage", "nursery", "barracks"],
+  "predators": [
+    {"spawn": [19, 0], "atSeconds": 120, "health": 50},
+    {"spawn": [19, 7], "atSeconds": 240, "health": 60},
+    {"spawn": [19, 0], "atSeconds": 360, "health": 70}
+  ],
+  "caveIns": [
+    {"atSeconds": 200, "cells": [[16, 4]]}
+  ],
+  "objectives": [
+    {"kind": "population", "count": 16},
+    {"kind": "repel", "count": 3},
+    {"kind": "collect", "resource": "food", "amount": 80}
+  ],
+  "optional": [
+    {"kind": "build", "structure": "barracks"}
+  ],
+  "starveSeconds": 60,
+  "parSeconds": 480,
+  "rewardAmber": 3,
+  "hints": [
+    "Everything you learned, all at once. Long live the colony!"
+  ],
+  "solution": [
+    {"place": "nursery", "at": [6, 5]},
+    {"place": "barracks", "at": [8, 5]},
+    {"at": [16, 4], "atSeconds": 202}
+  ]
+}

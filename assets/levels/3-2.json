@@ -1,0 +1,123 @@
+{
+  "id": "3-2",
+  "name": "Deep Stores",
+  "chapter": 3,
+  "environment": "rocky_underground",
+  "map": [
+    "....................",
+    "....................",
+    "RRRRtRRRRRRRRRRRRRRR",
+    "RRRRtRRRRRRRRRRRRRRR",
+    "RoootttttttttttttttR",
+    "RoooRRRRR#####RRRRtR",
+    "RoooRRRRR#####RRRRtR",
+    "RRRRRRRRR#####RRRRtR",
+    "RRRRRRRRRRRRRRRRRRt.",
+    "RRRRRRRRRRRRRRRRRRRR"
+  ],
+  "storage": [
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      3,
+      6
+    ]
+  ],
+  "workers": 10,
+  "inventory": {
+    "wood": 8,
+    "leaves": 4
+  },
+  "nodes": [
+    {
+      "type": "wood",
+      "pos": [
+        19,
+        8
+      ],
+      "amount": 60
+    },
+    {
+      "type": "leaves",
+      "pos": [
+        3,
+        0
+      ],
+      "amount": 30
+    },
+    {
+      "type": "food",
+      "pos": [
+        10,
+        1
+      ],
+      "amount": 40
+    }
+  ],
+  "structures": [
+    "storage"
+  ],
+  "objectives": [
+    {
+      "kind": "build",
+      "structure": "storage"
+    },
+    {
+      "kind": "collect",
+      "resource": "wood",
+      "amount": 50
+    }
+  ],
+  "optional": [
+    {
+      "kind": "collect",
+      "resource": "food",
+      "amount": 30
+    }
+  ],
+  "timeLimitSeconds": 480,
+  "parSeconds": 150,
+  "rewardAmber": 1,
+  "hints": [
+    "Dig a store in the soil pocket halfway to the wood."
+  ],
+  "solution": [
+    {
+      "place": "storage",
+      "at": [
+        10,
+        5
+      ]
+    }
+  ]
+}

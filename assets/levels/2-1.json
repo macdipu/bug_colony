@@ -1,0 +1,123 @@
+{
+  "id": "2-1",
+  "name": "Under the Caps",
+  "chapter": 2,
+  "environment": "mushroom_forest",
+  "map": [
+    "..................",
+    "..................",
+    "####t#############",
+    "####t#############",
+    "#oootttttttt######",
+    "#ooo#######t######",
+    "#ooo#######t######",
+    "###########t######",
+    "###########tttt...",
+    "##################"
+  ],
+  "storage": [
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      3,
+      6
+    ]
+  ],
+  "workers": 8,
+  "inventory": {
+    "wood": 4,
+    "leaves": 2
+  },
+  "nodes": [
+    {
+      "type": "wood",
+      "pos": [
+        2,
+        0
+      ],
+      "amount": 10
+    },
+    {
+      "type": "leaves",
+      "pos": [
+        12,
+        1
+      ],
+      "amount": 40
+    },
+    {
+      "type": "wood",
+      "pos": [
+        16,
+        8
+      ],
+      "amount": 90
+    }
+  ],
+  "structures": [
+    "storage"
+  ],
+  "objectives": [
+    {
+      "kind": "collect",
+      "resource": "wood",
+      "amount": 80
+    },
+    {
+      "kind": "collect",
+      "resource": "leaves",
+      "amount": 30
+    }
+  ],
+  "optional": [
+    {
+      "kind": "build",
+      "structure": "storage"
+    }
+  ],
+  "timeLimitSeconds": 480,
+  "parSeconds": 120,
+  "rewardAmber": 1,
+  "hints": [
+    "Wood grows deep in the forest. A second storage near it saves long walks."
+  ],
+  "solution": [
+    {
+      "place": "storage",
+      "at": [
+        12,
+        5
+      ]
+    }
+  ]
+}

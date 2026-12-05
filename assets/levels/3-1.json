@@ -1,0 +1,184 @@
+{
+  "id": "3-1",
+  "name": "Stone Maze",
+  "chapter": 3,
+  "environment": "rocky_underground",
+  "map": [
+    "..................",
+    "..................",
+    "RRRRtRRRRRRRRRRRRR",
+    "RRRRtRRR####RRRRRR",
+    "RoootRRR#RR#RRRRRR",
+    "Rooo#####RR#####..",
+    "RoooRRRRRRRRRRRRRR",
+    "RRRRRRRRRRRRRRRRRR"
+  ],
+  "storage": [
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      3,
+      6
+    ]
+  ],
+  "workers": 8,
+  "nodes": [
+    {
+      "type": "food",
+      "pos": [
+        3,
+        0
+      ],
+      "amount": 15
+    },
+    {
+      "type": "food",
+      "pos": [
+        17,
+        5
+      ],
+      "amount": 60
+    }
+  ],
+  "objectives": [
+    {
+      "kind": "collect",
+      "resource": "food",
+      "amount": 50
+    }
+  ],
+  "timeLimitSeconds": 420,
+  "parSeconds": 200,
+  "rewardAmber": 1,
+  "hints": [
+    "Rock cannot be dug. Find the soil path through the stone."
+  ],
+  "solution": [
+    {
+      "at": [
+        4,
+        5
+      ]
+    },
+    {
+      "at": [
+        5,
+        5
+      ]
+    },
+    {
+      "at": [
+        6,
+        5
+      ]
+    },
+    {
+      "at": [
+        7,
+        5
+      ]
+    },
+    {
+      "at": [
+        8,
+        5
+      ]
+    },
+    {
+      "at": [
+        8,
+        4
+      ]
+    },
+    {
+      "at": [
+        8,
+        3
+      ]
+    },
+    {
+      "at": [
+        9,
+        3
+      ]
+    },
+    {
+      "at": [
+        10,
+        3
+      ]
+    },
+    {
+      "at": [
+        11,
+        3
+      ]
+    },
+    {
+      "at": [
+        11,
+        4
+      ]
+    },
+    {
+      "at": [
+        11,
+        5
+      ]
+    },
+    {
+      "at": [
+        12,
+        5
+      ]
+    },
+    {
+      "at": [
+        13,
+        5
+      ]
+    },
+    {
+      "at": [
+        14,
+        5
+      ]
+    },
+    {
+      "at": [
+        15,
+        5
+      ]
+    }
+  ]
+}

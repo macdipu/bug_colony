@@ -29,7 +29,13 @@ List<String> validateLevel(LevelDefinition level) {
   }
   if (level.objectives.isEmpty) errors.add('objectives: at least one needed');
 
-  final finder = PathFinder(grid);
+  // Soil counts as a route: the player can dig to a node. Only rock or
+  // the map edge can truly cut it off.
+  final finder = PathFinder(
+    ColonyGrid.fromRows([
+      for (final row in level.map) row.replaceAll('#', 't'),
+    ]),
+  );
   final ids = <int>{};
   for (final n in level.nodes) {
     if (!ids.add(n.id)) errors.add('node ${n.id}: duplicate id');
