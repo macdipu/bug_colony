@@ -13,3 +13,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-05 13:51 · machine: chowdhury · branch: main@b144f5e
 - **Summary:** Assets: brood, resource piles, soldier (defenders swap model), surface decor for 3 chapters, room dressing, app icon; supply-drop rewarded ad behind AdsService (NoAdsService default); dig dust, spores, chapter terrain palettes
 - **Next:** Device check of new visuals (M1.8); owner: ad SDK decision + hazard list; next code: A3.1 carried GLBs, A2.1/A2.2 terrain and tunnel kit, A5.2 HUD icons
+
+### 2026-12-05 14:13 · machine: chowdhury · branch: main@5a4aebc
+- **Summary:** Carried resource GLBs, portraits (collection, resource bar, build tools, priorities), soil depth bands, store drafts + feature graphic, launch splash, pulse wave, construction scaffold with in-place OrdersLayer, amber shard pile after greyscale pass, bot balance baseline
+- **Next:** Device run to see all new visuals (M1.8, A6.1, M7.1); owner: ad SDK, hazard list, storage capacity, store placeholders; code left: tunnel kit A2.2, room walls, pupa
