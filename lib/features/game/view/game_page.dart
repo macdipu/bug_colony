@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:bug_colony/features/audio/audio_service.dart';
+import 'package:bug_colony/features/audio/sound_cues.dart';
 import 'package:bug_colony/features/game/cubit/build_cubit.dart';
 import 'package:bug_colony/features/game/cubit/build_state.dart';
 import 'package:bug_colony/features/game/cubit/simulation_cubit.dart';
@@ -75,6 +77,8 @@ class _GameViewState extends State<GameView> {
     build: context.read<BuildCubit>(),
   );
 
+  SimSnapshot? _lastSnapshot;
+
   /// Campaign levels open paused behind the briefing card.
   late bool _briefing = !widget.page.sandbox;
 
@@ -86,7 +90,17 @@ class _GameViewState extends State<GameView> {
         .state
         .speed;
     if (_briefing) context.read<SimulationCubit>().togglePause();
+    _audio = context.read<AudioService>();
   }
+
+  @override
+  void dispose() {
+    // Back to calm music when leaving mid-attack.
+    _audio.music(MusicTrack.colony);
+    super.dispose();
+  }
+
+  late final AudioService _audio;
 
   void _start() {
     setState(() => _briefing = false);
@@ -95,18 +109,58 @@ class _GameViewState extends State<GameView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<SimulationCubit, SimulationState>(
-      // Save on a win only (M5.2); losing or quitting never writes.
-      listenWhen: (a, b) => a.outcome is! LevelWon && b.outcome is LevelWon,
-      listener: (context, s) {
-        if (widget.page.sandbox) return;
-        unawaited(
-          context.read<ProgressCubit>().recordWin(
-            widget.page.level,
-            (s.outcome as LevelWon).stars,
+    final audio = context.read<AudioService>();
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<SimulationCubit, SimulationState>(
+          // Save on a win only (M5.2); losing or quitting never writes.
+          listenWhen: (a, b) => a.outcome is! LevelWon && b.outcome is LevelWon,
+          listener: (context, s) {
+            if (widget.page.sandbox) return;
+            unawaited(
+              context.read<ProgressCubit>().recordWin(
+                widget.page.level,
+                (s.outcome as LevelWon).stars,
+              ),
+            );
+          },
+        ),
+        BlocListener<SimulationCubit, SimulationState>(
+          listenWhen: (a, b) => a.snapshot != b.snapshot,
+          listener: (context, s) {
+            final prev = _lastSnapshot;
+            _lastSnapshot = s.snapshot;
+            // A restart rewinds the clock; no cues across attempts.
+            if (prev == null || s.snapshot.tick <= prev.tick) return;
+            final cues = soundCues(prev, s.snapshot)..forEach(audio.play);
+            if (cues.contains(Sfx.bite)) audio.vibrate();
+          },
+        ),
+        BlocListener<SimulationCubit, SimulationState>(
+          listenWhen: (a, b) => a.outcome != b.outcome,
+          listener: (context, s) {
+            switch (s.outcome) {
+              case LevelWon():
+                audio.play(Sfx.win);
+              case LevelLost():
+                audio
+                  ..play(Sfx.lose)
+                  ..vibrate();
+              case LevelRunning():
+                break;
+            }
+          },
+        ),
+        BlocListener<SimulationCubit, SimulationState>(
+          listenWhen: (a, b) =>
+              a.snapshot.predators.isEmpty != b.snapshot.predators.isEmpty,
+          listener: (context, s) => audio.music(
+            s.snapshot.predators.isEmpty
+                ? MusicTrack.colony
+                : MusicTrack.danger,
           ),
-        );
-      },
+        ),
+      ],
       child: _scaffold(context),
     );
   }
@@ -298,6 +352,7 @@ class _GameViewState extends State<GameView> {
 
   void _pulse(SimulationCubit cubit) {
     final result = cubit.pulse();
+    if (result.ok) context.read<AudioService>().play(Sfx.pulse);
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     final report = result.report;
     final text = switch (result.issue) {

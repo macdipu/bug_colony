@@ -32,6 +32,7 @@ dependencies:
   equatable: ^3.0.0
   flame: ^1.38.2
   flame_3d: 0.3.2
+  flame_audio: ^2.12.2
   flame_bloc: ^1.12.24
   flutter:
     sdk: flutter
@@ -67,6 +68,7 @@ flutter:
     - assets/models/queen_ant.glb
     - assets/models/spider.glb
     - assets/levels/
+    - assets/audio/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

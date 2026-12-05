@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bug_colony/app/app.dart';
+import 'package:bug_colony/features/audio/audio_service.dart';
 import 'package:bug_colony/features/levels/data/level_repository.dart';
 import 'package:bug_colony/features/progress/data/blob_store.dart';
 import 'package:bug_colony/features/settings/cubit/settings_cubit.dart';
@@ -54,7 +55,13 @@ void main() {
 
   testWidgets('menu opens settings; toggles and speed persist', (t) async {
     final store = MemoryBlobStore();
-    await t.pumpWidget(App(store: store, levels: FakeLevelRepository([])));
+    await t.pumpWidget(
+      App(
+        store: store,
+        levels: FakeLevelRepository([]),
+        audio: FakeAudioService(),
+      ),
+    );
     await t.tap(find.byKey(const Key('menu_settings')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('settings_music')));

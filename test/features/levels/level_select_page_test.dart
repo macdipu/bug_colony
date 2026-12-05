@@ -1,4 +1,5 @@
 import 'package:bug_colony/app/app.dart';
+import 'package:bug_colony/features/audio/audio_service.dart';
 import 'package:bug_colony/features/levels/data/level_repository.dart';
 import 'package:bug_colony/features/progress/data/blob_store.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,7 +28,9 @@ void main() {
   ]);
 
   testWidgets('new player: first level open, the rest locked', (t) async {
-    await t.pumpWidget(App(store: MemoryBlobStore(), levels: levels));
+    await t.pumpWidget(
+      App(store: MemoryBlobStore(), levels: levels, audio: FakeAudioService()),
+    );
     await t.tap(find.byKey(const Key('menu_play')));
     await t.pumpAndSettle();
     expect(find.text('1-1  First Crumbs'), findsOneWidget);
@@ -42,7 +45,9 @@ void main() {
   ) async {
     final store = MemoryBlobStore()
       ..blobs['progress'] = '{"version":1,"bestStars":{"1-1":2},"amber":3}';
-    await t.pumpWidget(App(store: store, levels: levels));
+    await t.pumpWidget(
+      App(store: store, levels: levels, audio: FakeAudioService()),
+    );
     await t.pump();
     await t.tap(find.byKey(const Key('menu_play')));
     await t.pumpAndSettle();
