@@ -11,12 +11,14 @@ Phases follow the BRD schedule (docs/GAME_DESIGN.md §11).
 
 ## M1: Technical prototype (weeks 1-2)
 **TODO**
-- [ ] Owner: confirm ADR-0002 and ADR-0003, answer open questions in MEMORY.md
-- [ ] Isometric grid renderer in Flame (tiles, tunnels, rooms) with depth sorting
-- [ ] Placeholder ant sprite (generated in tool/) with walk/carry frames, 8 directions
-- [ ] Camera: fixed iso angle, pan and zoom limits, tap-to-cell picking
-- [ ] Time-boxed flame_3d spike; record result in ADR-0002
-- [ ] Real-device test (low-end + mid-range): fps, memory, release build
+- [x] Owner: rendering decided, flame_3d (ADR-0002 accepted, 2026-12-05)
+- [ ] Owner: confirm ADR-0003, answer open questions in MEMORY.md
+- [ ] Add flame_3d (exact version pin), enable Flutter GPU on Android, hello-cube on device
+- [ ] Grid world in 3D: terrain, tunnels, rooms from a test map
+- [ ] Placeholder ant from primitive meshes with walk/carry/work animation
+- [ ] Camera: isometric-style angle, pan and zoom limits, tap-to-cell ray picking
+- [ ] Stress: 30+ animated ants; fake blob shadows
+- [ ] Real-device test (low-end + mid-range): fps, memory, release build; record in ADR-0002
 
 ## M2: Simulation foundation (weeks 3-4)
 **TODO**

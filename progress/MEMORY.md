@@ -3,19 +3,21 @@
 Facts and decisions that are not obvious from the code. Architectural ones also get an ADR in docs/adr/.
 
 ## Facts
+- Remote: origin https://github.com/macdipu/bug_colony.git (owner pushes).
 - Created from flutter_game_template by copying the folder and renaming in place (not via create_game.sh).
 - Flutter is the fvm-managed SDK; use `bash scripts/dart.sh` for Dart (an old Dart on PATH is too old).
 - Engine package is named `game_engine` on purpose, so renaming the app does not touch it.
 - Requirements source: BRD v1.0 (Draft), summarized in docs/GAME_DESIGN.md.
 
 ## Decisions
+- Rendering: flame_3d for the game world, exact version pinned, 3D code only in lib/features/game/flame/ (ADR-0002). Fallback: 2.5D sprites.
 - State: flutter_bloc + flame_bloc (ADR-0001); BRD's GetX option rejected.
 - Feature-first layout kept over the BRD's layer-first folder proposal.
 - Simulation is deterministic (fixed tick, seeded RNG) and lives only in game_engine.
 - Amber is a reward-only resource; no real-money currency packs (CLAUDE.md guardrail).
 
 ## Open questions
-- ADR-0002: 2.5D pre-rendered sprites vs flame_3d. Proposed: 2.5D baseline + flame_3d spike.
+- Which animated model format flame_3d loads (only OBJ confirmed); decides the art generator output.
 - ADR-0003: OK to pin headless Blender for the asset generator, or pure Dart only?
 - FR-009 to FR-013 are missing from the BRD copy received.
 - Hazard list for MVP: which of predator, food shortage, blocked tunnel, food source loss?

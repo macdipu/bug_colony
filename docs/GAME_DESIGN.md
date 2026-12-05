@@ -11,7 +11,7 @@ Casual colony-management strategy game. The player builds and manages an undergr
 | Platform | Android first (iOS folder kept) |
 | Tech | Flutter + Flame, pure-Dart `game_engine` |
 | Genre | Casual strategy / colony management / simulation |
-| View | Isometric, landscape, fixed camera angle |
+| View | 3D isometric-style camera (`flame_3d`, ADR-0002), landscape |
 | Mode | Single-player, offline-first, level-based |
 | Session | 3 to 7 minutes per level |
 | MVP schedule | 16 weeks (8 to 10 week reduced option, §11) |
@@ -134,7 +134,7 @@ UX rules:
 ## 11. Schedule (BRD, 16 weeks)
 | Weeks | Phase | Content |
 |---|---|---|
-| 1 to 2 | Technical prototype | Camera, ant model, basic animation, real-device Android performance (rendering decision, ADR-0002) |
+| 1 to 2 | Technical prototype | `flame_3d` scene, camera, ant model, basic animation, real-device Android performance (ADR-0002) |
 | 3 to 4 | Simulation foundation | Worker state machine, task assignment, gathering, A* pathfinding |
 | 5 to 6 | Construction | Grid placement, rooms, tunnels, connectivity, validation |
 | 7 to 8 | Core gameplay | Missions, level loading, predator encounter, win/fail, star scoring, Colony Pulse |
@@ -183,7 +183,8 @@ Non-functional:
 **Conflicts with `CLAUDE.md` resolved here:**
 - BRD lists "Amber packs" (real-money currency) as future monetization. Guardrail: in-game currency has no real-money value. Amber packs are dropped unless the owner changes the guardrail.
 - BRD suggests GetX or BLoC: BLoC chosen (ADR-0001).
-- BRD suggests Blender assets: guardrail prefers code-generated art (ADR-0003).
+- BRD suggests Blender assets: guardrail prefers code-generated 3D models (ADR-0003).
+- BRD asks to evaluate `flame_3d`: adopted (ADR-0002), version pinned, fallback to 2.5D kept open.
 - BRD folder layout is layer-first; the repo stays feature-first (`lib/features/...`) with rules in `packages/game_engine`.
 
 ## 14. Architecture mapping
@@ -191,6 +192,6 @@ Non-functional:
 |---|---|
 | Flutter presentation (menus, HUD, overlays) | `lib/features/<feature>/view, widgets` |
 | Application (game controller, level manager, progression) | Blocs/cubits in `lib/features/*`, repositories |
-| Game engine (render, input, camera, animation) | `lib/features/game/flame/` |
+| Game engine (render, input, camera, animation) | `lib/features/game/flame/` (Flame + `flame_3d`) |
 | Domain / simulation (behaviour, tasks, pathfinding, resources, construction, missions) | `packages/game_engine` |
 | Data (persistence, level config) | `assets/levels/*.json`, repository + store interfaces with fakes |
