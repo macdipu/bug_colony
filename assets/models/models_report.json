@@ -1,4 +1,68 @@
 {
+  "amber_pile": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "amber_pile",
+      "amber_pile_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 288
+  },
+  "egg": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "egg",
+      "egg_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 136
+  },
+  "food_pile": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "food_pile",
+      "food_pile_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 448
+  },
+  "larva": {
+    "animations": [
+      "wiggle"
+    ],
+    "bones": 3,
+    "materials": 1,
+    "nodes": [
+      "head",
+      "larva",
+      "larva_rig",
+      "mid",
+      "tail"
+    ],
+    "primitives": 1,
+    "tris": 266
+  },
+  "leaves_pile": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "leaves_pile",
+      "leaves_pile_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 160
+  },
   "queen_ant": {
     "animations": [
       "idle",
@@ -70,6 +134,18 @@
     ],
     "primitives": 1,
     "tris": 72
+  },
+  "wood_pile": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "root",
+      "wood_pile",
+      "wood_pile_rig"
+    ],
+    "primitives": 1,
+    "tris": 128
   },
   "worker_ant": {
     "animations": [

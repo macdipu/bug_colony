@@ -20,10 +20,14 @@ class BroodLayer extends Component3D {
   /// Generated queen GLB, or null for the primitive queen.
   Model? queenModel;
 
+  /// Generated egg and larva GLBs, or null for the primitive brood.
+  Model? eggModel;
+  Model? larvaModel;
+
   List<BroodView> _shown = const [];
   GridPos? _queenShown;
   Component3D? _queen;
-  final List<MeshComponent> _brood = [];
+  final List<Component3D> _brood = [];
 
   @override
   void update(double dt) {
@@ -35,21 +39,33 @@ class BroodLayer extends Component3D {
     removeAll(_brood);
     _brood
       ..clear()
-      ..addAll([
-        for (final b in snap.brood)
-          MeshComponent(
-            mesh: b.stage == BroodStage.egg
-                ? BroodMeshes.egg
-                : BroodMeshes.larva,
-            position: Vector3(b.cell.x + 0.5, 0, b.cell.y + 0.5),
-            // Stable per-id turn so a nursery does not look gridded.
-            rotation: Quaternion.axisAngle(
-              Vector3(0, 1, 0),
-              (b.id * 2.39996) % (2 * math.pi),
-            ),
-          ),
-      ]);
+      ..addAll([for (final b in snap.brood) _broodFigure(b)]);
     unawaited(addAll(_brood));
+  }
+
+  Component3D _broodFigure(BroodView b) {
+    final position = Vector3(b.cell.x + 0.5, 0, b.cell.y + 0.5);
+    // Stable per-id turn so a nursery does not look gridded.
+    final rotation = Quaternion.axisAngle(
+      Vector3(0, 1, 0),
+      (b.id * 2.39996) % (2 * math.pi),
+    );
+    final egg = b.stage == BroodStage.egg;
+    final model = egg ? eggModel : larvaModel;
+    if (model == null) {
+      return MeshComponent(
+        mesh: egg ? BroodMeshes.egg : BroodMeshes.larva,
+        position: position,
+        rotation: rotation,
+      );
+    }
+    final figure = ModelComponent(
+      model: model,
+      position: position,
+      rotation: rotation,
+    );
+    if (!egg) figure.playAnimationByName('wiggle');
+    return figure;
   }
 
   void _showQueen(GridPos? cell) {

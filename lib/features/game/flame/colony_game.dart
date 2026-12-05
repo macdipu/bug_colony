@@ -66,6 +66,9 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
 
   double _zoomStartDistance = 0;
   Model? _antModel;
+
+  /// Generated pile model per resource type; missing ones use primitives.
+  final Map<ResourceType, Model?> _pileModels = {};
   final List<ResourceNodeComponent> _nodes = [];
 
   /// True when ants use the generated GLB model, false for primitives.
@@ -95,6 +98,12 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     _ants.model = _antModel;
     _brood.queenModel = await _loadModel('queen_ant');
     _predators.model = await _loadModel('spider');
+    _brood
+      ..eggModel = await _loadModel('egg')
+      ..larvaModel = await _loadModel('larva');
+    for (final type in ResourceType.values) {
+      _pileModels[type] = await _loadModel('${type.name}_pile');
+    }
     final cx = cubit.grid.width / 2;
     final cz = cubit.grid.height / 2;
     await world.addAll([
@@ -125,7 +134,10 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     _level.removeAll(_level.children);
     _nodes
       ..clear()
-      ..addAll([for (final n in cubit.nodes) ResourceNodeComponent(node: n)]);
+      ..addAll([
+        for (final n in cubit.nodes)
+          ResourceNodeComponent(node: n, model: _pileModels[n.type]),
+      ]);
     await _level.addAll([ColonyGridComponent(grid: cubit.grid), ..._nodes]);
   }
 
