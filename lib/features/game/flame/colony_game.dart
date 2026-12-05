@@ -14,6 +14,8 @@ import 'package:bug_colony/features/game/flame/colony/brood_layer.dart';
 import 'package:bug_colony/features/game/flame/colony/dust_layer.dart';
 import 'package:bug_colony/features/game/flame/colony/pulse_overlay.dart';
 import 'package:bug_colony/features/game/flame/colony/pulse_wave.dart';
+import 'package:bug_colony/features/game/flame/mesh/geometry.dart';
+import 'package:bug_colony/features/game/flame/model/static_glb.dart';
 import 'package:bug_colony/features/game/flame/predators/predators_layer.dart';
 import 'package:bug_colony/features/game/flame/resources/resource_node_component.dart';
 import 'package:bug_colony/features/game/flame/world/cell_highlight_component.dart';
@@ -22,6 +24,7 @@ import 'package:bug_colony/features/game/flame/world/colony_palette.dart';
 import 'package:bug_colony/features/game/flame/world/decor_layer.dart';
 import 'package:bug_colony/features/game/flame/world/decor_scatter.dart';
 import 'package:bug_colony/features/game/flame/world/spores_layer.dart';
+import 'package:flame/flame.dart';
 import 'package:flame_3d/camera.dart';
 import 'package:flame_3d/components.dart';
 import 'package:flame_3d/game.dart';
@@ -109,6 +112,18 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     }
   }
 
+  /// Triangles of a static GLB for baking (decor), or null if it fails.
+  static Future<Geometry?> _loadShape(String name) async {
+    try {
+      return parseStaticGlb(
+        await Flame.assets.readBinaryFile('models/$name.glb'),
+      );
+    } on Exception catch (e) {
+      debugPrint('$name.glb failed to read: $e');
+      return null;
+    }
+  }
+
   @override
   Future<void> onLoad() async {
     _antModel = await _loadModel('worker_ant');
@@ -131,8 +146,17 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
       if (model != null) _rooms.models[type] = model;
     }
     for (final kind in DecorKind.values) {
-      final model = await _loadModel(kind.model);
-      if (model != null) _decor.models[kind] = model;
+      final shape = await _loadShape(kind.model);
+      if (shape == null) continue;
+      _decor.shapes[kind] = shape;
+      // Every decor GLB carries the same palette material; take it once.
+      _decor.material ??= (await _loadModel(kind.model))?.nodes.values
+          .map((n) => n.mesh)
+          .nonNulls
+          .firstOrNull
+          ?.surfaces
+          .firstOrNull
+          ?.material;
     }
     final cx = cubit.grid.width / 2;
     final cz = cubit.grid.height / 2;
