@@ -68,5 +68,25 @@ void main() {
       // Loose bound for slow CI; real target is ~5 ms on device.
       expect(watch.elapsedMilliseconds, lessThan(1500));
     });
+
+    test('findNearest picks the closest goal', () {
+      final grid = ColonyGrid.fromRows(['ttttttt']);
+      final finder = PathFinder(grid);
+      final path = finder.findNearest(const GridPos(2, 0), {
+        const GridPos(0, 0),
+        const GridPos(6, 0),
+      })!;
+      expect(path.last, const GridPos(0, 0));
+      expect(path.length, 3);
+      expect(finder.findNearest(const GridPos(2, 0), {const GridPos(2, 0)}), [
+        const GridPos(2, 0),
+      ]);
+      expect(finder.findNearest(const GridPos(2, 0), {}), isNull);
+      final walled = PathFinder(ColonyGrid.fromRows(['t#t']));
+      expect(
+        walled.findNearest(const GridPos(0, 0), {const GridPos(2, 0)}),
+        isNull,
+      );
+    });
   });
 }

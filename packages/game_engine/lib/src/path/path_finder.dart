@@ -44,6 +44,31 @@ class PathFinder {
     return null;
   }
 
+  /// Shortest path from [start] to the closest of [goals] (breadth-first,
+  /// unit cost), or null when none is reachable.
+  List<GridPos>? findNearest(GridPos start, Set<GridPos> goals) {
+    if (!grid.isWalkable(start) || goals.isEmpty) return null;
+    if (goals.contains(start)) return [start];
+    final w = grid.width;
+    int key(GridPos p) => p.y * w + p.x;
+    final cameFrom = <int, GridPos>{};
+    final seen = <int>{key(start)};
+    var frontier = [start];
+    while (frontier.isNotEmpty) {
+      final next = <GridPos>[];
+      for (final current in frontier) {
+        for (final n in grid.walkableNeighbours(current)) {
+          if (!seen.add(key(n))) continue;
+          cameFrom[key(n)] = current;
+          if (goals.contains(n)) return _rebuild(cameFrom, n, key);
+          next.add(n);
+        }
+      }
+      frontier = next;
+    }
+    return null;
+  }
+
   List<GridPos> _rebuild(
     Map<int, GridPos> cameFrom,
     GridPos end,
