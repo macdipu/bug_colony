@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same sunlit-centre gradient as the legacy icon (render_icon.py). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:type="radial"
+        android:centerX="0.38"
+        android:centerY="0.38"
+        android:gradientRadius="80dp"
+        android:startColor="#FAD16B"
+        android:endColor="#5C9E40" />
+</shape>
