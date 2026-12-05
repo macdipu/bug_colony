@@ -24,7 +24,7 @@ ASSETS = [
     "test_cube", "worker_ant", "soldier_ant", "queen_ant", "spider", "egg", "larva",
     "food_pile", "wood_pile", "leaves_pile", "amber_pile",
     "grass_tuft", "pebbles", "daisy", "mushroom", "moss", "boulder", "crystal",
-    "roots",
+    "roots", "room_storage", "room_nursery", "room_barracks", "room_queen_chamber",
 ]
 
 

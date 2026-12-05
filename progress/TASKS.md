@@ -173,7 +173,7 @@ Budgets (check in M1.7, tune in M7.2):
 **TODO**
 - [ ] A2.1 Terrain blocks: soil (3 shades by depth), rock, surface grass, edge/cliff pieces
 - [ ] A2.2 Tunnel kit: straight, corner, T, cross, dead end, ramp to surface (auto-tiled from grid neighbours)
-- [ ] A2.3 Room shells: storage, nursery, queen chamber, barracks (floor + walls + identifying props, readable at small size)
+- [ ] A2.3 Room shells: storage, nursery, queen chamber, barracks (floor + walls + identifying props, readable at small size). Identifying prop sets done (storage goods heaps 534 tris, nursery leaf cradles, barracks thorn palisade, queen chamber petal cushion + amber pillars); RoomsLayer adds them when a room finishes. Walls and pre-built level storage dressing left; not yet seen on a device
 - [ ] A2.4 Construction stages: dig marker, scaffold/partial, complete
 - [x] A2.5 Surface props chapter 1: grass tufts, pebbles, leaves, flower stems. grass_tuft (56 tris), pebbles (144), daisy (172); DecorLayer scatters them deterministically on open surface cells, off cell centres and resource cells; leaves covered by leaves_pile. Not yet seen on a device
 - Done when: test map built only from kit pieces looks coherent; chunk merge works with them

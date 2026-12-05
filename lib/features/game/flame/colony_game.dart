@@ -7,6 +7,7 @@ import 'package:bug_colony/features/game/cubit/simulation_cubit.dart';
 import 'package:bug_colony/features/game/flame/ants/ants_layer.dart';
 import 'package:bug_colony/features/game/flame/build/footprint_component.dart';
 import 'package:bug_colony/features/game/flame/build/orders_layer.dart';
+import 'package:bug_colony/features/game/flame/build/rooms_layer.dart';
 import 'package:bug_colony/features/game/flame/camera/colony_camera.dart';
 import 'package:bug_colony/features/game/flame/camera/iso_camera_rig.dart';
 import 'package:bug_colony/features/game/flame/colony/brood_layer.dart';
@@ -60,6 +61,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
   late final PulseOverlay _pulse = PulseOverlay(cubit: cubit);
   late final DustLayer _dust = DustLayer(cubit: cubit);
   late final DecorLayer _decor = DecorLayer(cubit: cubit);
+  late final RoomsLayer _rooms = RoomsLayer(cubit: cubit);
   final Component3D _level = _Group();
 
   /// Selected cell, for the HUD.
@@ -112,6 +114,10 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     for (final type in ResourceType.values) {
       _pileModels[type] = await _loadModel('${type.name}_pile');
     }
+    for (final type in StructureType.values) {
+      final model = await _loadModel(RoomsLayer.modelName(type));
+      if (model != null) _rooms.models[type] = model;
+    }
     for (final kind in DecorKind.values) {
       final model = await _loadModel(kind.model);
       if (model != null) _decor.models[kind] = model;
@@ -129,6 +135,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
       ),
       _level,
       _decor,
+      _rooms,
       _orders,
       _pulse,
       _brood,
@@ -169,6 +176,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     cubit.restart(factory);
     _ants.rebuild();
     _decor.rebuild();
+    _rooms.rebuild();
     await _buildLevel();
   }
 
@@ -177,6 +185,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     cubit.reset();
     _ants.rebuild();
     _decor.rebuild();
+    _rooms.rebuild();
     await _buildLevel();
   }
 

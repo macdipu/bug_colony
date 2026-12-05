@@ -177,6 +177,54 @@
     "primitives": 1,
     "tris": 820
   },
+  "room_barracks": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "room_barracks",
+      "room_barracks_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 244
+  },
+  "room_nursery": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "room_nursery",
+      "room_nursery_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 256
+  },
+  "room_queen_chamber": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "room_queen_chamber",
+      "room_queen_chamber_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 420
+  },
+  "room_storage": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "room_storage",
+      "room_storage_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 534
+  },
   "roots": {
     "animations": [],
     "bones": 1,

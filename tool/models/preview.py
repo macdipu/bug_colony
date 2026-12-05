@@ -32,15 +32,19 @@ if anim:
             obj.animation_data.action = bpy.data.actions[anim]
     scene.frame_set(frame)
 
-# Frame everything.
+# Frame everything, from posed vertices: a skinned object's bound_box is
+# its rest-space box and misses spread-out props.
 mins = Vector((1e9, 1e9, 1e9))
 maxs = Vector((-1e9, -1e9, -1e9))
+deps = bpy.context.evaluated_depsgraph_get()
 for obj in scene.objects:
     if obj.type == "MESH" and obj.visible_get() and obj.find_armature():
-        for corner in obj.bound_box:
-            w = obj.matrix_world @ Vector(corner)
+        ev = obj.evaluated_get(deps)
+        for v in ev.to_mesh().vertices:
+            w = ev.matrix_world @ v.co
             mins = Vector(map(min, mins, w))
             maxs = Vector(map(max, maxs, w))
+        ev.to_mesh_clear()
 center = (mins + maxs) / 2
 radius = (maxs - mins).length / 2
 

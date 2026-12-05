@@ -82,6 +82,10 @@ flutter:
     - assets/models/boulder.glb
     - assets/models/crystal.glb
     - assets/models/roots.glb
+    - assets/models/room_storage.glb
+    - assets/models/room_nursery.glb
+    - assets/models/room_barracks.glb
+    - assets/models/room_queen_chamber.glb
     - assets/levels/
     - assets/audio/
 
