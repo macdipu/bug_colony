@@ -53,4 +53,52 @@ void main() {
     );
     expect(p.split(5, {}).values.every((v) => v == 0), isTrue);
   });
+
+  group('withShare', () {
+    const mvp = {
+      TaskCategory.gather,
+      TaskCategory.construct,
+      TaskCategory.defend,
+      TaskCategory.nursery,
+    };
+
+    test('rescales the others proportionally and keeps 100', () {
+      final p = Priorities.standard().withShare(
+        TaskCategory.gather,
+        80,
+        among: mvp,
+      );
+      expect(p[TaskCategory.gather], 80);
+      // 25:15:10 of the remaining 20 -> 10, 6, 4.
+      expect(p[TaskCategory.construct], 10);
+      expect(p[TaskCategory.defend], 6);
+      expect(p[TaskCategory.nursery], 4);
+    });
+
+    test('clamps and handles all-zero others', () {
+      final p = Priorities(const {
+        TaskCategory.gather: 100,
+      }).withShare(TaskCategory.gather, 40, among: mvp);
+      expect(p[TaskCategory.gather], 40);
+      expect(p[TaskCategory.construct], 20);
+      expect(p[TaskCategory.defend], 20);
+      expect(p[TaskCategory.nursery], 20);
+      expect(
+        Priorities.standard().withShare(
+          TaskCategory.defend,
+          150,
+        )[TaskCategory.defend],
+        100,
+      );
+    });
+
+    test('single category always holds 100', () {
+      final p = Priorities.standard().withShare(
+        TaskCategory.gather,
+        30,
+        among: {TaskCategory.gather},
+      );
+      expect(p[TaskCategory.gather], 100);
+    });
+  });
 }

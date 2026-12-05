@@ -1,10 +1,11 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:ui' show Offset;
 
-import 'package:bug_colony/features/game/flame/ants/ant_component.dart';
+import 'package:bug_colony/features/game/cubit/simulation_cubit.dart';
+import 'package:bug_colony/features/game/flame/ants/ants_layer.dart';
 import 'package:bug_colony/features/game/flame/camera/colony_camera.dart';
 import 'package:bug_colony/features/game/flame/camera/iso_camera_rig.dart';
+import 'package:bug_colony/features/game/flame/resources/resource_node_component.dart';
 import 'package:bug_colony/features/game/flame/world/cell_highlight_component.dart';
 import 'package:bug_colony/features/game/flame/world/colony_grid_component.dart';
 import 'package:flame_3d/camera.dart';
@@ -15,28 +16,31 @@ import 'package:flame_3d/parser.dart';
 import 'package:flutter/foundation.dart';
 import 'package:game_engine/game_engine.dart';
 
-/// The colony scene: grid world, ants, camera gestures and cell picking.
+/// The colony scene. Renders [SimulationCubit] state and turns gestures
+/// into camera moves and cell selection; it never changes rules itself
+/// (ADR-0001).
 ///
 /// Gestures arrive from a Flutter `GestureDetector` around the game widget
 /// (tap and scale together), not from Flame detectors.
 class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
-  ColonyGame({required this.grid, int seed = 1})
-    : _rng = math.Random(seed),
-      super(
+  ColonyGame({required this.cubit})
+    : super(
         world: World3D(),
         camera: ColonyCamera(
           rig: IsoCameraRig(
             boundsMin: Vector2(0, 0),
-            boundsMax: Vector2(grid.width.toDouble(), grid.height.toDouble()),
+            boundsMax: Vector2(
+              cubit.grid.width.toDouble(),
+              cubit.grid.height.toDouble(),
+            ),
           ),
         ),
       );
 
-  final ColonyGrid grid;
-  final math.Random _rng;
-  late final PathFinder _pathFinder = PathFinder(grid);
+  final SimulationCubit cubit;
   final CellHighlightComponent _highlight = CellHighlightComponent();
-  final List<AntComponent> _ants = [];
+  late final AntsLayer _ants = AntsLayer(cubit: cubit);
+  final Component3D _level = _Group();
 
   /// Selected cell, for the HUD.
   final ValueNotifier<GridPos?> selectedCell = ValueNotifier(null);
@@ -47,33 +51,30 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
   int _fpsFrames = 0;
 
   double _zoomStartDistance = 0;
-
-  int get antCount => _ants.length;
-
   Model? _antModel;
+  final List<ResourceNodeComponent> _nodes = [];
 
   /// True when ants use the generated GLB model, false for primitives.
-  bool get glbAnts => _glbAnts && _antModel != null;
-  bool _glbAnts = true;
+  bool get glbAnts => _ants.model != null;
 
-  /// Switches ant visuals (M1.5 comparison) and respawns them.
+  /// Switches ant visuals (M1.5 comparison).
   void setGlbAnts({required bool enabled}) {
-    _glbAnts = enabled;
-    final count = _ants.length;
-    setAntCount(0);
-    setAntCount(count);
+    _ants
+      ..model = enabled ? _antModel : null
+      ..rebuild();
   }
 
   @override
   Future<void> onLoad() async {
     try {
       _antModel = await ModelParser.parse('models/worker_ant.glb');
+      _ants.model = _antModel;
     } on Exception catch (e) {
       // Keep running on primitives so a bad asset never blocks the scene.
       debugPrint('worker_ant.glb failed to load: $e');
     }
-    final cx = grid.width / 2;
-    final cz = grid.height / 2;
+    final cx = cubit.grid.width / 2;
+    final cz = cubit.grid.height / 2;
     await world.addAll([
       // flame_3d tone-maps (Reinhard), so lights run brighter than 1.
       LightComponent.ambient(intensity: 1.6),
@@ -83,40 +84,39 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
         position: Vector3(cx - 12, 30, cz + 18),
         intensity: 1800,
       ),
-      ColonyGridComponent(grid: grid),
-      _highlight..select(null, grid),
+      _level,
+      _highlight..select(null, cubit.grid),
+      _ants,
     ]);
-    setAntCount(20);
+    await _buildLevel();
   }
 
-  /// Adds or removes ants to reach [count] (stress test, M1.7).
-  void setAntCount(int count) {
-    while (_ants.length > count) {
-      _ants.removeLast().removeFromParent();
-    }
-    final starts = <GridPos>[
-      for (var y = 0; y < grid.height; y++)
-        for (var x = 0; x < grid.width; x++)
-          if (grid.isWalkable(GridPos(x, y))) GridPos(x, y),
-    ];
-    if (starts.isEmpty) return;
-    final added = <AntComponent>[
-      for (var i = _ants.length; i < count; i++)
-        AntComponent(
-          grid: grid,
-          pathFinder: _pathFinder,
-          rng: _rng,
-          start: starts[_rng.nextInt(starts.length)],
-          model: glbAnts ? _antModel : null,
-        ),
-    ];
-    _ants.addAll(added);
-    unawaited(world.addAll(added));
+  /// Rebuilds terrain and resource piles from the cubit's current
+  /// simulation (after a restart).
+  Future<void> _buildLevel() async {
+    _level.removeAll(_level.children);
+    _nodes
+      ..clear()
+      ..addAll([for (final n in cubit.nodes) ResourceNodeComponent(node: n)]);
+    await _level.addAll([ColonyGridComponent(grid: cubit.grid), ..._nodes]);
+  }
+
+  /// Restarts the simulation from [factory], e.g. with another worker
+  /// count for the stress test (M1.7).
+  Future<void> restart(Simulation Function() factory) async {
+    cubit.restart(factory);
+    _ants.rebuild();
+    await _buildLevel();
   }
 
   @override
   void update(double dt) {
+    cubit.advance(dt);
     super.update(dt);
+    final amounts = cubit.state.snapshot.nodeAmounts;
+    for (final n in _nodes) {
+      n.showAmount(amounts[n.node.id] ?? 0);
+    }
     _fpsAccum += dt;
     _fpsFrames++;
     if (_fpsAccum >= 0.5) {
@@ -129,8 +129,8 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
   /// Selects the cell under [local] (game widget pixels).
   void handleTap(Offset local) {
     final cell = camera.cellAt(local.dx, local.dy);
-    final valid = cell != null && grid.contains(cell) ? cell : null;
-    _highlight.select(valid, grid);
+    final valid = cell != null && cubit.grid.contains(cell) ? cell : null;
+    _highlight.select(valid, cubit.grid);
     selectedCell.value = valid;
   }
 
@@ -165,3 +165,6 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     super.onRemove();
   }
 }
+
+/// Plain container so level pieces can be swapped as one group.
+class _Group extends Component3D;

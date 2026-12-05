@@ -61,6 +61,44 @@ class Priorities extends Equatable {
     return result;
   }
 
+  /// Sets [category] to [value] percent and rescales the other
+  /// categories in [among] proportionally so the total stays 100. Used by
+  /// the priority sliders.
+  Priorities withShare(
+    TaskCategory category,
+    int value, {
+    Set<TaskCategory>? among,
+  }) {
+    final v = value.clamp(0, 100);
+    final others = (among ?? TaskCategory.values.toSet())
+        .where((c) => c != category)
+        .toList();
+    final rest = 100 - v;
+    final next = {for (final c in TaskCategory.values) c: 0}..[category] = v;
+    if (others.isEmpty) {
+      next[category] = 100;
+      return Priorities(next);
+    }
+    final oldTotal = others.fold(0, (s, c) => s + this[c]);
+    final weights = {for (final c in others) c: oldTotal == 0 ? 1 : this[c]};
+    final weightSum = weights.values.fold(0, (a, b) => a + b);
+    var given = 0;
+    final remainders = <(TaskCategory, int)>[];
+    for (final c in others) {
+      final exact = rest * weights[c]!;
+      next[c] = exact ~/ weightSum;
+      given += next[c]!;
+      remainders.add((c, exact % weightSum));
+    }
+    remainders.sort((a, b) => b.$2.compareTo(a.$2));
+    for (var i = 0; given < rest; i++, given++) {
+      final c = remainders[i % remainders.length].$1;
+      next[c] = next[c]! + 1;
+    }
+    // Shares outside [among] are dropped; keep the total at 100.
+    return Priorities(next);
+  }
+
   @override
   List<Object?> get props => [for (final c in TaskCategory.values) _shares[c]];
 }

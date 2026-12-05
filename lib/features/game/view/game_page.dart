@@ -1,22 +1,38 @@
+import 'package:bug_colony/features/game/cubit/simulation_cubit.dart';
+import 'package:bug_colony/features/game/cubit/simulation_state.dart';
 import 'package:bug_colony/features/game/flame/colony_game.dart';
-import 'package:bug_colony/features/game/flame/prototype_map.dart';
+import 'package:bug_colony/features/game/level/prototype_level.dart';
+import 'package:bug_colony/features/game/widgets/priority_panel.dart';
 import 'package:bug_colony/features/game/widgets/prototype_hud.dart';
+import 'package:bug_colony/features/game/widgets/resource_bar.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
-import 'package:game_engine/game_engine.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-class GamePage extends StatefulWidget {
+class GamePage extends StatelessWidget {
   const GamePage({super.key});
 
   @override
-  State<GamePage> createState() => _GamePageState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => SimulationCubit(PrototypeLevel.simulation),
+      child: const GameView(),
+    );
+  }
 }
 
-class _GamePageState extends State<GamePage> {
+class GameView extends StatefulWidget {
+  const GameView({super.key});
+
+  @override
+  State<GameView> createState() => _GameViewState();
+}
+
+class _GameViewState extends State<GameView> {
   // Created once so rebuilds never restart the game.
   late final ColonyGame _game = ColonyGame(
-    grid: ColonyGrid.fromRows(prototypeMap),
+    cubit: context.read<SimulationCubit>(),
   );
 
   @override
@@ -41,17 +57,61 @@ class _GamePageState extends State<GamePage> {
             ),
           ),
           SafeArea(
-            child: ListenableBuilder(
-              listenable: Listenable.merge([_game.fps, _game.selectedCell]),
-              builder: (context, _) => PrototypeHud(
-                fps: _game.fps.value,
-                antCount: _game.antCount,
-                selectedCell: _game.selectedCell.value,
-                onAntCount: (n) => setState(() => _game.setAntCount(n)),
-                glbAnts: _game.glbAnts,
-                onGlbAnts: (on) =>
-                    setState(() => _game.setGlbAnts(enabled: on)),
-              ),
+            child: Stack(
+              children: [
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: ListenableBuilder(
+                    listenable: Listenable.merge([
+                      _game.fps,
+                      _game.selectedCell,
+                    ]),
+                    builder: (context, _) => PrototypeHud(
+                      fps: _game.fps.value,
+                      antCount: context
+                          .read<SimulationCubit>()
+                          .state
+                          .snapshot
+                          .workers
+                          .length,
+                      selectedCell: _game.selectedCell.value,
+                      onAntCount: (n) async {
+                        await _game.restart(
+                          () => PrototypeLevel.simulation(workers: n),
+                        );
+                        setState(() {});
+                      },
+                      glbAnts: _game.glbAnts,
+                      onGlbAnts: (on) =>
+                          setState(() => _game.setGlbAnts(enabled: on)),
+                    ),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.topRight,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: BlocBuilder<SimulationCubit, SimulationState>(
+                      buildWhen: (a, b) =>
+                          a.snapshot.inventory != b.snapshot.inventory,
+                      builder: (context, s) =>
+                          ResourceBar(inventory: s.snapshot.inventory),
+                    ),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: BlocBuilder<SimulationCubit, SimulationState>(
+                    buildWhen: (a, b) => a.priorities != b.priorities,
+                    builder: (context, s) => PriorityPanel(
+                      priorities: s.priorities,
+                      onChanged: (c, v) => context
+                          .read<SimulationCubit>()
+                          .setShare(c, v, PriorityPanel.categories),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

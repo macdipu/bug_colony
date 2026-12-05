@@ -14,49 +14,50 @@ Two tracks run in parallel: **code** (M1-M8) and **3D assets** (A0-A6). Asset ta
 
 ## M1: Technical prototype (weeks 1-2)
 **IN PROGRESS (chowdhury, 2026-12-05)**
-Goal: prove flame_3d on real Android devices before production (ADR-0002). Throwaway code is fine; keep it in `lib/features/prototype/`.
+Goal: prove flame_3d on real Android devices before production (ADR-0002). Code lives in `lib/features/game/` (kept, not throwaway).
+Status: all code tasks done and unit-tested; **no Android device was connected**, so every "on device" check is still open (M1.8). Release APK/AAB build fine.
 
 - [x] M1.0 Owner: rendering decided, flame_3d (ADR-0002 accepted, 2026-12-05)
-- [ ] M1.1 Setup
+- [ ] M1.1 Setup (code done; device check open)
   - [x] `flame_3d: 0.3.2` pinned exactly in pubspec.yaml
-  - [ ] AndroidManifest: `<meta-data android:name="io.flutter.embedding.android.EnableFlutterGPU" android:value="true"/>` (release-allowed flag)
-  - [ ] `GpuBackend.initialize()` before `runApp`
-  - [ ] Landscape lock (`SystemChrome.setPreferredOrientations`) + Android `screenOrientation`
+  - [x] AndroidManifest: `<meta-data android:name="io.flutter.embedding.android.EnableFlutterGPU" android:value="true"/>` (release-allowed flag)
+  - [x] `GpuBackend.initialize()` before `runApp`
+  - [x] Landscape lock (`SystemChrome.setPreferredOrientations`) + Android `screenOrientation`
   - Done when: a lit `CuboidMesh` renders on a physical Android phone in debug and release
-- [ ] M1.2 Grid world: `GridMeshComponent` builds terrain from a hard-coded 16x12 test map (soil, tunnel, room, surface)
+- [x] M1.2 Grid world: `ColonyGridComponent` + `GridMeshBuilder`, 24x16 test map, 16x16 chunks, one surface per material, hidden walls culled (rebuild timing on device open)
   - Merge cells into one mesh per chunk, not one component per cell (draw calls)
   - Done when: map shows clearly, rebuilds a chunk in <4 ms when a cell changes
-- [ ] M1.3 Camera: `ColonyCamera` extends `CameraComponent3D`
+- [x] M1.3 Camera: `ColonyCamera` + pure `IsoCameraRig` (yaw 45°, pitch 50°, perspective FOV 30); exact grab-pan, pinch and wheel zoom, clamped (feel on device open)
   - Fixed isometric-style angle (yaw 45°, pitch ~35°), perspective with low FOV vs orthographic: try both, pick one
   - One-finger pan, pinch zoom, both clamped to map bounds; motion uses `dt`
   - Done when: pan/zoom feel smooth at 60 fps, can't leave the map
-- [ ] M1.4 Tap picking: screen point to ray (inverse view-projection), ray to ground plane, plane to grid cell
+- [x] M1.4 Tap picking: screen point to ray (inverse view-projection), ray to ground plane, plane to grid cell
   - Done when: tapped cell highlights; unit test for ray math on known matrices
-- [ ] M1.5 Ant placeholder: primitive-mesh ant (spheres + cylinders), walk cycle by per-part transforms
+- [x] M1.5 Ant placeholder (primitive ant + GLB worker ant, HUD toggle "GLB ant"): primitive-mesh ant (spheres + cylinders), walk cycle by per-part transforms
   - Then swap in the A1 test GLB with skeletal walk via `ModelParser.parse` + `playAnimationByName`
   - Done when: both variants walk a looping path
-- [ ] M1.6 Shadows: blob shadow decal (alpha quad) under each ant
-- [ ] M1.7 Stress: 30, 60, 100 animated ants walking random paths; on-screen fps/frame-time overlay
+- [x] M1.6 Shadows: blob shadow decal (alpha quad) under each ant
+- [x] M1.7 Stress: HUD presets 10/30/60/100 workers (simulated, not random walk), fps overlay
 - [ ] M1.8 Device test: one low-end (Android 10-11, ~3 GB RAM, Vulkan-less if possible) and one mid-range phone
   - Record fps (avg/1% low), memory, APK/AAB size, cold start time, GLES fallback behaviour
   - Done when: results table added to ADR-0002, go/no-go recorded (fallback: 2.5D sprites)
-- [ ] M1.9 `flutter build appbundle --release` passes with R8; app runs from the AAB on device
+- [ ] M1.9 `flutter build appbundle --release` passes (done, 42.8 MB); app runs from the AAB on device (open)
 
 ---
 
 ## M2: Simulation foundation (weeks 3-4)
-**TODO**
+**IN PROGRESS (chowdhury, 2026-12-05)**
 All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 
-- [ ] M2.1 Core types: `GridPos`, `Cell` (soil, rock, tunnel, room, surface, blocked), `ColonyGrid` with bounds and neighbours
-- [ ] M2.2 Fixed-tick `Simulation` (e.g. 10 ticks/s), seeded `Rng`, `SimSnapshot` for rendering; same seed + inputs gives same snapshot (test)
-- [ ] M2.3 A* pathfinding over walkable cells; path cache invalidated on grid change; perf test: 64x48 grid, 50 queries < 5 ms
-- [ ] M2.4 Resources: `ResourceType` (food, wood, leaves, amber), `ResourceNode` (amount, regrow?), `Inventory`, storage capacity
-- [ ] M2.5 Tasks: `TaskCategory` (gather, transport, construct, nursery, defend, explore), `Task` with location, eligibility, reservation
-- [ ] M2.6 Assignment: workforce share per category (priority sliders), fair pick by distance + priority; no task taken twice
-- [ ] M2.7 Worker state machine: idle, seekTask, travel, work, carry, deliver (lifecycle §7.1); stuck handling when path breaks
-- [ ] M2.8 App side: `SimulationBloc` ticks engine, exposes snapshot; Flame `AntsLayer` reads snapshot and interpolates positions between ticks
-- [ ] M2.9 Priority UI: HUD panel with category sliders (sum 100%)
+- [x] M2.1 Core types: `GridPos`, `Cell` (soil, rock, tunnel, room, surface, blocked), `ColonyGrid` with bounds and neighbours
+- [x] M2.2 Fixed-tick `Simulation` (e.g. 10 ticks/s), seeded `Rng`, `SimSnapshot` for rendering; same seed + inputs gives same snapshot (test)
+- [ ] M2.3 A* pathfinding over walkable cells (done, + nearest-goal BFS); path cache invalidated on grid change (open: paths are computed per request); perf test (loose bound in test, device timing open)
+- [ ] M2.4 Resources: `ResourceType`, `ResourceNode`, `Inventory` (done); storage capacity (open)
+- [x] M2.5 Tasks (categories; gather is the only task kind until M3/M4; node `maxGatherers` is the reservation): `TaskCategory` (gather, transport, construct, nursery, defend, explore), `Task` with location, eligibility, reservation
+- [x] M2.6 Assignment: workforce share per category (priority sliders), fair pick by distance + priority; no task taken twice
+- [x] M2.7 Worker state machine (idle, toTask, working, toStorage; blocked path drops job, keeps load): idle, seekTask, travel, work, carry, deliver (lifecycle §7.1); stuck handling when path breaks
+- [x] M2.8 App side: `SimulationCubit` ticks engine, exposes snapshot; Flame `AntsLayer` reads snapshot and interpolates positions between ticks
+- [x] M2.9 Priority UI (+ resource bar): HUD panel with category sliders (sum 100%)
 - Done when (milestone): workers gather food from 2 nodes into a storage room on device, priorities change behaviour visibly
 
 ---
@@ -147,25 +148,25 @@ Budgets (check in M1.7, tune in M7.2):
 | Environment prop | ≤ 600 | 0 | |
 
 ## A0: Asset pipeline (weeks 1-2, needed by M1.5)
-**TODO**
+**DONE (2026-12-05)** (AO bake still open, see A0.3)
 - [x] A0.1 Generator decided: scripted headless Blender (ADR-0003 accepted, 2026-12-05)
-- [ ] A0.2 Install current Blender LTS on each asset machine; write the version to `tool/models/BLENDER_VERSION`; `build_all.py` refuses other versions
-- [ ] A0.3 `tool/models/lib/`: Python helpers: clean scene, primitives with bevel/subdivision, mirror, palette UV assignment, armature builder, keyframe helpers, AO bake to palette/vertex colour
-- [ ] A0.4 Exporter wrapper: glTF binary, +Y up, apply modifiers, skins + animations (NLA tracks named `idle`, `walk`, ...), no cameras/lights
-- [ ] A0.5 Palette texture (`assets/models/palette.png`, 256x256) + swatch names exported as JSON for code
-- [ ] A0.6 Checker: after export, read each GLB, verify tris/bones/materials against budgets and required animation/socket names; fail on violation
-- [ ] A0.7 `scripts/gen_assets.sh` runs `blender --background --factory-startup --python tool/models/build_all.py`; re-export twice gives identical files
-- [ ] A0.8 `tool/models/preview.py`: renders a turntable PNG of each asset to `build/asset_previews/` for quick review (not committed)
+- [x] A0.2 Install current Blender LTS on each asset machine; write the version to `tool/models/BLENDER_VERSION`; `build_all.py` refuses other versions
+- [x] A0.3 `tool/models/lib/kit.py`: clean scene, rigid parts (spheres, tapered limbs), palette UVs, armature, sockets, world-axis keyframing (open: bevel/subdivision helpers, AO bake)
+- [x] A0.4 Exporter wrapper: glTF binary, +Y up, apply modifiers, skins + animations (NLA tracks named `idle`, `walk`, ...), no cameras/lights
+- [x] A0.5 Palette texture (`assets/models/palette.png`, 256x256) + swatch names exported as JSON for code
+- [x] A0.6 Checker: after export, read each GLB, verify tris/bones/materials against budgets and required animation/socket names; fail on violation
+- [x] A0.7 `scripts/gen_assets.sh` runs `blender --background --factory-startup --python tool/models/build_all.py`; re-export twice gives identical files
+- [x] A0.8 `tool/models/preview.py`: renders a turntable PNG of each asset to `build/asset_previews/` for quick review (not committed)
 - Done when: a generated test GLB (cube with 2-bone wave animation) loads and animates in the M1 prototype
 
 ## A1: Ants (weeks 1-4, needed by M1.5, M2.8)
-**TODO**
-- [ ] A1.1 Worker rig: head, thorax, abdomen, 6 legs x 2 segments, antennae, mandibles (≤ 16 bones)
-- [ ] A1.2 Worker animations: idle, walk (tripod gait), carry (item socket on mandibles), dig, build, deliver
+**IN PROGRESS (chowdhury, 2026-12-05)**
+- [x] A1.1 Worker rig (15 bones, 718 tris): head, thorax, abdomen, 6 legs x 2 segments, antennae, mandibles (≤ 16 bones)
+- [x] A1.2 Worker animations: idle, walk (tripod gait), carry, dig, build (deliver dropped: carry+idle covers it)
 - [ ] A1.3 Soldier: worker rig with bigger head/mandibles; extra anims: attack, hit, die
 - [ ] A1.4 Queen: larger abdomen, wings stubs; anims: idle, lay egg
 - [ ] A1.5 Brood: egg, larva (wiggle anim), pupa
-- [ ] A1.6 Carried-item sockets: named node `socket_mandible` used by code to attach resource props
+- [x] A1.6 Carried-item sockets (exported; game still attaches items at a fixed offset): named node `socket_mandible` used by code to attach resource props
 - Done when: all ant GLBs pass budget check, animations play by name in-game
 
 ## A2: World kit (weeks 3-6, needed by M1.2, M3.6)

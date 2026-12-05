@@ -1,0 +1,87 @@
+import 'package:game_engine/game_engine.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Workforce sliders (M2.9). Moving one rescales the others so the total
+/// stays 100%; the engine does the maths (`Priorities.withShare`).
+class PriorityPanel extends StatelessWidget {
+  const PriorityPanel({
+    required this.priorities,
+    required this.onChanged,
+    super.key,
+  });
+
+  /// Categories with work in the MVP; the rest stay at 0 until they exist.
+  static const Set<TaskCategory> categories = {
+    TaskCategory.gather,
+    TaskCategory.construct,
+    TaskCategory.defend,
+    TaskCategory.nursery,
+  };
+
+  static const Map<TaskCategory, String> labels = {
+    TaskCategory.gather: 'Food',
+    TaskCategory.construct: 'Build',
+    TaskCategory.defend: 'Defend',
+    TaskCategory.nursery: 'Nursery',
+  };
+
+  static const Map<TaskCategory, IconData> icons = {
+    TaskCategory.gather: Icons.bakery_dining,
+    TaskCategory.construct: Icons.construction,
+    TaskCategory.defend: Icons.shield,
+    TaskCategory.nursery: Icons.egg,
+  };
+
+  final Priorities priorities;
+  final void Function(TaskCategory category, int value) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.black54,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: SizedBox(
+          width: 230,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final c in categories)
+                Row(
+                  children: [
+                    Icon(icons[c], size: 18, color: Colors.white),
+                    const SizedBox(width: 4),
+                    SizedBox(
+                      width: 56,
+                      child: Text(
+                        labels[c]!,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ),
+                    Expanded(
+                      child: Slider(
+                        key: Key('priority_${c.name}'),
+                        max: 100,
+                        divisions: 20,
+                        value: priorities[c].toDouble(),
+                        label: '${priorities[c]}%',
+                        onChanged: (v) => onChanged(c, v.round()),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 36,
+                      child: Text(
+                        '${priorities[c]}%',
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

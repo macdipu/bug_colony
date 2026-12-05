@@ -10,6 +10,13 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Engine package is named `game_engine` on purpose, so renaming the app does not touch it.
 - Requirements source: BRD v1.0 (Draft), summarized in docs/GAME_DESIGN.md.
 
+- flame_3d SpatialMaterial ignores vertex colours (colour = texture x albedoColor), has only ambient + point lights (no directional), Reinhard tone-map + gamma at the end. So: one surface per colour or a palette texture, sRGB colours converted to linear in code, palette.png stored linear, lights brighter than 1.
+- flame_3d skinning: max 16 joints per surface. Ants use 15 rigid-bound bones.
+- Blender glTF export varies triangle order between runs; build_all.py canonicalizes index buffers so GLBs are byte-identical.
+- Blender 4.5.10 LTS installed at C:/Program Files/Blender Foundation/Blender 4.5/ (machine chowdhury). Set BLENDER=... elsewhere.
+- Gestures come from a Flutter GestureDetector around GameWidget (Flame TapDetector is deprecated and conflicts with scale).
+- web/ target exists only for local visual checks (flutter run -d chrome); flame_3d web uses WebGPU and is experimental.
+
 ## Decisions
 - 3D assets: Python scripts in pinned headless Blender export .glb (ADR-0003). Look "toy diorama" low-poly. Predator: spider.
 - Rendering: flame_3d for the game world, exact version pinned, 3D code only in lib/features/game/flame/ (ADR-0002). Fallback: 2.5D sprites.
