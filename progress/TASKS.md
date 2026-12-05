@@ -188,8 +188,8 @@ Budgets (check in M1.7, tune in M7.2):
 
 ## A4: Chapter environments (weeks 11-12, needed by M6)
 **TODO**
-- [ ] A4.1 Chapter 2 Mushroom Forest: mushrooms (3 sizes), moss, spore particles, palette variant. Mushroom (184 tris, sizes by scatter scale) and moss done and scattered on chapter 2 levels; spores and palette variant left
-- [ ] A4.2 Chapter 3 Rocky Underground: boulders, crystals, root tangles, palette variant. Boulder, crystal, roots done and scattered on chapter 3 levels; palette variant left
+- [ ] A4.1 Chapter 2 Mushroom Forest: mushrooms (3 sizes), moss, spore particles, palette variant. Mushroom (184 tris, sizes by scatter scale) and moss done and scattered on chapter 2 levels; damp terrain palette done; spore particles left
+- [x] A4.2 Chapter 3 Rocky Underground: boulders, crystals, root tangles, palette variant. Boulder, crystal, roots done and scattered on chapter 3 levels; dry grey terrain palette done
 - [ ] A4.3 Fallback if schedule slips: palette swap + prop swap of chapter 1 kit only (BRD allows reuse)
 
 ## A5: 2D art and audio (weeks 9-12, needed by M5, M6)

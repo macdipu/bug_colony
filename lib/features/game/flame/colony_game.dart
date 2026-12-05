@@ -151,7 +151,10 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
         for (final n in cubit.nodes)
           ResourceNodeComponent(node: n, model: _pileModels[n.type]),
       ]);
-    await _level.addAll([ColonyGridComponent(grid: cubit.grid), ..._nodes]);
+    await _level.addAll([
+      ColonyGridComponent(grid: cubit.grid, chapter: cubit.level.chapter),
+      ..._nodes,
+    ]);
   }
 
   /// Restarts the simulation from [factory], e.g. with another worker

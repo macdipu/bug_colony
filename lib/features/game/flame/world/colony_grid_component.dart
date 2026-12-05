@@ -10,16 +10,30 @@ import 'package:game_engine/game_engine.dart';
 /// Renders a [ColonyGrid] as chunked meshes, one surface per material per
 /// chunk, so draw calls stay at (chunks x materials) however big the map is.
 class ColonyGridComponent extends Component3D {
-  ColonyGridComponent({required this.grid, this.chunkSize = 16});
+  ColonyGridComponent({
+    required this.grid,
+    this.chunkSize = 16,
+    this.chapter = 1,
+  });
 
   final ColonyGrid grid;
   final int chunkSize;
 
+  /// Picks the terrain palette (ColonyPalette.chapterGridColors).
+  final int chapter;
+
   static const _builder = GridMeshBuilder();
-  static final Map<GridMaterial, Material> _materials = {
-    for (final e in ColonyPalette.gridColors.entries)
-      e.key: ColonyPalette.matte(e.value),
-  };
+
+  /// Shared per chapter so rebuilds after digging reuse the materials.
+  static final Map<int, Map<GridMaterial, Material>> _byChapter = {};
+
+  late final Map<GridMaterial, Material> _materials = _byChapter.putIfAbsent(
+    chapter,
+    () => {
+      for (final e in ColonyPalette.gridColorsFor(chapter).entries)
+        e.key: ColonyPalette.matte(e.value),
+    },
+  );
 
   int _builtRevision = -1;
 

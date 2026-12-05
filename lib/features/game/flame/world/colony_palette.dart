@@ -23,6 +23,37 @@ class ColonyPalette {
     GridMaterial.roomAlt: Color(0xFFBE9157),
   };
 
+  /// Terrain overrides per chapter (A4.1, A4.2): the Mushroom Forest is
+  /// damp and mossy, the Rocky Underground dry and grey. Materials not
+  /// listed keep the backyard colour.
+  static const Map<int, Map<GridMaterial, Color>> chapterGridColors = {
+    2: {
+      GridMaterial.grass: Color(0xFF5E8F4A),
+      GridMaterial.grassAlt: Color(0xFF578744),
+      GridMaterial.soilTop: Color(0xFF7A5A52),
+      GridMaterial.soilTopAlt: Color(0xFF73554D),
+      GridMaterial.soilSide: Color(0xFF56403A),
+      GridMaterial.tunnel: Color(0xFF3E2C2A),
+      GridMaterial.tunnelAlt: Color(0xFF392826),
+    },
+    3: {
+      GridMaterial.grass: Color(0xFF9AA060),
+      GridMaterial.grassAlt: Color(0xFF929858),
+      GridMaterial.soilTop: Color(0xFF8A7B6A),
+      GridMaterial.soilTopAlt: Color(0xFF837463),
+      GridMaterial.soilSide: Color(0xFF62574A),
+      GridMaterial.rockTop: Color(0xFFAAA8A2),
+      GridMaterial.tunnel: Color(0xFF45403A),
+      GridMaterial.tunnelAlt: Color(0xFF403B35),
+    },
+  };
+
+  /// Terrain colours for [chapter].
+  static Map<GridMaterial, Color> gridColorsFor(int chapter) => {
+    ...gridColors,
+    ...?chapterGridColors[chapter],
+  };
+
   static const Color antBody = Color(0xFF2B1D16);
   static const Color antLeg = Color(0xFF1C130E);
   static const Color highlight = Color(0x66FFE27A);
