@@ -1,3 +1,4 @@
+import 'package:bug_colony/features/game/widgets/briefing_card.dart';
 import 'package:bug_colony/features/game/widgets/hint_banner.dart';
 import 'package:bug_colony/features/game/widgets/objectives_panel.dart';
 import 'package:bug_colony/features/game/widgets/result_overlay.dart';
@@ -109,6 +110,8 @@ void main() {
     expect(find.byKey(const Key('result_stars')), findsNothing);
   });
 
+  briefingTests();
+
   testWidgets('hints advance on tap and then disappear', (t) async {
     await t.pumpWidget(_wrap(const HintBanner(hints: ['one', 'two'])));
     expect(find.text('one'), findsOneWidget);
@@ -118,5 +121,22 @@ void main() {
     await t.tap(find.byKey(const Key('hint_text')));
     await t.pump();
     expect(find.byKey(const Key('hint_text')), findsNothing);
+  });
+}
+
+void briefingTests() {
+  testWidgets('briefing lists goals, bonus and limit; start calls back', (
+    t,
+  ) async {
+    var started = 0;
+    await t.pumpWidget(
+      _wrap(BriefingCard(level: _level, onStart: () => started++)),
+    );
+    expect(find.text('Level x: Crumbs'), findsOneWidget);
+    expect(find.text('• Collect 10 food'), findsOneWidget);
+    expect(find.text('• Survive 30s'), findsOneWidget);
+    expect(find.text('Time limit: 2:00'), findsOneWidget);
+    await t.tap(find.byKey(const Key('briefing_start')));
+    expect(started, 1);
   });
 }

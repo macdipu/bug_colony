@@ -4,6 +4,7 @@ import 'package:bug_colony/features/game/cubit/simulation_cubit.dart';
 import 'package:bug_colony/features/game/cubit/simulation_state.dart';
 import 'package:bug_colony/features/game/flame/colony_game.dart';
 import 'package:bug_colony/features/game/level/prototype_level.dart';
+import 'package:bug_colony/features/game/widgets/briefing_card.dart';
 import 'package:bug_colony/features/game/widgets/build_toolbar.dart';
 import 'package:bug_colony/features/game/widgets/hint_banner.dart';
 import 'package:bug_colony/features/game/widgets/objectives_panel.dart';
@@ -68,6 +69,20 @@ class _GameViewState extends State<GameView> {
     cubit: context.read<SimulationCubit>(),
     build: context.read<BuildCubit>(),
   );
+
+  /// Campaign levels open paused behind the briefing card.
+  late bool _briefing = !widget.page.sandbox;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_briefing) context.read<SimulationCubit>().togglePause();
+  }
+
+  void _start() {
+    setState(() => _briefing = false);
+    context.read<SimulationCubit>().togglePause();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -214,6 +229,9 @@ class _GameViewState extends State<GameView> {
                   onLevels: () => Navigator.of(context).maybePop(),
                   onNext: _hasNext ? _openNext : null,
                 );
+              }
+              if (_briefing) {
+                return BriefingCard(level: widget.page.level, onStart: _start);
               }
               if (s.paused) return _PauseOverlay(onLevels: _leave);
               return const SizedBox.shrink();

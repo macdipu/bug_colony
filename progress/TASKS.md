@@ -85,7 +85,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [ ] M4.6 Soldiers + one predator (A3): spawn, approach, fight, retreat/death; defend task category
 - [ ] M4.7 Hazards for MVP levels: blocked tunnel, food shortage (confirm list with owner)
 - [ ] M4.8 Colony Pulse: cost/cooldown in data, connectivity overlay, disconnected rooms, blocked tasks, efficiency boost, HUD timer
-- [ ] M4.9 Pause menu, level briefing, level result screen (pause + result card with retry/next + hint banner done; briefing card open)
+- [x] M4.9 Pause menu, level briefing, level result screen (+ hint banner)
 - Done when: 3 test levels playable start to win/fail with stars
 
 ---
