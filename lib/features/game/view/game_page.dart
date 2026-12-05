@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bug_colony/features/game/cubit/build_cubit.dart';
 import 'package:bug_colony/features/game/cubit/build_state.dart';
 import 'package:bug_colony/features/game/cubit/simulation_cubit.dart';
@@ -13,6 +15,7 @@ import 'package:bug_colony/features/game/widgets/prototype_hud.dart';
 import 'package:bug_colony/features/game/widgets/pulse_button.dart';
 import 'package:bug_colony/features/game/widgets/resource_bar.dart';
 import 'package:bug_colony/features/game/widgets/result_overlay.dart';
+import 'package:bug_colony/features/progress/cubit/progress_cubit.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -87,6 +90,23 @@ class _GameViewState extends State<GameView> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<SimulationCubit, SimulationState>(
+      // Save on a win only (M5.2); losing or quitting never writes.
+      listenWhen: (a, b) => a.outcome is! LevelWon && b.outcome is LevelWon,
+      listener: (context, s) {
+        if (widget.page.sandbox) return;
+        unawaited(
+          context.read<ProgressCubit>().recordWin(
+            widget.page.level,
+            (s.outcome as LevelWon).stars,
+          ),
+        );
+      },
+      child: _scaffold(context),
+    );
+  }
+
+  Widget _scaffold(BuildContext context) {
     return Scaffold(
       body: Stack(
         children: [

@@ -91,10 +91,10 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 ---
 
 ## M5: Progression (weeks 9-10)
-**TODO**
-- [ ] M5.1 `ProgressRepository` + `BlobStore` interface; file store with atomic write (temp + rename) and schema version; fake for tests
-- [ ] M5.2 Save rules: write only on level complete/settings change; failed or quit level never touches saved progress (test)
-- [ ] M5.3 World map / level select: 3 chapters, locked/unlocked/stars, replay (plain level grid + sandbox entry exists; unlocks and stars need M5.1)
+**IN PROGRESS** (chowdhury, 2026-12-05)
+- [x] M5.1 `ProgressRepository` + `BlobStore` interface; file store with atomic write (temp + rename) and schema version; fake for tests
+- [x] M5.2 Save rules: write only on level complete/settings change; failed or quit level never touches saved progress (test)
+- [ ] M5.3 World map / level select: 3 chapters, locked/unlocked/stars, replay (grid with locks, best stars, amber and total stars done; chapter grouping and map art open)
 - [ ] M5.4 Upgrade shop: basic upgrades bought with level rewards (no real-money currency)
 - [ ] M5.5 Colony Collection screen (insects and structures met so far)
 - [ ] M5.6 Settings: music, sfx, vibration, gameplay speed; persisted

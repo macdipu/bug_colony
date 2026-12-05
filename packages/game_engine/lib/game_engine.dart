@@ -17,6 +17,7 @@ export 'src/level/level_session.dart';
 export 'src/level/level_validator.dart';
 export 'src/level/objective.dart';
 export 'src/path/path_finder.dart';
+export 'src/progress/player_progress.dart';
 export 'src/resources/inventory.dart';
 export 'src/resources/resource_node.dart';
 export 'src/resources/resource_type.dart';
