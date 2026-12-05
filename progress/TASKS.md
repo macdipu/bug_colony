@@ -51,7 +51,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 
 - [x] M2.1 Core types: `GridPos`, `Cell` (soil, rock, tunnel, room, surface, blocked), `ColonyGrid` with bounds and neighbours
 - [x] M2.2 Fixed-tick `Simulation` (e.g. 10 ticks/s), seeded `Rng`, `SimSnapshot` for rendering; same seed + inputs gives same snapshot (test)
-- [ ] M2.3 A* pathfinding over walkable cells (done, + nearest-goal BFS); path cache invalidated on grid change (open: paths are computed per request); perf test (loose bound in test, device timing open)
+- [x] M2.3 A* pathfinding over walkable cells (+ nearest-goal BFS). Path cache skipped: 98 us/tick with 80 workers (packages/game_engine/tool/bench.dart, desktop JIT); re-check in M7.1 device profiling
 - [ ] M2.4 Resources: `ResourceType`, `ResourceNode`, `Inventory` (done); storage capacity (open)
 - [x] M2.5 Tasks (categories; gather is the only task kind until M3/M4; node `maxGatherers` is the reservation): `TaskCategory` (gather, transport, construct, nursery, defend, explore), `Task` with location, eligibility, reservation
 - [x] M2.6 Assignment: workforce share per category (priority sliders), fair pick by distance + priority; no task taken twice
