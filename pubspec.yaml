@@ -86,6 +86,10 @@ flutter:
     - assets/models/room_nursery.glb
     - assets/models/room_barracks.glb
     - assets/models/room_queen_chamber.glb
+    - assets/models/carried_food.glb
+    - assets/models/carried_wood.glb
+    - assets/models/carried_leaves.glb
+    - assets/models/carried_amber.glb
     - assets/levels/
     - assets/audio/
 

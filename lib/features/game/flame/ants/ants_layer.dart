@@ -19,6 +19,9 @@ class AntsLayer extends Component3D {
   /// Soldier GLB for defenders; used only alongside [model].
   Model? soldierModel;
 
+  /// Carried-item GLBs by resource type.
+  final Map<ResourceType, Model> carriedModels = {};
+
   final Map<int, AntComponent> _ants = {};
 
   /// Drops all ants so the next frame recreates them (new model or count).
@@ -52,7 +55,11 @@ class AntsLayer extends Component3D {
           if (!_ants.containsKey(w.id)) w.id,
       ];
       for (final id in born) {
-        _ants[id] = AntComponent(model: model, soldierModel: soldierModel);
+        _ants[id] = AntComponent(
+          model: model,
+          soldierModel: soldierModel,
+          carriedModels: carriedModels,
+        );
       }
       unawaited(addAll([for (final id in born) _ants[id]!]));
     }

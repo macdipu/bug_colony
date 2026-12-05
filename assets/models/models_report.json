@@ -23,6 +23,54 @@
     "primitives": 1,
     "tris": 112
   },
+  "carried_amber": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "carried_amber",
+      "carried_amber_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 72
+  },
+  "carried_food": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "carried_food",
+      "carried_food_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 76
+  },
+  "carried_leaves": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "carried_leaves",
+      "carried_leaves_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 40
+  },
+  "carried_wood": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "carried_wood",
+      "carried_wood_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 32
+  },
   "crystal": {
     "animations": [],
     "bones": 1,

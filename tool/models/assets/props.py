@@ -74,3 +74,34 @@ def amber(material, name):
         p.sphere("highlight", "root", (x + r * 0.3, y + r * 0.2, r * 1.4),
                  (r * 0.3, r * 0.3, r * 0.15), 4, 3)
     return finish(p, name, material)
+
+
+# Carried versions (A3.1): one item held in the mandibles, centred on the
+# origin (the game hangs it from the ant's mouth), about 0.2 units across.
+
+def carried_food(material, name):
+    p = kit.PartBuilder()
+    p.sphere("food_crumb", "root", (0, 0, 0), (0.06, 0.055, 0.05), 7, 5)
+    p.sphere("seed", "root", (0.03, 0.03, 0.03), (0.03, 0.018, 0.018), 5, 3)
+    return finish(p, name, material)
+
+
+def carried_wood(material, name):
+    p = kit.PartBuilder()
+    p.limb("wood", "root", (0, -0.11, 0), (0, 0.11, 0.01), 0.022, 0.018, 6)
+    p.limb("wood", "root", (0, 0.03, 0.005), (0.04, 0.07, 0.04), 0.01, 0.006, 4)
+    return finish(p, name, material)
+
+
+def carried_leaves(material, name):
+    p = kit.PartBuilder()
+    p.sphere("leaf", "root", (0, 0, 0), (0.1, 0.07, 0.012), 8, 3)
+    p.limb("grass_dark", "root", (-0.09, 0, 0.012), (0.09, 0, 0.012), 0.005, 0.003, 3)
+    return finish(p, name, material)
+
+
+def carried_amber(material, name):
+    p = kit.PartBuilder()
+    p.sphere("amber", "root", (0, 0, 0), (0.05, 0.05, 0.045), 7, 5)
+    p.sphere("highlight", "root", (0.015, 0.01, 0.035), (0.015, 0.015, 0.006), 4, 3)
+    return finish(p, name, material)

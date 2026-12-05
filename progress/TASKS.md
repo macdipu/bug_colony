@@ -180,7 +180,7 @@ Budgets (check in M1.7, tune in M7.2):
 
 ## A3: Resources, predator, effects (weeks 5-8, needed by M2.4, M4.6, M4.8)
 **TODO**
-- [ ] A3.1 Resource props: food (crumb, seed, berry), wood (twig), leaf, amber (glowing), plus small carried versions. Piles done (food 448, wood 128, leaves 160, amber 288 tris) and used by ResourceNodeComponent with primitive fallback; carried versions left
+- [x] A3.1 Resource props: food (crumb, seed, berry), wood (twig), leaf, amber (glowing), plus small carried versions. Piles done (food 448, wood 128, leaves 160, amber 288 tris) and used by ResourceNodeComponent with primitive fallback; carried versions done (carried_food/wood/leaves/amber, 32-76 tris) and held by ants, primitive fallback
 - [x] A3.2 Resource node states: full, half, depleted. Done as continuous cube-root shrink of the pile model, hidden at 0
 - [x] A3.3 Predator spider: walk, attack (rear up), hit, die, idle. 824 tris, 10 bones (rigid bent legs: flame_3d caps joints at 16 per surface); used in game
 - [ ] A3.4 Effects meshes: Colony Pulse ring/wave, selection ring, blob shadow quad, dig dust puff, route highlight strip

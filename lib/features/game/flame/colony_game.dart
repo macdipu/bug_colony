@@ -113,6 +113,8 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
       ..larvaModel = await _loadModel('larva');
     for (final type in ResourceType.values) {
       _pileModels[type] = await _loadModel('${type.name}_pile');
+      final carried = await _loadModel('carried_${type.name}');
+      if (carried != null) _ants.carriedModels[type] = carried;
     }
     for (final type in StructureType.values) {
       final model = await _loadModel(RoomsLayer.modelName(type));

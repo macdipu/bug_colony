@@ -11,7 +11,12 @@ import 'package:game_engine/game_engine.dart';
 /// Renders one worker. Pure view: the simulation decides where it is and
 /// what it does; [show] copies that in every frame (ADR-0001).
 class AntComponent extends Component3D {
-  factory AntComponent({Model? model, Model? soldierModel}) => AntComponent._(
+  factory AntComponent({
+    Model? model,
+    Model? soldierModel,
+    Map<ResourceType, Model> carriedModels = const {},
+  }) => AntComponent._(
+    carriedModels: carriedModels,
     model: model == null ? null : AntModelComponent(model: model),
     // Soldiers only exist as GLBs; primitive ants stay one look.
     soldier: model == null || soldierModel == null
@@ -23,6 +28,7 @@ class AntComponent extends Component3D {
   );
 
   AntComponent._({
+    required this._carriedModels,
     required AntModelComponent? model,
     required AntModelComponent? soldier,
     required MeshComponent? body,
@@ -54,8 +60,11 @@ class AntComponent extends Component3D {
   final MeshComponent? _legsA;
   final MeshComponent? _legsB;
 
-  /// One carried-item mesh per resource type, hidden unless carrying.
-  final Map<ResourceType, MeshComponent> _carried = {};
+  /// Generated carried-item GLBs (A3.1); missing types use primitives.
+  final Map<ResourceType, Model> _carriedModels;
+
+  /// One carried item per resource type, hidden unless carrying.
+  final Map<ResourceType, Component3D> _carried = {};
 
   static final Vector3 _up = Vector3(0, 1, 0);
 
@@ -70,12 +79,19 @@ class AntComponent extends Component3D {
   @override
   Future<void> onLoad() async {
     for (final type in ResourceType.values) {
-      final item = MeshComponent(
-        mesh: ResourceMeshes.carried(type),
-        position: Vector3(0.27, 0.12, 0),
-        scale: Vector3.zero(),
-      );
-      _carried[type] = item;
+      final model = _carriedModels[type];
+      final position = Vector3(0.27, 0.12, 0);
+      _carried[type] = model != null
+          ? ModelComponent(
+              model: model,
+              position: position,
+              scale: Vector3.zero(),
+            )
+          : MeshComponent(
+              mesh: ResourceMeshes.carried(type),
+              position: position,
+              scale: Vector3.zero(),
+            );
     }
     await addAll(_carried.values);
   }
