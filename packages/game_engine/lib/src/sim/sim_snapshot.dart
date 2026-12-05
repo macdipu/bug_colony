@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:game_engine/src/build/structure_type.dart';
+import 'package:game_engine/src/colony/brood.dart';
 import 'package:game_engine/src/grid/grid_pos.dart';
 import 'package:game_engine/src/resources/inventory.dart';
 import 'package:game_engine/src/resources/resource_type.dart';
@@ -61,6 +62,24 @@ class StructureView extends Equatable {
   List<Object?> get props => [id, type, origin, progress, dug];
 }
 
+/// Read-only egg or larva for rendering.
+class BroodView extends Equatable {
+  const BroodView({
+    required this.id,
+    required this.cell,
+    required this.stage,
+    required this.fed,
+  });
+
+  final int id;
+  final GridPos cell;
+  final BroodStage stage;
+  final int fed;
+
+  @override
+  List<Object?> get props => [id, cell, stage, fed];
+}
+
 /// Everything the UI needs from one simulation tick.
 class SimSnapshot extends Equatable {
   const SimSnapshot({
@@ -71,6 +90,8 @@ class SimSnapshot extends Equatable {
     this.gridRevision = 0,
     this.digOrders = const [],
     this.structures = const [],
+    this.queen,
+    this.brood = const [],
   });
 
   final int tick;
@@ -86,6 +107,10 @@ class SimSnapshot extends Equatable {
   final List<GridPos> digOrders;
   final List<StructureView> structures;
 
+  /// Queen's cell, null in levels without one.
+  final GridPos? queen;
+  final List<BroodView> brood;
+
   @override
   List<Object?> get props => [
     tick,
@@ -95,5 +120,7 @@ class SimSnapshot extends Equatable {
     gridRevision,
     digOrders,
     structures,
+    queen,
+    brood,
   ];
 }

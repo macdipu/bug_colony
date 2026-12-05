@@ -78,10 +78,10 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 ## M4: Core gameplay (weeks 7-8)
 **IN PROGRESS** (chowdhury, 2026-12-05)
 - [x] M4.1 Level JSON schema (`docs/level_schema.md`) + loader + validator; invalid file gives clear error (tests). App loads `assets/levels/index.json` via `LevelRepository` (fake for tests); engine test checks the index lists every file
-- [ ] M4.2 Objectives: collect N, build X, reach population, survive, time/efficiency target; optional objectives (collect/build/survive + optional + HUD panel done; population waits for M4.5)
-- [ ] M4.3 Failure conditions: queen dies, food runs out for T seconds, time limit (time limit done; queen/food wait for M4.5)
+- [x] M4.2 Objectives: collect N, build X, reach population, survive, time/efficiency target (par star); optional objectives; HUD panel
+- [ ] M4.3 Failure conditions: queen dies, food runs out for T seconds, time limit (time limit + `starveSeconds` done; queen death waits for M4.6 predator)
 - [x] M4.4 Star scoring from objectives (pure function, tested)
-- [ ] M4.5 Queen growth: lays eggs when nursery + food conditions met; egg, larva, adult timings
+- [x] M4.5 Queen growth: lays eggs when nursery + food conditions met; egg, larva, adult timings (larvae need nursery-worker feeding; cap `maxPopulation`; primitive queen/egg/larva render; level 1-4 teaches it)
 - [ ] M4.6 Soldiers + one predator (A3): spawn, approach, fight, retreat/death; defend task category
 - [ ] M4.7 Hazards for MVP levels: blocked tunnel, food shortage (confirm list with owner)
 - [ ] M4.8 Colony Pulse: cost/cooldown in data, connectivity overlay, disconnected rooms, blocked tasks, efficiency boost, HUD timer

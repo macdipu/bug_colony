@@ -1,3 +1,4 @@
+import 'package:game_engine/src/build/structure_type.dart';
 import 'package:game_engine/src/grid/cell_type.dart';
 import 'package:game_engine/src/grid/colony_grid.dart';
 import 'package:game_engine/src/level/level_definition.dart';
@@ -63,12 +64,30 @@ List<String> validateLevel(LevelDefinition level) {
         if (!level.structures.contains(structure)) {
           errors.add('"${o.label}" but ${structure.name} is not buildable');
         }
+      case PopulationObjective(:final count):
+        if (count > level.workers &&
+            (level.queen == null ||
+                !level.structures.contains(StructureType.nursery))) {
+          errors.add('"${o.label}" needs a queen and a buildable nursery');
+        }
       case SurviveObjective(:final seconds):
         final limit = level.timeLimitSeconds;
         if (limit != null && seconds > limit) {
           errors.add('"${o.label}" is longer than the time limit ($limit s)');
         }
     }
+  }
+
+  final queen = level.queen;
+  if (queen != null) {
+    if (!grid.contains(queen)) {
+      errors.add('queen $queen is outside the map');
+    } else if (grid[queen] != CellType.room) {
+      errors.add('queen $queen is ${grid[queen].name}, must be a room cell');
+    }
+  }
+  if (level.starveSeconds != null && queen == null) {
+    errors.add('starveSeconds needs a queen');
   }
 
   final par = level.parSeconds;

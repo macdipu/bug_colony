@@ -26,6 +26,8 @@ class LevelDefinition {
     this.structures = const {},
     this.timeLimitSeconds,
     this.parSeconds,
+    this.queen,
+    this.starveSeconds,
     this.rewardAmber = 0,
     this.hints = const [],
     this.seed = 1,
@@ -69,6 +71,8 @@ class LevelDefinition {
           StructureType.values.byName(s! as String),
       },
       timeLimitSeconds: json['timeLimitSeconds'] as int?,
+      queen: json['queen'] == null ? null : pos(json['queen']),
+      starveSeconds: json['starveSeconds'] as int?,
       parSeconds: json['parSeconds'] as int?,
       rewardAmber: (json['rewardAmber'] as int?) ?? 0,
       hints: [for (final h in list('hints')) h! as String],
@@ -110,6 +114,12 @@ class LevelDefinition {
   final List<String> hints;
   final int seed;
 
+  /// Queen's room cell; enables eggs, larvae and population growth.
+  final GridPos? queen;
+
+  /// Lose when food stays at 0 this long (needs a queen).
+  final int? starveSeconds;
+
   /// Designer's known-good commands; tests replay them to prove the level
   /// can be won without ads or upgrades (M6.4). The game ignores them.
   final List<LevelCommand> solution;
@@ -126,6 +136,7 @@ class LevelDefinition {
         for (var i = 0; i < workers; i++) starts[i % starts.length],
       ],
       inventory: inventory,
+      queen: queen,
       seed: seed,
     );
   }

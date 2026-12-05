@@ -106,6 +106,16 @@ void main() {
       ),
     );
     expect(find.text('Out of time'), findsOneWidget);
+    await t.pumpWidget(
+      _wrap(
+        ResultOverlay(
+          outcome: const LevelLost(LossReason.starved),
+          onRetry: () {},
+          onLevels: () {},
+        ),
+      ),
+    );
+    expect(find.text('The colony starved'), findsOneWidget);
     expect(find.byKey(const Key('result_next')), findsNothing);
     expect(find.byKey(const Key('result_stars')), findsNothing);
   });

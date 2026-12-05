@@ -1,0 +1,42 @@
+{
+  "id": "1-4",
+  "name": "Long Live the Queen",
+  "chapter": 1,
+  "environment": "backyard",
+  "map": [
+    "................",
+    "................",
+    "#####t##########",
+    "#####t##########",
+    "#ooo#t##########",
+    "#ooottttt#######",
+    "#ooo############",
+    "################",
+    "################",
+    "################"
+  ],
+  "storage": [[1, 4], [2, 4], [3, 4], [1, 5], [2, 5], [3, 5], [1, 6], [2, 6], [3, 6]],
+  "queen": [2, 6],
+  "workers": 6,
+  "inventory": {"food": 10, "leaves": 4},
+  "nodes": [
+    {"type": "food", "pos": [3, 0], "amount": 40},
+    {"type": "food", "pos": [13, 1], "amount": 30}
+  ],
+  "structures": ["nursery"],
+  "objectives": [
+    {"kind": "population", "count": 9}
+  ],
+  "optional": [
+    {"kind": "collect", "resource": "food", "amount": 30}
+  ],
+  "starveSeconds": 60,
+  "parSeconds": 420,
+  "rewardAmber": 1,
+  "hints": [
+    "The queen lays eggs in a nursery. Each egg costs 3 food.",
+    "Larvae hatch only after nursery workers feed them.",
+    "Raise the Nursery share if larvae wait too long."
+  ],
+  "solution": [{"place": "nursery", "at": [6, 6]}]
+}

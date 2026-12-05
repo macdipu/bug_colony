@@ -18,6 +18,8 @@ Levels live in `assets/levels/<id>.json`, parsed by `LevelDefinition.fromJson` i
 | `optional` | object[] | no | Extra goals for the second star |
 | `timeLimitSeconds` | int | no | Lose when the clock reaches it |
 | `parSeconds` | int | no | Win within it for the third star |
+| `queen` | [x, y] | no | Queen's room cell. Enables eggs (cost food, need a built nursery connected to the core), larvae (need nursery-worker feeding) and new workers |
+| `starveSeconds` | int | no | Lose when food stays at 0 this long. Needs `queen` |
 | `rewardAmber` | int | no | Amber granted on first win |
 | `hints` | string[] | no | Tutorial lines shown in order |
 | `seed` | int | no | Simulation seed (default 1) |
@@ -27,5 +29,7 @@ Objective kinds:
 - `{"kind": "collect", "resource": "food", "amount": 30}`: deliver that much over the level (spending does not undo it).
 - `{"kind": "build", "structure": "nursery", "count": 1}`: finish rooms. The structure must be listed in `structures`.
 - `{"kind": "survive", "seconds": 120}`: keep going that long.
+- `{"kind": "population", "count": 9}`: grow to that many workers. Needs `queen` and `nursery` in `structures`.
 
 Stars: 1 for the primary objectives, +1 when all optional objectives are done, +1 within `parSeconds`. A level without optional objectives or par gives those stars for free.
+

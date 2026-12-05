@@ -33,6 +33,7 @@ sealed class Objective extends Equatable {
         (json['count'] as int?) ?? 1,
       ),
       'survive' => SurviveObjective(json['seconds']! as int),
+      'population' => PopulationObjective(json['count']! as int),
       _ => throw FormatException('unknown objective kind', kind),
     };
   }
@@ -98,4 +99,21 @@ class SurviveObjective extends Objective {
 
   @override
   List<Object?> get props => [seconds];
+}
+
+/// Grow the colony to [count] workers (needs a queen and a nursery).
+class PopulationObjective extends Objective {
+  const PopulationObjective(this.count);
+
+  final int count;
+
+  @override
+  ObjectiveProgress progress(Simulation sim) =>
+      ObjectiveProgress(sim.workerCount, count);
+
+  @override
+  String get label => 'Reach $count ants';
+
+  @override
+  List<Object?> get props => [count];
 }

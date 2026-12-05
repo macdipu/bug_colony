@@ -31,7 +31,12 @@ class ResultOverlay extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  won ? 'Colony thriving!' : 'Out of time',
+                  switch (outcome) {
+                    LevelWon() => 'Colony thriving!',
+                    LevelLost(reason: LossReason.starved) =>
+                      'The colony starved',
+                    _ => 'Out of time',
+                  },
                   key: const Key('result_title'),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),

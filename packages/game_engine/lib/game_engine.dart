@@ -4,6 +4,7 @@ library;
 export 'src/build/placement.dart';
 export 'src/build/structure.dart';
 export 'src/build/structure_type.dart';
+export 'src/colony/brood.dart' show BroodStage;
 export 'src/grid/cell_type.dart';
 export 'src/grid/colony_grid.dart';
 export 'src/grid/connectivity.dart';

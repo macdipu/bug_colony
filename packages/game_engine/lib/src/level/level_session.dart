@@ -4,7 +4,12 @@ import 'package:game_engine/src/level/objective.dart';
 import 'package:game_engine/src/sim/simulation.dart';
 
 /// Why a level was lost.
-enum LossReason { timeUp }
+enum LossReason {
+  timeUp,
+
+  /// The food store stayed empty for the level's starveSeconds.
+  starved,
+}
 
 /// Where an attempt stands.
 sealed class LevelOutcome extends Equatable {
@@ -88,6 +93,11 @@ class LevelSession {
         ),
         seconds: seconds,
       );
+      return;
+    }
+    final starve = level.starveSeconds;
+    if (starve != null && simulation.starvingSeconds >= starve) {
+      _outcome = const LevelLost(LossReason.starved);
       return;
     }
     final limit = level.timeLimitSeconds;

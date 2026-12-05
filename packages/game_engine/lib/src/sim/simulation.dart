@@ -1,6 +1,7 @@
 import 'package:game_engine/src/build/placement.dart';
 import 'package:game_engine/src/build/structure.dart';
 import 'package:game_engine/src/build/structure_type.dart';
+import 'package:game_engine/src/colony/brood.dart';
 import 'package:game_engine/src/grid/cell_type.dart';
 import 'package:game_engine/src/grid/colony_grid.dart';
 import 'package:game_engine/src/grid/connectivity.dart';
@@ -8,6 +9,7 @@ import 'package:game_engine/src/grid/grid_pos.dart';
 import 'package:game_engine/src/path/path_finder.dart';
 import 'package:game_engine/src/resources/inventory.dart';
 import 'package:game_engine/src/resources/resource_node.dart';
+import 'package:game_engine/src/resources/resource_type.dart';
 import 'package:game_engine/src/sim/rng.dart';
 import 'package:game_engine/src/sim/sim_config.dart';
 import 'package:game_engine/src/sim/sim_snapshot.dart';
@@ -29,6 +31,7 @@ class Simulation {
     required List<GridPos> workerStarts,
     Priorities? priorities,
     Inventory inventory = Inventory.empty,
+    this.queen,
     this.config = const SimConfig(),
     int seed = 1,
   }) : _nodes = List.of(nodes)..sort((a, b) => a.id.compareTo(b.id)),
@@ -44,10 +47,17 @@ class Simulation {
       }
       _workers.add(Worker(id: i, cell: start));
     }
+    final q = queen;
+    if (q != null && grid[q] != CellType.room) {
+      throw ArgumentError('queen must sit in a room cell, got $q');
+    }
   }
 
   final ColonyGrid grid;
   final SimConfig config;
+
+  /// Queen's cell, or null for levels without population growth.
+  final GridPos? queen;
   final Rng rng;
   final PathFinder _pathFinder;
   final List<ResourceNode> _nodes;
@@ -57,6 +67,13 @@ class Simulation {
   final Set<GridPos> _root;
   final List<Worker> _workers = [];
   final List<Structure> _structures = [];
+
+  final List<Brood> _brood = [];
+  int _nextBroodId = 1;
+  int _layTimer = 0;
+
+  /// Consecutive ticks with an empty food store while a queen lives.
+  int _starvingTicks = 0;
 
   /// Soil cells the player ordered dug, in order given.
   final List<GridPos> _digOrders = [];
@@ -78,6 +95,10 @@ class Simulation {
   Inventory get collected => _collected;
   int get workerCount => _workers.length;
   double get seconds => _tick * config.secondsPerTick;
+  int get broodCount => _brood.length;
+
+  /// Seconds the food store has been empty (0 without a queen).
+  double get starvingSeconds => _starvingTicks * config.secondsPerTick;
   List<ResourceNode> get nodes => List.unmodifiable(_nodes);
   List<Structure> get structures => List.unmodifiable(_structures);
   List<GridPos> get digOrders => List.unmodifiable(_digOrders);
@@ -189,6 +210,61 @@ class Simulation {
           if (_move(w)) _deliver(w);
       }
     }
+    _tickColony();
+  }
+
+  /// Queen and brood (M4.5). Runs after workers so hatchlings start next
+  /// tick.
+  void _tickColony() {
+    if (queen == null) return;
+    _starvingTicks = _inventory[ResourceType.food] == 0
+        ? _starvingTicks + 1
+        : 0;
+    for (final b in List.of(_brood)) {
+      b.age++;
+      switch (b.stage) {
+        case BroodStage.egg when b.age >= config.eggTicks:
+          b
+            ..stage = BroodStage.larva
+            ..age = 0;
+        case BroodStage.larva
+            when b.age >= config.larvaTicks && b.fed >= config.feedsPerLarva:
+          _hatch(b);
+        case _:
+          break;
+      }
+    }
+    if (++_layTimer >= config.layTicks) {
+      _layTimer = 0;
+      _lay();
+    }
+  }
+
+  void _lay() {
+    if (_workers.length + _brood.length >= config.maxPopulation) return;
+    if (_inventory[ResourceType.food] < config.eggFood) return;
+    final reach = connected();
+    for (final s in _structures) {
+      if (s.type != StructureType.nursery || !s.complete) continue;
+      if (!s.cells.any(reach.contains)) continue;
+      final used = {
+        for (final b in _brood)
+          if (b.nurseryId == s.id) b.cell,
+      };
+      final free = s.cells.where((c) => !used.contains(c)).toList()
+        ..sort((a, b) => a.y != b.y ? a.y.compareTo(b.y) : a.x.compareTo(b.x));
+      if (free.isEmpty) continue;
+      _inventory = _inventory.spend(
+        Inventory.of({ResourceType.food: config.eggFood}),
+      );
+      _brood.add(Brood(id: _nextBroodId++, nurseryId: s.id, cell: free.first));
+      return;
+    }
+  }
+
+  void _hatch(Brood b) {
+    _brood.remove(b);
+    _workers.add(Worker(id: _workers.length, cell: b.cell));
   }
 
   /// Moves one tick along the path; true when the path is finished.
@@ -223,6 +299,7 @@ class Simulation {
     final active = <TaskCategory>{
       if (_nodes.any(_hasFreeSlot)) TaskCategory.gather,
       if (_hasConstructWork()) TaskCategory.construct,
+      if (_brood.any(_feedFree)) TaskCategory.nursery,
     };
     if (active.isEmpty) return;
     final wanted = priorities.split(_workers.length, active);
@@ -242,6 +319,8 @@ class Simulation {
         _startGather(w);
       case TaskCategory.construct:
         if (!_startDig(w)) _startBuild(w);
+      case TaskCategory.nursery:
+        _startFeed(w);
       case _:
         break;
     }
@@ -268,6 +347,32 @@ class Simulation {
       if (w.structureId == s.id) n++;
     }
     return n < config.maxBuilders;
+  }
+
+  /// A larva that still needs feeding and nobody is feeding.
+  bool _feedFree(Brood b) =>
+      b.stage == BroodStage.larva &&
+      b.fed < config.feedsPerLarva &&
+      !_workers.any((w) => w.broodId == b.id);
+
+  void _startFeed(Worker w) {
+    for (final b in _brood.where(_feedFree)) {
+      final path = _pathFinder.find(w.cell, b.cell);
+      if (path == null) continue;
+      w
+        ..state = WorkerState.toTask
+        ..category = TaskCategory.nursery
+        ..broodId = b.id
+        ..setPath(path);
+      return;
+    }
+  }
+
+  void _finishFeed(Worker w) {
+    for (final b in _brood) {
+      if (b.id == w.broodId) b.fed++;
+    }
+    w.clearTask();
   }
 
   bool _startDig(Worker w) {
@@ -328,12 +433,15 @@ class Simulation {
           ? config.digTicks
           : w.structureId != null
           ? config.buildTicksPerVisit
+          : w.broodId != null
+          ? config.feedTicks
           : config.gatherTicks;
   }
 
   void _finishWork(Worker w) {
     if (w.digCell != null) return _finishDig(w);
     if (w.structureId != null) return _finishBuild(w);
+    if (w.broodId != null) return _finishFeed(w);
     final node = _node(w.nodeId);
     final got = node?.take(config.carryCapacity) ?? 0;
     if (got == 0) {
@@ -417,6 +525,7 @@ class Simulation {
       c,
       if (_nodes.any((n) => !n.depleted)) TaskCategory.gather,
       if (_hasConstructWork()) TaskCategory.construct,
+      if (_brood.any(_feedFree)) TaskCategory.nursery,
     });
     return _countByCategory()[c]! > wanted[c]!;
   }
@@ -464,6 +573,11 @@ class Simulation {
         ),
     ],
     workers: [for (final w in _workers) _view(w)],
+    queen: queen,
+    brood: [
+      for (final b in _brood)
+        BroodView(id: b.id, cell: b.cell, stage: b.stage, fed: b.fed),
+    ],
   );
 
   WorkerView _view(Worker w) {
