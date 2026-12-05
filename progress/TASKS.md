@@ -38,7 +38,7 @@ Status: all code tasks done and unit-tested; **no Android device was connected**
   - Done when: both variants walk a looping path
 - [x] M1.6 Shadows: blob shadow decal (alpha quad) under each ant
 - [x] M1.7 Stress: HUD presets 10/30/60/100 workers (simulated, not random walk), fps overlay
-- [ ] M1.8 Device test: one low-end (Android 10-11, ~3 GB RAM, Vulkan-less if possible) and one mid-range phone
+- [ ] M1.8 Device test. 2026-12-05 emulator run (Pixel_10_Pro_XL AVD, Android 16, host GPU): release APK installs, menu, level select and level 1-1 render in 3D with GLB ants, carried items, decor and HUD portraits. Fixed from it: unreadable hint banner, black backdrop, tiny decor, bare starting storage. Real phones still needed;: one low-end (Android 10-11, ~3 GB RAM, Vulkan-less if possible) and one mid-range phone
   - Record fps (avg/1% low), memory, APK/AAB size, cold start time, GLES fallback behaviour
   - Done when: results table added to ADR-0002, go/no-go recorded (fallback: 2.5D sprites)
 - [ ] M1.9 `flutter build appbundle --release` passes (done, 42.8 MB); app runs from the AAB on device (open)
@@ -195,7 +195,7 @@ Budgets (check in M1.7, tune in M7.2):
 ## A5: 2D art and audio (weeks 9-12, needed by M5, M6)
 **TODO**
 - [x] A5.1 App icon, splash art (rendered from 3D models in a headless scene or drawn in code). App icon done: tool/branding/render_icon.py (scripts/gen_branding.sh) renders the worker ant into legacy, adaptive and 1024 store icons; launch splash done (icon ant on icon colours)
-- [ ] A5.2 HUD icons: 4 resources, 6 task categories, Colony Pulse, pause, build items. Rendered portraits for resources (ResourceBar), room build tools and gather/defend/nursery priorities, Material fallback; dig/look/construct/pulse/pause stay Material icons
+- [ ] A5.2 HUD icons: 4 resources, 6 task categories, Colony Pulse, pause, build items. Rendered portraits for resources (ResourceBar), room build tools and gather/nursery priorities (defend keeps the shield: dark soldier unreadable on the panel), Material fallback; dig/look/construct/pulse/pause stay Material icons
 - [x] A5.3 Insect/structure portraits for Colony Collection and briefing (render-to-image). tool/branding/render_portraits.py writes assets/portraits/*.png (13 ids, rooms on a floor tile); used in Collection cards; briefing has no insect art slot yet
 - [x] A5.4 Audio generator: sfx (dig, deliver, build done, pulse, alarm, win, lose, UI tap), 2 music loops
 

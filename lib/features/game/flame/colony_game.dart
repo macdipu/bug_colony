@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show Offset;
+import 'dart:ui' show Color, Offset;
 
 import 'package:bug_colony/features/game/cubit/build_cubit.dart';
 import 'package:bug_colony/features/game/cubit/build_state.dart';
@@ -18,6 +18,7 @@ import 'package:bug_colony/features/game/flame/predators/predators_layer.dart';
 import 'package:bug_colony/features/game/flame/resources/resource_node_component.dart';
 import 'package:bug_colony/features/game/flame/world/cell_highlight_component.dart';
 import 'package:bug_colony/features/game/flame/world/colony_grid_component.dart';
+import 'package:bug_colony/features/game/flame/world/colony_palette.dart';
 import 'package:bug_colony/features/game/flame/world/decor_layer.dart';
 import 'package:bug_colony/features/game/flame/world/decor_scatter.dart';
 import 'package:bug_colony/features/game/flame/world/spores_layer.dart';
@@ -90,6 +91,9 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
       ..model = enabled ? _antModel : null
       ..rebuild();
   }
+
+  @override
+  Color backgroundColor() => ColonyPalette.backgroundFor(cubit.level.chapter);
 
   /// Loads a generated GLB, or null so the primitive stand-in is used: a
   /// bad asset never blocks the scene.

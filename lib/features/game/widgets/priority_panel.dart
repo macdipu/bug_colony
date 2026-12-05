@@ -27,9 +27,10 @@ class PriorityPanel extends StatelessWidget {
   };
 
   /// Rendered portraits for categories that have a clear one (A5.2).
+  /// Defend keeps its shield: the dark soldier vanished on the dark panel
+  /// (seen on the emulator).
   static const Map<TaskCategory, String> portraits = {
     TaskCategory.gather: 'food',
-    TaskCategory.defend: 'soldier',
     TaskCategory.nursery: 'brood',
   };
 

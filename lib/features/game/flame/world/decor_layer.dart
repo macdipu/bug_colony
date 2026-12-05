@@ -41,7 +41,9 @@ class DecorLayer extends Component3D {
           model: model,
           position: Vector3(s.x, 0, s.z),
           rotation: Quaternion.axisAngle(Vector3(0, 1, 0), s.angle),
-          scale: Vector3.all(s.scale),
+          // Modelled at true insect scale they vanished at the game's
+          // zoom (seen on the emulator); 1.7x keeps them readable.
+          scale: Vector3.all(s.scale * 1.7),
         ),
       );
     }

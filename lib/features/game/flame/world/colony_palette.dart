@@ -48,6 +48,14 @@ class ColonyPalette {
     },
   };
 
+  /// Backdrop behind the map per chapter: dark and low-saturation so the
+  /// lit diorama stands out (the default was a flat black void).
+  static Color backgroundFor(int chapter) => switch (chapter) {
+    2 => const Color(0xFF2A2433),
+    3 => const Color(0xFF2B2C30),
+    _ => const Color(0xFF26301F),
+  };
+
   /// Terrain colours for [chapter]. Deeper soil bands are mixed from the
   /// chapter's soil top towards its side colour, so every palette gets
   /// them without listing them.
