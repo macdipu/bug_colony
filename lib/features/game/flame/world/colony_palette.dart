@@ -81,7 +81,7 @@ class ColonyPalette {
   static const Color larva = Color(0xFFE8D9B0);
   static const Color dust = Color(0xFFB08458);
   static const Color spore = Color(0xCCF6E58C);
-  static const Color pulse = Color(0xAA7FE0FF);
+  static const Color pulse = Color(0x887FE0FF);
   static const Color spider = Color(0xFF24202A);
   static const Color spiderMark = Color(0xFFB8432E);
 

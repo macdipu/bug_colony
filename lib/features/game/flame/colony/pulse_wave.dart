@@ -18,7 +18,8 @@ class PulseWave extends MeshComponent {
   static const double _seconds = 1.2;
   static const int _sides = 48;
 
-  /// Unit-radius ring, 0.12 wide, lying flat just above the floor.
+  /// Unit-radius ring, thin because it is scaled up to the whole map,
+  /// floating above the soil blocks so they do not hide it.
   static final Mesh _ring = () {
     final g = Geometry();
     final up = Vector3(0, 1, 0);
@@ -26,8 +27,8 @@ class PulseWave extends MeshComponent {
       final a0 = i * 2 * math.pi / _sides;
       final a1 = (i + 1) * 2 * math.pi / _sides;
       Vector3 at(double a, double r) =>
-          Vector3(math.cos(a) * r, 0.05, math.sin(a) * r);
-      g.addQuad(at(a0, 0.94), at(a1, 0.94), at(a1, 1.06), at(a0, 1.06), up);
+          Vector3(math.cos(a) * r, 0.6, math.sin(a) * r);
+      g.addQuad(at(a0, 0.975), at(a1, 0.975), at(a1, 1), at(a0, 1), up);
     }
     return Mesh()
       ..addSurface(g.toSurface(ColonyPalette.overlay(ColonyPalette.pulse)));

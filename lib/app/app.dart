@@ -85,6 +85,12 @@ class App extends StatelessWidget {
                 seedColor: const Color(0xFF6B3FA0),
                 brightness: Brightness.dark,
               ),
+              // Floating and narrow: a full-width bar covered the build
+              // tools and Pulse button (seen on the emulator).
+              snackBarTheme: const SnackBarThemeData(
+                behavior: SnackBarBehavior.floating,
+                width: 460,
+              ),
             ),
             home: const MenuPage(),
           ),
