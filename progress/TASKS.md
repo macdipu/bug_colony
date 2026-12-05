@@ -120,7 +120,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [ ] M7.1 Device matrix (3+ phones, 2+ aspect ratios), frame-time profiling, fix hot spots
 - [ ] M7.2 Asset budgets audit (tris, textures, draw calls), LOD or mesh merge where needed
 - [ ] M7.3 Balancing pass on all 15 levels (data only). Bot baseline 2026-12-05 (tool/play_level.dart): all 15 won; timed levels finish at 9-30% of the limit (1-3 60/360 s, 3-4 125/600 s); bot gets 2 stars on 2-2 (bonus 80/100 food) and 2-3 (bonus 1/2). Needs human playtest times before changing data
-- [ ] M7.4 Integration tests for main flows; bug fixing. integration_test/app_flow_test.dart: menu, level 1-1, pause/resume, win, back to levels on the real renderer (passes on the emulator in ~40 s; fails on any render exception). More flows (spider level, shop, settings) left
+- [ ] M7.4 Integration tests for main flows; bug fixing. integration_test/app_flow_test.dart: menu, level 1-1, pause/resume, win, back to levels on the real renderer (passes on the emulator in ~40 s; fails on any render exception). Second flow: spider level 1-5 won on default priorities (~100 s). Shop and settings flows left
 
 ---
 

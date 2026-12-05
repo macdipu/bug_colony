@@ -65,4 +65,33 @@ void main() {
     await pumpUntil(t, find.byKey(const Key('level_1-2')));
     expect(find.byKey(const Key('level_1-1')), findsOneWidget);
   });
+
+  testWidgets('spider level 1-5: defenders repel the spider, level won', (
+    t,
+  ) async {
+    // Saved progress with 1-1 to 1-4 cleared, so 1-5 is open.
+    final store = MemoryBlobStore()
+      ..blobs['progress'] =
+          '{"version":1,"bestStars":{"1-1":3,"1-2":3,"1-3":3,"1-4":3},'
+          '"amber":0}';
+    await t.pumpWidget(App(store: store, audio: FakeAudioService()));
+    await pumpUntil(t, find.byKey(const Key('menu_play')));
+    await t.tap(find.byKey(const Key('menu_play')));
+    final card = find.byKey(const Key('level_1-5'));
+    await pumpUntil(t, card);
+    await t.ensureVisible(card);
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(card);
+    await pumpUntil(t, find.byKey(const Key('briefing_start')));
+    await t.tap(find.byKey(const Key('briefing_start')));
+
+    // The spider arrives at 90 s; the default Defend share drives it off,
+    // with the GLB spider, soldiers and attack clips all on screen.
+    await pumpUntil(
+      t,
+      find.byKey(const Key('result_title')),
+      timeout: const Duration(minutes: 4),
+    );
+    expect(find.byKey(const Key('result_stars')), findsOneWidget);
+  });
 }
