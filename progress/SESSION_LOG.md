@@ -21,3 +21,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-05 15:21 · machine: chowdhury · branch: main@c64dd67
 - **Summary:** Emulator run found two render failures that blanked the 3D scene: flame_3d animation sampler throw at clip end (AnimatedModelComponent) and 1 MB uniform overflow from zero-scaled hidden models (VisibilityGroup; 100 ants 251 draws, 36 fps). Audio now uses player pools (no more 30 s timeouts). Integration tests for 1-1 and spider level 1-5 pass on the emulator.
 - **Next:** Real-device check (M1.8/M7.1); shop and settings integration flows; decor/room draw merge (M7.2); A2.2 tunnel kit
+
+### 2026-12-05 16:56 · machine: chowdhury · branch: main@9acaadb
+- **Summary:** Shop and settings integration flows; surface decor baked into one mesh (69 to 37 draws at 12 ants, 251 to 207 at 100)
+- **Next:** Real-device check (M1.8/M7.1); room prop merge (M7.2); A2.2 tunnel kit; A2.3 room walls
