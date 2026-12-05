@@ -1,7 +1,10 @@
+import 'package:bug_colony/features/game/cubit/build_cubit.dart';
+import 'package:bug_colony/features/game/cubit/build_state.dart';
 import 'package:bug_colony/features/game/cubit/simulation_cubit.dart';
 import 'package:bug_colony/features/game/cubit/simulation_state.dart';
 import 'package:bug_colony/features/game/flame/colony_game.dart';
 import 'package:bug_colony/features/game/level/prototype_level.dart';
+import 'package:bug_colony/features/game/widgets/build_toolbar.dart';
 import 'package:bug_colony/features/game/widgets/priority_panel.dart';
 import 'package:bug_colony/features/game/widgets/prototype_hud.dart';
 import 'package:bug_colony/features/game/widgets/resource_bar.dart';
@@ -17,7 +20,10 @@ class GamePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => SimulationCubit(PrototypeLevel.simulation),
-      child: const GameView(),
+      child: BlocProvider(
+        create: (context) => BuildCubit(context.read<SimulationCubit>()),
+        child: const GameView(),
+      ),
     );
   }
 }
@@ -33,6 +39,7 @@ class _GameViewState extends State<GameView> {
   // Created once so rebuilds never restart the game.
   late final ColonyGame _game = ColonyGame(
     cubit: context.read<SimulationCubit>(),
+    build: context.read<BuildCubit>(),
   );
 
   @override
@@ -96,6 +103,20 @@ class _GameViewState extends State<GameView> {
                           a.snapshot.inventory != b.snapshot.inventory,
                       builder: (context, s) =>
                           ResourceBar(inventory: s.snapshot.inventory),
+                    ),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: BlocBuilder<BuildCubit, BuildState>(
+                      builder: (context, s) => BuildToolbar(
+                        tool: s.tool,
+                        message: s.message,
+                        messageIsError: s.issues.isNotEmpty,
+                        onTool: context.read<BuildCubit>().selectTool,
+                      ),
                     ),
                   ),
                 ),

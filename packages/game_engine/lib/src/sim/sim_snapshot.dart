@@ -1,4 +1,6 @@
 import 'package:equatable/equatable.dart';
+import 'package:game_engine/src/build/structure_type.dart';
+import 'package:game_engine/src/grid/grid_pos.dart';
 import 'package:game_engine/src/resources/inventory.dart';
 import 'package:game_engine/src/resources/resource_type.dart';
 import 'package:game_engine/src/workers/worker_state.dart';
@@ -33,6 +35,32 @@ class WorkerView extends Equatable {
   List<Object?> get props => [id, x, y, nextX, nextY, state, carrying];
 }
 
+/// Read-only structure state for rendering and the HUD.
+class StructureView extends Equatable {
+  const StructureView({
+    required this.id,
+    required this.type,
+    required this.origin,
+    required this.progress,
+    required this.dug,
+  });
+
+  final int id;
+  final StructureType type;
+  final GridPos origin;
+
+  /// Build progress 0..1 (after digging).
+  final double progress;
+
+  /// True once every cell is dug out.
+  final bool dug;
+
+  bool get complete => progress >= 1;
+
+  @override
+  List<Object?> get props => [id, type, origin, progress, dug];
+}
+
 /// Everything the UI needs from one simulation tick.
 class SimSnapshot extends Equatable {
   const SimSnapshot({
@@ -40,6 +68,9 @@ class SimSnapshot extends Equatable {
     required this.inventory,
     required this.workers,
     required this.nodeAmounts,
+    this.gridRevision = 0,
+    this.digOrders = const [],
+    this.structures = const [],
   });
 
   final int tick;
@@ -49,6 +80,20 @@ class SimSnapshot extends Equatable {
   /// Remaining amount per resource node id.
   final Map<int, int> nodeAmounts;
 
+  /// Bumps when cells change, so the renderer knows to rebuild terrain.
+  final int gridRevision;
+
+  final List<GridPos> digOrders;
+  final List<StructureView> structures;
+
   @override
-  List<Object?> get props => [tick, inventory, workers, nodeAmounts];
+  List<Object?> get props => [
+    tick,
+    inventory,
+    workers,
+    nodeAmounts,
+    gridRevision,
+    digOrders,
+    structures,
+  ];
 }

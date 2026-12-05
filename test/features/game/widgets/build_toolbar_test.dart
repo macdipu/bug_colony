@@ -1,0 +1,36 @@
+import 'package:bug_colony/features/game/cubit/build_tool.dart';
+import 'package:bug_colony/features/game/widgets/build_toolbar.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game_engine/game_engine.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  testWidgets('shows every tool and reports picks', (tester) async {
+    BuildTool? picked;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BuildToolbar(
+            tool: BuildTool.inspect,
+            onTool: (t) => picked = t,
+            message: "Can't dig: only soil can be dug",
+            messageIsError: true,
+          ),
+        ),
+      ),
+    );
+    for (final t in BuildTool.values) {
+      expect(find.byKey(Key('tool_${t.name}')), findsOneWidget);
+    }
+    expect(find.text("Can't dig: only soil can be dug"), findsOneWidget);
+    expect(find.byIcon(Icons.block), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tool_dig')));
+    expect(picked, BuildTool.dig);
+  });
+
+  test('cost text lists only needed resources', () {
+    expect(BuildToolbar.cost(StructureType.barracks), '6 wood');
+    expect(BuildToolbar.label(BuildTool.dig), 'Dig');
+    expect(BuildToolbar.label(BuildTool.storage), 'Storage');
+  });
+}

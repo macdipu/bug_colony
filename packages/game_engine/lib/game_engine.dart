@@ -1,8 +1,12 @@
 /// Pure Dart rules for Bug Colony. No Flutter or Flame imports here.
 library;
 
+export 'src/build/placement.dart';
+export 'src/build/structure.dart';
+export 'src/build/structure_type.dart';
 export 'src/grid/cell_type.dart';
 export 'src/grid/colony_grid.dart';
+export 'src/grid/connectivity.dart';
 export 'src/grid/grid_pos.dart';
 export 'src/path/path_finder.dart';
 export 'src/resources/inventory.dart';

@@ -1,0 +1,109 @@
+import 'package:bug_colony/features/game/cubit/build_cubit.dart';
+import 'package:bug_colony/features/game/cubit/build_tool.dart';
+import 'package:game_engine/game_engine.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Tool picker plus the last action's feedback (M3.5). Each tool has an
+/// icon and a label; room tools show their cost.
+class BuildToolbar extends StatelessWidget {
+  const BuildToolbar({
+    required this.tool,
+    required this.onTool,
+    this.message,
+    this.messageIsError = false,
+    super.key,
+  });
+
+  final BuildTool tool;
+  final ValueChanged<BuildTool> onTool;
+  final String? message;
+  final bool messageIsError;
+
+  static const Map<BuildTool, IconData> icons = {
+    BuildTool.inspect: Icons.touch_app,
+    BuildTool.dig: Icons.hardware,
+    BuildTool.storage: Icons.inventory_2,
+    BuildTool.nursery: Icons.egg,
+    BuildTool.barracks: Icons.shield,
+  };
+
+  static String label(BuildTool t) => switch (t) {
+    BuildTool.inspect => 'Look',
+    BuildTool.dig => 'Dig',
+    _ => BuildCubit.label(t.structure!),
+  };
+
+  static String cost(StructureType type) => [
+    for (final r in ResourceType.values)
+      if (type.cost[r] > 0) '${type.cost[r]} ${r.name}',
+  ].join(' · ');
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (message != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: messageIsError ? Colors.red.shade900 : Colors.black87,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      messageIsError ? Icons.block : Icons.check_circle,
+                      size: 18,
+                      color: Colors.white,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      message!,
+                      key: const Key('build_message'),
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        Card(
+          color: Colors.black54,
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final t in BuildTool.values)
+                  Tooltip(
+                    message: t.structure == null
+                        ? label(t)
+                        : '${label(t)}: ${cost(t.structure!)}',
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: ChoiceChip(
+                        key: Key('tool_${t.name}'),
+                        avatar: Icon(icons[t], size: 18),
+                        label: Text(label(t)),
+                        selected: t == tool,
+                        onSelected: (_) => onTool(t),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

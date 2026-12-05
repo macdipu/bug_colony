@@ -37,6 +37,23 @@ class SimulationCubit extends Cubit<SimulationState> {
     emit(state.copyWith(priorities: p));
   }
 
+  /// Player command: dig a soil cell.
+  PlacementResult orderDig(GridPos cell) => _command(() => _sim.orderDig(cell));
+
+  /// Player command: place a room with its top-left cell at [origin].
+  PlacementResult place(StructureType type, GridPos origin) =>
+      _command(() => _sim.place(type, origin));
+
+  /// Placement issues without placing (for the preview).
+  Set<PlacementIssue> checkPlacement(StructureType type, GridPos origin) =>
+      _sim.checkPlacement(type, origin);
+
+  PlacementResult _command(PlacementResult Function() run) {
+    final result = run();
+    if (result.ok) emit(state.copyWith(snapshot: _sim.snapshot()));
+    return result;
+  }
+
   void togglePause() => emit(state.copyWith(paused: !state.paused));
 
   /// Rebuilds the simulation from the factory (new worker count, restart).

@@ -1,8 +1,12 @@
 import 'dart:async';
 import 'dart:ui' show Offset;
 
+import 'package:bug_colony/features/game/cubit/build_cubit.dart';
+import 'package:bug_colony/features/game/cubit/build_state.dart';
 import 'package:bug_colony/features/game/cubit/simulation_cubit.dart';
 import 'package:bug_colony/features/game/flame/ants/ants_layer.dart';
+import 'package:bug_colony/features/game/flame/build/footprint_component.dart';
+import 'package:bug_colony/features/game/flame/build/orders_layer.dart';
 import 'package:bug_colony/features/game/flame/camera/colony_camera.dart';
 import 'package:bug_colony/features/game/flame/camera/iso_camera_rig.dart';
 import 'package:bug_colony/features/game/flame/resources/resource_node_component.dart';
@@ -23,7 +27,7 @@ import 'package:game_engine/game_engine.dart';
 /// Gestures arrive from a Flutter `GestureDetector` around the game widget
 /// (tap and scale together), not from Flame detectors.
 class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
-  ColonyGame({required this.cubit})
+  ColonyGame({required this.cubit, required this.build})
     : super(
         world: World3D(),
         camera: ColonyCamera(
@@ -38,6 +42,10 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
       );
 
   final SimulationCubit cubit;
+  final BuildCubit build;
+  final FootprintComponent _footprint = FootprintComponent();
+  late final OrdersLayer _orders = OrdersLayer(cubit: cubit);
+  StreamSubscription<BuildState>? _buildSub;
   final CellHighlightComponent _highlight = CellHighlightComponent();
   late final AntsLayer _ants = AntsLayer(cubit: cubit);
   final Component3D _level = _Group();
@@ -85,10 +93,13 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
         intensity: 1800,
       ),
       _level,
+      _orders,
       _highlight..select(null, cubit.grid),
+      _footprint..hide(),
       _ants,
     ]);
     await _buildLevel();
+    _buildSub = build.stream.listen(_showBuildState);
   }
 
   /// Rebuilds terrain and resource piles from the cubit's current
@@ -126,12 +137,30 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     }
   }
 
-  /// Selects the cell under [local] (game widget pixels).
+  /// Sends the cell under [local] (game widget pixels) to the build tool.
   void handleTap(Offset local) {
     final cell = camera.cellAt(local.dx, local.dy);
     final valid = cell != null && cubit.grid.contains(cell) ? cell : null;
-    _highlight.select(valid, cubit.grid);
     selectedCell.value = valid;
+    build.tapCell(valid);
+  }
+
+  void _showBuildState(BuildState s) {
+    final structure = s.tool.structure;
+    final cursor = s.cursor;
+    if (structure != null && cursor != null) {
+      _highlight.select(null, cubit.grid);
+      _footprint.show(
+        cursor,
+        structure.width,
+        structure.height,
+        valid: s.issues.isEmpty,
+        grid: cubit.grid,
+      );
+    } else {
+      _footprint.hide();
+      _highlight.select(cursor, cubit.grid);
+    }
   }
 
   void handleScaleStart() {
@@ -160,6 +189,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
 
   @override
   void onRemove() {
+    unawaited(_buildSub?.cancel());
     selectedCell.dispose();
     fps.dispose();
     super.onRemove();

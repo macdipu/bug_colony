@@ -19,6 +19,12 @@ class Worker {
   /// Resource node the worker serves, for gather tasks.
   int? nodeId;
 
+  /// Soil cell being dug, for dig tasks.
+  GridPos? digCell;
+
+  /// Structure being built, for build tasks.
+  int? structureId;
+
   List<GridPos> path = const [];
 
   /// Index in [path] of the next cell to enter.
@@ -48,6 +54,8 @@ class Worker {
     state = WorkerState.idle;
     category = null;
     nodeId = null;
+    digCell = null;
+    structureId = null;
     path = const [];
     pathIndex = 0;
     moveTicks = 0;

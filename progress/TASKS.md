@@ -63,14 +63,14 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 ---
 
 ## M3: Construction (weeks 5-6)
-**TODO**
-- [ ] M3.1 Engine: `StructureType` data (cost, size, allowed cells, build time), placement validation with reasons (blocked, no connection, cost)
-- [ ] M3.2 Engine: dig tunnel tasks; construction tasks consume delivered resources over time
-- [ ] M3.3 Engine: connectivity graph (flood fill from queen chamber), disconnected rooms list, change events
-- [ ] M3.4 Room types MVP: storage, nursery, queen chamber, soldier barracks (effects data-driven)
-- [ ] M3.5 Build menu UI + placement preview ghost: valid/invalid shown by colour and icon/pattern (not colour alone)
-- [ ] M3.6 Runtime mesh update when tunnels/rooms change (uses A2 tunnel kit)
-- [ ] M3.7 Feedback: dig dust VFX, build-complete sound, error toast with reason
+**IN PROGRESS (chowdhury, 2026-12-05)**
+- [x] M3.1 Engine (cost spent at placement; data in StructureType enum until level JSON): `StructureType` data (cost, size, allowed cells, build time), placement validation with reasons (blocked, no connection, cost)
+- [x] M3.2 Engine (dig orders queue; unreachable orders wait; build = worker-ticks after digging): dig tunnel tasks; construction tasks consume delivered resources over time
+- [x] M3.3 Engine (root = starting storage room until queen chamber exists; no change events, callers re-query): connectivity graph (flood fill from queen chamber), disconnected rooms list, change events
+- [ ] M3.4 Room types MVP: storage, nursery, queen chamber, soldier barracks (types + costs done; only storage has an effect so far, nursery/barracks effects come with M4.5/M4.6)
+- [x] M3.5 Build menu UI (tap to preview, tap again to build; invalid = red + X + reason text) + placement preview ghost: valid/invalid shown by colour and icon/pattern (not colour alone)
+- [ ] M3.6 Runtime mesh update when tunnels/rooms change (done with code-built blocks; A2 tunnel kit swap open)
+- [ ] M3.7 Feedback: error/ok banner with reason (done); dig dust VFX, build-complete sound (open)
 - Done when: player digs tunnels, places rooms, workers build them; invalid placement explains why
 
 ---

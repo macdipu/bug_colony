@@ -1,4 +1,9 @@
+import 'package:game_engine/src/build/placement.dart';
+import 'package:game_engine/src/build/structure.dart';
+import 'package:game_engine/src/build/structure_type.dart';
+import 'package:game_engine/src/grid/cell_type.dart';
 import 'package:game_engine/src/grid/colony_grid.dart';
+import 'package:game_engine/src/grid/connectivity.dart';
 import 'package:game_engine/src/grid/grid_pos.dart';
 import 'package:game_engine/src/path/path_finder.dart';
 import 'package:game_engine/src/resources/inventory.dart';
@@ -27,7 +32,8 @@ class Simulation {
     this.config = const SimConfig(),
     int seed = 1,
   }) : _nodes = List.of(nodes)..sort((a, b) => a.id.compareTo(b.id)),
-       _storage = Set.unmodifiable(storage),
+       _storage = Set.of(storage),
+       _root = Set.unmodifiable(storage),
        priorities = priorities ?? Priorities.standard(),
        _inventory = inventory,
        rng = Rng(seed),
@@ -46,7 +52,15 @@ class Simulation {
   final PathFinder _pathFinder;
   final List<ResourceNode> _nodes;
   final Set<GridPos> _storage;
+
+  /// Colony core for connectivity: the starting storage room.
+  final Set<GridPos> _root;
   final List<Worker> _workers = [];
+  final List<Structure> _structures = [];
+
+  /// Soil cells the player ordered dug, in order given.
+  final List<GridPos> _digOrders = [];
+  int _nextStructureId = 1;
 
   /// Workforce split; the player may replace it any time. Workers move to
   /// their new jobs as they finish their current trip.
@@ -58,6 +72,83 @@ class Simulation {
   int get tick => _tick;
   Inventory get inventory => _inventory;
   List<ResourceNode> get nodes => List.unmodifiable(_nodes);
+  List<Structure> get structures => List.unmodifiable(_structures);
+  List<GridPos> get digOrders => List.unmodifiable(_digOrders);
+  Set<GridPos> get storage => Set.unmodifiable(_storage);
+
+  /// Walkable cells connected to the colony core.
+  Set<GridPos> connected() => connectedCells(grid, _root);
+
+  /// Built structures no longer reachable from the colony core.
+  List<Structure> disconnected() {
+    final c = connected();
+    return [
+      for (final s in _structures)
+        if (s.complete && !s.cells.any(c.contains)) s,
+    ];
+  }
+
+  /// Player command: dig out a soil cell. Orders on cells that cannot be
+  /// reached yet are kept and become work once a neighbour is dug.
+  PlacementResult orderDig(GridPos cell) {
+    if (!grid.contains(cell)) {
+      return const PlacementResult.refused({PlacementIssue.outOfBounds});
+    }
+    if (grid[cell] != CellType.soil) {
+      return const PlacementResult.refused({PlacementIssue.notSoil});
+    }
+    if (_digOrders.contains(cell)) {
+      return const PlacementResult.refused({PlacementIssue.alreadyOrdered});
+    }
+    _digOrders.add(cell);
+    return const PlacementResult.ok();
+  }
+
+  /// Checks a structure placement without changing anything.
+  Set<PlacementIssue> checkPlacement(StructureType type, GridPos origin) {
+    final probe = Structure(id: 0, type: type, origin: origin);
+    final issues = <PlacementIssue>{};
+    final taken = {for (final s in _structures) ...s.cells};
+    for (final c in probe.cells) {
+      if (!grid.contains(c)) {
+        issues.add(PlacementIssue.outOfBounds);
+        continue;
+      }
+      final t = grid[c];
+      if (t != CellType.soil && t != CellType.tunnel || taken.contains(c)) {
+        issues.add(PlacementIssue.blocked);
+      }
+    }
+    if (!issues.contains(PlacementIssue.outOfBounds)) {
+      final reach = connected();
+      final touches = probe.cells.any(
+        (c) =>
+            reach.contains(c) ||
+            GridPos.directions.any((d) => reach.contains(c + d)),
+      );
+      if (!touches) issues.add(PlacementIssue.notConnected);
+    }
+    if (!_inventory.canAfford(type.cost)) {
+      issues.add(PlacementIssue.cannotAfford);
+    }
+    return issues;
+  }
+
+  /// Player command: place a room. Spends the cost now, queues digging of
+  /// its soil cells, then workers build it.
+  PlacementResult place(StructureType type, GridPos origin) {
+    final issues = checkPlacement(type, origin);
+    if (issues.isNotEmpty) return PlacementResult.refused(issues);
+    _inventory = _inventory.spend(type.cost);
+    final s = Structure(id: _nextStructureId++, type: type, origin: origin);
+    _structures.add(s);
+    for (final c in s.cells) {
+      if (grid[c] == CellType.soil && !_digOrders.contains(c)) {
+        _digOrders.add(c);
+      }
+    }
+    return PlacementResult.ok(s.id);
+  }
 
   /// Runs as many whole ticks as [dt] seconds allow; returns how many ran.
   /// Caps catch-up at 5 ticks so a long frame never freezes the game.
@@ -124,6 +215,7 @@ class Simulation {
     }
     final active = <TaskCategory>{
       if (_nodes.any(_hasFreeSlot)) TaskCategory.gather,
+      if (_hasConstructWork()) TaskCategory.construct,
     };
     if (active.isEmpty) return;
     final wanted = priorities.split(_workers.length, active);
@@ -138,7 +230,70 @@ class Simulation {
         bestGap = gap;
       }
     }
-    if (best == TaskCategory.gather) _startGather(w);
+    switch (best) {
+      case TaskCategory.gather:
+        _startGather(w);
+      case TaskCategory.construct:
+        if (!_startDig(w)) _startBuild(w);
+      case _:
+        break;
+    }
+    // Unreachable construct work must not idle the colony: fall back to
+    // gathering until a route opens.
+    if (w.state == WorkerState.idle &&
+        best != TaskCategory.gather &&
+        active.contains(TaskCategory.gather)) {
+      _startGather(w);
+    }
+  }
+
+  bool _hasConstructWork() =>
+      _digOrders.any(_digFree) || _structures.any(_buildFree);
+
+  bool _digFree(GridPos cell) => !_workers.any((w) => w.digCell == cell);
+
+  /// A structure can take builders once all its cells are dug.
+  bool _buildFree(Structure s) {
+    if (s.complete) return false;
+    if (s.cells.any(_digOrders.contains)) return false;
+    var n = 0;
+    for (final w in _workers) {
+      if (w.structureId == s.id) n++;
+    }
+    return n < config.maxBuilders;
+  }
+
+  bool _startDig(Worker w) {
+    final orders = _digOrders.where(_digFree).toList()
+      ..sort((a, b) => a.manhattan(w.cell).compareTo(b.manhattan(w.cell)));
+    for (final cell in orders) {
+      final stand = {
+        for (final d in GridPos.directions)
+          if (grid.isWalkable(cell + d)) cell + d,
+      };
+      final path = _pathFinder.findNearest(w.cell, stand);
+      if (path == null) continue;
+      w
+        ..state = WorkerState.toTask
+        ..category = TaskCategory.construct
+        ..digCell = cell
+        ..setPath(path);
+      return true;
+    }
+    return false;
+  }
+
+  void _startBuild(Worker w) {
+    for (final s in _structures.where(_buildFree)) {
+      final path = _pathFinder.findNearest(w.cell, s.cells.toSet());
+      if (path == null) continue;
+      w
+        ..state = WorkerState.toTask
+        ..category = TaskCategory.construct
+        ..structureId = s.id
+        ..setPath(path);
+      return;
+    }
   }
 
   void _startGather(Worker w) {
@@ -162,10 +317,16 @@ class Simulation {
   void _arriveAtTask(Worker w) {
     w
       ..state = WorkerState.working
-      ..workTicks = config.gatherTicks;
+      ..workTicks = w.digCell != null
+          ? config.digTicks
+          : w.structureId != null
+          ? config.buildTicksPerVisit
+          : config.gatherTicks;
   }
 
   void _finishWork(Worker w) {
+    if (w.digCell != null) return _finishDig(w);
+    if (w.structureId != null) return _finishBuild(w);
     final node = _node(w.nodeId);
     final got = node?.take(config.carryCapacity) ?? 0;
     if (got == 0) {
@@ -184,6 +345,27 @@ class Simulation {
     w
       ..state = WorkerState.toStorage
       ..setPath(path);
+  }
+
+  void _finishDig(Worker w) {
+    final cell = w.digCell!;
+    if (grid[cell] == CellType.soil) grid[cell] = CellType.tunnel;
+    _digOrders.remove(cell);
+    w.clearTask();
+  }
+
+  void _finishBuild(Worker w) {
+    final s = _structures.firstWhere((s) => s.id == w.structureId);
+    if (!s.complete) {
+      s.progress += config.buildTicksPerVisit;
+      if (s.complete) {
+        for (final c in s.cells) {
+          grid[c] = CellType.room;
+        }
+        if (s.type == StructureType.storage) _storage.addAll(s.cells);
+      }
+    }
+    w.clearTask();
   }
 
   void _deliver(Worker w) {
@@ -226,6 +408,7 @@ class Simulation {
     final wanted = priorities.split(_workers.length, {
       c,
       if (_nodes.any((n) => !n.depleted)) TaskCategory.gather,
+      if (_hasConstructWork()) TaskCategory.construct,
     });
     return _countByCategory()[c]! > wanted[c]!;
   }
@@ -260,6 +443,18 @@ class Simulation {
     tick: _tick,
     inventory: _inventory,
     nodeAmounts: {for (final n in _nodes) n.id: n.amount},
+    gridRevision: grid.revision,
+    digOrders: List.unmodifiable(_digOrders),
+    structures: [
+      for (final s in _structures)
+        StructureView(
+          id: s.id,
+          type: s.type,
+          origin: s.origin,
+          progress: s.progressFraction,
+          dug: !s.cells.any(_digOrders.contains),
+        ),
+    ],
     workers: [for (final w in _workers) _view(w)],
   );
 
