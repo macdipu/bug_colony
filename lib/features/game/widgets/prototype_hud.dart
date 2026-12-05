@@ -9,6 +9,8 @@ class PrototypeHud extends StatelessWidget {
     required this.antCount,
     required this.selectedCell,
     required this.onAntCount,
+    this.glbAnts = false,
+    this.onGlbAnts,
     super.key,
   });
 
@@ -18,6 +20,10 @@ class PrototypeHud extends StatelessWidget {
   final int antCount;
   final GridPos? selectedCell;
   final ValueChanged<int> onAntCount;
+
+  /// Whether ants use the generated model; null callback hides the toggle.
+  final bool glbAnts;
+  final ValueChanged<bool>? onGlbAnts;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +53,13 @@ class PrototypeHud extends StatelessWidget {
                   label: Text('$n'),
                   selected: antCount == n,
                   onSelected: (_) => onAntCount(n),
+                ),
+              if (onGlbAnts != null)
+                FilterChip(
+                  key: const Key('hud_glb'),
+                  label: const Text('GLB ant'),
+                  selected: glbAnts,
+                  onSelected: onGlbAnts,
                 ),
             ],
           ),

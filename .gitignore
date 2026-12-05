@@ -62,3 +62,4 @@ packages/game_engine/coverage/
 .claude/settings.local.json
 /android/build/
 test/goldens/failures/
+__pycache__/

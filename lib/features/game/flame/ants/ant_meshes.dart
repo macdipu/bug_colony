@@ -29,8 +29,8 @@ class AntMeshes {
 
   static final Mesh shadow = Mesh()
     ..addSurface(
-      (Geometry()..addDisc(Vector3(0, 0, 0), 0.32, 0.16)).toSurface(
-        UnlitMaterial(albedoColor: ColonyPalette.shadow),
+      (Geometry()..addDisc(Vector3(0, 0.005, 0), 0.3, 0.17)).toSurface(
+        ColonyPalette.overlay(ColonyPalette.shadow),
       ),
     );
 

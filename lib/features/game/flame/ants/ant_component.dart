@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:bug_colony/features/game/flame/ants/ant_meshes.dart';
+import 'package:bug_colony/features/game/flame/ants/ant_model_component.dart';
 import 'package:flame_3d/components.dart';
 import 'package:flame_3d/game.dart';
+import 'package:flame_3d/model.dart';
 import 'package:game_engine/game_engine.dart';
 
 /// Prototype ant: wanders between random walkable cells along A* paths.
@@ -16,6 +18,7 @@ class AntComponent extends Component3D {
     required PathFinder pathFinder,
     required math.Random rng,
     required GridPos start,
+    Model? model,
     double speed = 1.4,
   }) : this._(
          grid: grid,
@@ -23,9 +26,10 @@ class AntComponent extends Component3D {
          rng: rng,
          start: start,
          speed: speed,
-         body: MeshComponent(mesh: AntMeshes.body),
-         legsA: MeshComponent(mesh: AntMeshes.legsA),
-         legsB: MeshComponent(mesh: AntMeshes.legsB),
+         model: model == null ? null : AntModelComponent(model: model),
+         body: model == null ? MeshComponent(mesh: AntMeshes.body) : null,
+         legsA: model == null ? MeshComponent(mesh: AntMeshes.legsA) : null,
+         legsB: model == null ? MeshComponent(mesh: AntMeshes.legsB) : null,
        );
 
   AntComponent._({
@@ -34,10 +38,12 @@ class AntComponent extends Component3D {
     required this.rng,
     required GridPos start,
     required this.speed,
-    required MeshComponent body,
-    required MeshComponent legsA,
-    required MeshComponent legsB,
+    required AntModelComponent? model,
+    required MeshComponent? body,
+    required MeshComponent? legsA,
+    required MeshComponent? legsB,
   }) : _cell = start,
+       _model = model,
        _body = body,
        _legsA = legsA,
        _legsB = legsB,
@@ -46,9 +52,10 @@ class AntComponent extends Component3D {
          position: Vector3(start.x + 0.5, 0, start.y + 0.5),
          children: [
            MeshComponent(mesh: AntMeshes.shadow),
-           body,
-           legsA,
-           legsB,
+           ?model,
+           ?body,
+           ?legsA,
+           ?legsB,
          ],
        );
 
@@ -59,9 +66,11 @@ class AntComponent extends Component3D {
   /// Cells per second.
   final double speed;
 
-  final MeshComponent _body;
-  final MeshComponent _legsA;
-  final MeshComponent _legsB;
+  /// Generated GLB model (asset task A1), or null for the primitive ant.
+  final AntModelComponent? _model;
+  final MeshComponent? _body;
+  final MeshComponent? _legsA;
+  final MeshComponent? _legsB;
 
   static final Vector3 _up = Vector3(0, 1, 0);
 
@@ -129,11 +138,16 @@ class AntComponent extends Component3D {
   }
 
   void _animate(double dt, {required bool moving}) {
+    final model = _model;
+    if (model != null) {
+      model.play(moving ? AntAnimation.walk : AntAnimation.idle);
+      return;
+    }
     if (!moving) return;
     _phase += dt * speed * 14;
     final swing = math.sin(_phase) * 0.45;
-    _legsA.rotation.setAxisAngle(_up, swing);
-    _legsB.rotation.setAxisAngle(_up, -swing);
-    _body.position.y = math.sin(_phase * 2).abs() * 0.012;
+    _legsA!.rotation.setAxisAngle(_up, swing);
+    _legsB!.rotation.setAxisAngle(_up, -swing);
+    _body!.position.y = math.sin(_phase * 2).abs() * 0.012;
   }
 }

@@ -1,0 +1,50 @@
+{
+  "test_cube": {
+    "animations": [
+      "wave"
+    ],
+    "bones": 2,
+    "materials": 1,
+    "nodes": [
+      "base",
+      "test_cube",
+      "test_cube_rig",
+      "top"
+    ],
+    "primitives": 1,
+    "tris": 72
+  },
+  "worker_ant": {
+    "animations": [
+      "build",
+      "carry",
+      "dig",
+      "idle",
+      "walk"
+    ],
+    "bones": 15,
+    "materials": 1,
+    "nodes": [
+      "abdomen",
+      "head",
+      "leg_L1_lower",
+      "leg_L1_upper",
+      "leg_L2_lower",
+      "leg_L2_upper",
+      "leg_L3_lower",
+      "leg_L3_upper",
+      "leg_R1_lower",
+      "leg_R1_upper",
+      "leg_R2_lower",
+      "leg_R2_upper",
+      "leg_R3_lower",
+      "leg_R3_upper",
+      "socket_mandible",
+      "thorax",
+      "worker_ant",
+      "worker_ant_rig"
+    ],
+    "primitives": 1,
+    "tris": 718
+  }
+}

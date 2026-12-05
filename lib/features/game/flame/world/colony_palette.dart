@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:bug_colony/features/game/flame/world/grid_material.dart';
@@ -27,6 +28,27 @@ class ColonyPalette {
   static const Color highlight = Color(0x66FFE27A);
   static const Color shadow = Color(0x59000000);
 
-  static SpatialMaterial matte(Color color) =>
-      SpatialMaterial(albedoColor: color, metallic: 0, roughness: 0.9);
+  /// Matte lit material. Colours here are authored in sRGB; flame_3d's
+  /// shader works in linear space and gamma-corrects at the end, so convert.
+  static SpatialMaterial matte(Color color) => SpatialMaterial(
+    albedoColor: toLinear(color),
+    metallic: 0,
+    roughness: 0.9,
+  );
+
+  /// Unlit (overlay) material; alpha blends premultiplied.
+  static UnlitMaterial overlay(Color color) => UnlitMaterial(
+    albedoColor: Color.from(
+      alpha: color.a,
+      red: color.r * color.a,
+      green: color.g * color.a,
+      blue: color.b * color.a,
+    ),
+  );
+
+  static Color toLinear(Color c) =>
+      Color.from(alpha: c.a, red: _lin(c.r), green: _lin(c.g), blue: _lin(c.b));
+
+  static double _lin(double v) =>
+      v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
 }

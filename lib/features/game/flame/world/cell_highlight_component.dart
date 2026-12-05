@@ -20,9 +20,8 @@ class CellHighlightComponent extends MeshComponent {
         Vector3(inset, 0, 1 - inset),
         Vector3(0, 1, 0),
       );
-    return Mesh()..addSurface(
-      g.toSurface(UnlitMaterial(albedoColor: ColonyPalette.highlight)),
-    );
+    return Mesh()
+      ..addSurface(g.toSurface(ColonyPalette.overlay(ColonyPalette.highlight)));
   }
 
   GridPos? _cell;

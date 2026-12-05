@@ -10,6 +10,8 @@ import 'package:bug_colony/features/game/flame/world/colony_grid_component.dart'
 import 'package:flame_3d/camera.dart';
 import 'package:flame_3d/components.dart';
 import 'package:flame_3d/game.dart';
+import 'package:flame_3d/model.dart';
+import 'package:flame_3d/parser.dart';
 import 'package:flutter/foundation.dart';
 import 'package:game_engine/game_engine.dart';
 
@@ -48,17 +50,38 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
 
   int get antCount => _ants.length;
 
+  Model? _antModel;
+
+  /// True when ants use the generated GLB model, false for primitives.
+  bool get glbAnts => _glbAnts && _antModel != null;
+  bool _glbAnts = true;
+
+  /// Switches ant visuals (M1.5 comparison) and respawns them.
+  void setGlbAnts({required bool enabled}) {
+    _glbAnts = enabled;
+    final count = _ants.length;
+    setAntCount(0);
+    setAntCount(count);
+  }
+
   @override
   Future<void> onLoad() async {
+    try {
+      _antModel = await ModelParser.parse('models/worker_ant.glb');
+    } on Exception catch (e) {
+      // Keep running on primitives so a bad asset never blocks the scene.
+      debugPrint('worker_ant.glb failed to load: $e');
+    }
     final cx = grid.width / 2;
     final cz = grid.height / 2;
     await world.addAll([
-      LightComponent.ambient(intensity: 0.8),
+      // flame_3d tone-maps (Reinhard), so lights run brighter than 1.
+      LightComponent.ambient(intensity: 1.6),
       // No directional light in flame_3d; a far, strong point light acts as
       // the sun and gives tops and sides different shading.
       LightComponent.point(
         position: Vector3(cx - 12, 30, cz + 18),
-        intensity: 2600,
+        intensity: 1800,
       ),
       ColonyGridComponent(grid: grid),
       _highlight..select(null, grid),
@@ -84,6 +107,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
           pathFinder: _pathFinder,
           rng: _rng,
           start: starts[_rng.nextInt(starts.length)],
+          model: glbAnts ? _antModel : null,
         ),
     ];
     _ants.addAll(added);

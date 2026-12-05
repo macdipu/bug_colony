@@ -48,6 +48,9 @@ class _GamePageState extends State<GamePage> {
                 antCount: _game.antCount,
                 selectedCell: _game.selectedCell.value,
                 onAntCount: (n) => setState(() => _game.setAntCount(n)),
+                glbAnts: _game.glbAnts,
+                onGlbAnts: (on) =>
+                    setState(() => _game.setGlbAnts(enabled: on)),
               ),
             ),
           ),
