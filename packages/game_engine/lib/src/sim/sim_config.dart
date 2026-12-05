@@ -16,6 +16,7 @@ class SimConfig {
     this.feedsPerLarva = 2,
     this.feedTicks = 15,
     this.maxPopulation = 80,
+    this.chamberLayPercent = 60,
     this.predatorTicksPerCell = 6,
     this.biteTicks = 25,
     this.fightTicks = 5,
@@ -69,6 +70,10 @@ class SimConfig {
 
   /// Worker cap; keeps frame time bounded on low-end phones (NFR).
   final int maxPopulation;
+
+  /// Laying interval with a finished queen chamber, as a share of
+  /// [layTicks].
+  final int chamberLayPercent;
 
   /// Predator speed: ticks to cross one cell (slower than ants).
   final int predatorTicksPerCell;

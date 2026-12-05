@@ -37,6 +37,7 @@ class BuildCubit extends Cubit<BuildState> {
       case BuildTool.storage:
       case BuildTool.nursery:
       case BuildTool.barracks:
+      case BuildTool.queenChamber:
         if (state.cursor == cell && state.issues.isEmpty) {
           final r = _sim.place(structure!, cell);
           emit(
@@ -81,6 +82,7 @@ class BuildCubit extends Cubit<BuildState> {
           PlacementIssue.cannotAfford => 'not enough resources',
           PlacementIssue.notSoil => 'only soil can be dug',
           PlacementIssue.alreadyOrdered => 'already ordered',
+          PlacementIssue.notAvailable => 'not available in this level',
         },
   ].join(', ');
 }

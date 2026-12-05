@@ -19,6 +19,9 @@ enum PlacementIssue {
 
   /// Cell already has a dig order.
   alreadyOrdered,
+
+  /// This level does not offer that room.
+  notAvailable,
 }
 
 /// Outcome of a placement or dig request.

@@ -179,6 +179,7 @@ class LevelDefinition {
       predators: predators,
       config: config,
       caveIns: caveIns,
+      buildable: structures,
       seed: seed,
     );
   }

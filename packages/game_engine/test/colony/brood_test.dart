@@ -134,6 +134,43 @@ void main() {
     expect(() => colony(queen: [4, 0]).createSimulation(), throwsArgumentError);
   });
 
+  test('a queen chamber makes the queen lay sooner', () {
+    int eggsBy(int ticks, {required bool chamber}) {
+      final level = colony(
+        food: 200,
+        extra: {
+          'map': ['ooo.....', 'ooo.....', 'tt######', 'tt######', '########'],
+          'inventory': {'food': 200, 'leaves': 10, 'wood': 10},
+          'structures': ['nursery', 'queenChamber'],
+        },
+      );
+      final sim = withNursery(level);
+      if (chamber) {
+        expect(
+          sim.place(StructureType.queenChamber, const GridPos(5, 2)).ok,
+          isTrue,
+        );
+      }
+      while (!sim.structures.every((s) => s.complete)) {
+        sim.step();
+      }
+      var laid = 0;
+      var seen = <int>{};
+      for (var i = 0; i < ticks; i++) {
+        sim.step();
+        final ids = {for (final b in sim.snapshot().brood) b.id};
+        laid += ids.difference(seen).length;
+        seen = ids;
+      }
+      return laid;
+    }
+
+    expect(
+      eggsBy(1000, chamber: true),
+      greaterThan(eggsBy(1000, chamber: false)),
+    );
+  });
+
   group('level rules', () {
     test('population objective wins once enough ants hatch', () {
       final level = colony(

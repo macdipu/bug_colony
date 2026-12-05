@@ -9,6 +9,7 @@ class BuildToolbar extends StatelessWidget {
   const BuildToolbar({
     required this.tool,
     required this.onTool,
+    this.tools = BuildTool.values,
     this.message,
     this.messageIsError = false,
     super.key,
@@ -16,6 +17,9 @@ class BuildToolbar extends StatelessWidget {
 
   final BuildTool tool;
   final ValueChanged<BuildTool> onTool;
+
+  /// Tools this level offers (rooms it does not allow are hidden).
+  final List<BuildTool> tools;
   final String? message;
   final bool messageIsError;
 
@@ -25,6 +29,7 @@ class BuildToolbar extends StatelessWidget {
     BuildTool.storage: Icons.inventory_2,
     BuildTool.nursery: Icons.egg,
     BuildTool.barracks: Icons.shield,
+    BuildTool.queenChamber: Icons.workspace_premium,
   };
 
   static String label(BuildTool t) => switch (t) {
@@ -78,28 +83,34 @@ class BuildToolbar extends StatelessWidget {
           ),
         Card(
           color: Colors.black54,
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final t in BuildTool.values)
-                  Tooltip(
-                    message: t.structure == null
-                        ? label(t)
-                        : '${label(t)}: ${cost(t.structure!)}',
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: ChoiceChip(
-                        key: Key('tool_${t.name}'),
-                        avatar: Icon(icons[t], size: 18),
-                        label: Text(label(t)),
-                        selected: t == tool,
-                        onSelected: (_) => onTool(t),
+          // Scrolls instead of overflowing on narrow phones; leaves room
+          // for the pulse button and priority panel beside it.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 380),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.all(4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final t in tools)
+                    Tooltip(
+                      message: t.structure == null
+                          ? label(t)
+                          : '${label(t)}: ${cost(t.structure!)}',
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: ChoiceChip(
+                          key: Key('tool_${t.name}'),
+                          avatar: Icon(icons[t], size: 18),
+                          label: Text(label(t)),
+                          selected: t == tool,
+                          onSelected: (_) => onTool(t),
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

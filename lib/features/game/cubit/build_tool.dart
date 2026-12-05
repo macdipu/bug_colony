@@ -6,7 +6,8 @@ enum BuildTool {
   dig(null),
   storage(StructureType.storage),
   nursery(StructureType.nursery),
-  barracks(StructureType.barracks);
+  barracks(StructureType.barracks),
+  queenChamber(StructureType.queenChamber);
 
   BuildTool(this.structure);
 

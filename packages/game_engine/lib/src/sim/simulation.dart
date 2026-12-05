@@ -37,6 +37,7 @@ class Simulation {
     this.queen,
     List<PredatorSpec> predators = const [],
     List<CaveIn> caveIns = const [],
+    this.buildable,
     this.config = const SimConfig(),
     int seed = 1,
   }) : _caveIns = List.of(caveIns)
@@ -76,6 +77,9 @@ class Simulation {
 
   /// Queen's cell, or null for levels without population growth.
   final GridPos? queen;
+
+  /// Rooms the player may place; null allows every type (tests, tools).
+  final Set<StructureType>? buildable;
   final Rng rng;
   final PathFinder _pathFinder;
   final List<ResourceNode> _nodes;
@@ -222,7 +226,10 @@ class Simulation {
   /// Checks a structure placement without changing anything.
   Set<PlacementIssue> checkPlacement(StructureType type, GridPos origin) {
     final probe = Structure(id: 0, type: type, origin: origin);
-    final issues = <PlacementIssue>{};
+    final issues = <PlacementIssue>{
+      if (buildable != null && !buildable!.contains(type))
+        PlacementIssue.notAvailable,
+    };
     final taken = {for (final s in _structures) ...s.cells};
     for (final c in probe.cells) {
       if (!grid.contains(c)) {
@@ -534,10 +541,20 @@ class Simulation {
           break;
       }
     }
-    if (++_layTimer >= config.layTicks) {
+    if (++_layTimer >= _layInterval) {
       _layTimer = 0;
       _lay();
     }
+  }
+
+  /// A finished queen chamber speeds up laying (M3.4 room effect).
+  int get _layInterval {
+    final chamber = _structures.any(
+      (s) => s.type == StructureType.queenChamber && s.complete,
+    );
+    return chamber
+        ? config.layTicks * config.chamberLayPercent ~/ 100
+        : config.layTicks;
   }
 
   void _lay() {

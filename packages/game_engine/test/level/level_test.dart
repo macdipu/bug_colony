@@ -230,6 +230,24 @@ void main() {
     });
   });
 
+  test('levels only allow the rooms they list', () {
+    final sim = minimal(
+      map: ['oo..', '####', '####'],
+      extra: {
+        'inventory': {'food': 50, 'wood': 50, 'leaves': 50},
+        'structures': ['nursery'],
+      },
+    ).createSimulation();
+    expect(
+      sim.checkPlacement(StructureType.barracks, const GridPos(0, 1)),
+      contains(PlacementIssue.notAvailable),
+    );
+    expect(
+      sim.checkPlacement(StructureType.nursery, const GridPos(0, 1)),
+      isNot(contains(PlacementIssue.notAvailable)),
+    );
+  });
+
   group('shipped levels', () {
     final files = levelDir.existsSync()
         ? (levelDir

@@ -67,7 +67,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [x] M3.1 Engine (cost spent at placement; data in StructureType enum until level JSON): `StructureType` data (cost, size, allowed cells, build time), placement validation with reasons (blocked, no connection, cost)
 - [x] M3.2 Engine (dig orders queue; unreachable orders wait; build = worker-ticks after digging): dig tunnel tasks; construction tasks consume delivered resources over time
 - [x] M3.3 Engine (root = starting storage room until queen chamber exists; no change events, callers re-query): connectivity graph (flood fill from queen chamber), disconnected rooms list, change events
-- [ ] M3.4 Room types MVP: storage, nursery, queen chamber, soldier barracks (types + costs done; only storage has an effect so far, nursery/barracks effects come with M4.5/M4.6)
+- [x] M3.4 Room types MVP: storage (deliveries), nursery (brood), queen chamber (faster laying), barracks (defender damage); levels limit rooms via `structures` (engine-enforced)
 - [x] M3.5 Build menu UI (tap to preview, tap again to build; invalid = red + X + reason text) + placement preview ghost: valid/invalid shown by colour and icon/pattern (not colour alone)
 - [ ] M3.6 Runtime mesh update when tunnels/rooms change (done with code-built blocks; A2 tunnel kit swap open)
 - [ ] M3.7 Feedback: error/ok banner with reason (done); event sounds incl. build-complete (done); dig dust VFX (open)
@@ -197,7 +197,7 @@ Budgets (check in M1.7, tune in M7.2):
 - [ ] A5.1 App icon, splash art (rendered from 3D models in a headless scene or drawn in code)
 - [ ] A5.2 HUD icons: 4 resources, 6 task categories, Colony Pulse, pause, build items
 - [ ] A5.3 Insect/structure portraits for Colony Collection and briefing (render-to-image)
-- [ ] A5.4 Audio generator: sfx (dig, deliver, build done, pulse, alarm, win, lose, UI tap), 2 music loops
+- [x] A5.4 Audio generator: sfx (dig, deliver, build done, pulse, alarm, win, lose, UI tap), 2 music loops
 
 ## A6: Asset QA (weeks 13-14)
 **TODO**

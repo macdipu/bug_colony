@@ -33,4 +33,21 @@ void main() {
     expect(BuildToolbar.label(BuildTool.dig), 'Dig');
     expect(BuildToolbar.label(BuildTool.storage), 'Storage');
   });
+
+  testWidgets('shows only the tools it is given', (t) async {
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BuildToolbar(
+            tools: const [BuildTool.inspect, BuildTool.dig, BuildTool.nursery],
+            tool: BuildTool.inspect,
+            onTool: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('tool_nursery')), findsOneWidget);
+    expect(find.byKey(const Key('tool_barracks')), findsNothing);
+    expect(BuildToolbar.label(BuildTool.queenChamber), 'Queen chamber');
+  });
 }

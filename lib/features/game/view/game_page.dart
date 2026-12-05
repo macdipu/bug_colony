@@ -4,6 +4,7 @@ import 'package:bug_colony/features/audio/audio_service.dart';
 import 'package:bug_colony/features/audio/sound_cues.dart';
 import 'package:bug_colony/features/game/cubit/build_cubit.dart';
 import 'package:bug_colony/features/game/cubit/build_state.dart';
+import 'package:bug_colony/features/game/cubit/build_tool.dart';
 import 'package:bug_colony/features/game/cubit/simulation_cubit.dart';
 import 'package:bug_colony/features/game/cubit/simulation_state.dart';
 import 'package:bug_colony/features/game/flame/colony_game.dart';
@@ -276,6 +277,14 @@ class _GameViewState extends State<GameView> {
                     padding: const EdgeInsets.all(8),
                     child: BlocBuilder<BuildCubit, BuildState>(
                       builder: (context, s) => BuildToolbar(
+                        tools: [
+                          for (final t in BuildTool.values)
+                            if (t.structure == null ||
+                                widget.page.level.structures.contains(
+                                  t.structure,
+                                ))
+                              t,
+                        ],
                         tool: s.tool,
                         message: s.message,
                         messageIsError: s.issues.isNotEmpty,

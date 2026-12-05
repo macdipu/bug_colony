@@ -21,7 +21,7 @@ class PrototypeLevel {
         'storage': _storage,
         'workers': workers,
         'inventory': {'wood': 10, 'leaves': 10, 'food': 10},
-        'structures': ['storage', 'nursery', 'barracks'],
+        'structures': ['storage', 'nursery', 'barracks', 'queenChamber'],
         'nodes': [
           {
             'type': 'food',
