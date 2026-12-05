@@ -10,6 +10,7 @@ class SimulationState extends Equatable {
     this.outcome = const LevelRunning(),
     this.paused = false,
     this.seconds = 0,
+    this.lastPulse,
   });
 
   final SimSnapshot snapshot;
@@ -25,6 +26,9 @@ class SimulationState extends Equatable {
   /// Game-clock seconds of this attempt.
   final double seconds;
 
+  /// Report of the most recent Colony Pulse, for the overlay.
+  final PulseReport? lastPulse;
+
   SimulationState copyWith({
     SimSnapshot? snapshot,
     Priorities? priorities,
@@ -33,6 +37,7 @@ class SimulationState extends Equatable {
     LevelOutcome? outcome,
     bool? paused,
     double? seconds,
+    PulseReport? lastPulse,
   }) => SimulationState(
     snapshot: snapshot ?? this.snapshot,
     priorities: priorities ?? this.priorities,
@@ -41,6 +46,7 @@ class SimulationState extends Equatable {
     outcome: outcome ?? this.outcome,
     paused: paused ?? this.paused,
     seconds: seconds ?? this.seconds,
+    lastPulse: lastPulse ?? this.lastPulse,
   );
 
   @override
@@ -52,5 +58,6 @@ class SimulationState extends Equatable {
     outcome,
     paused,
     seconds,
+    lastPulse,
   ];
 }

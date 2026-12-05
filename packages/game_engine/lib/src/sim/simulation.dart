@@ -3,6 +3,7 @@ import 'package:game_engine/src/build/structure.dart';
 import 'package:game_engine/src/build/structure_type.dart';
 import 'package:game_engine/src/colony/brood.dart';
 import 'package:game_engine/src/colony/predator.dart';
+import 'package:game_engine/src/colony/pulse.dart';
 import 'package:game_engine/src/grid/cell_type.dart';
 import 'package:game_engine/src/grid/colony_grid.dart';
 import 'package:game_engine/src/grid/connectivity.dart';
@@ -85,6 +86,16 @@ class Simulation {
   bool _queenAlive;
   int _nextWorkerId;
   int _repelled = 0;
+
+  /// Tick the last pulse fired, or null if never.
+  int? _pulseTick;
+  PulseReport? _lastPulse;
+
+  /// Fractional boost carried between ticks (percent points).
+  int _boostCarry = 0;
+
+  /// Whether workers get a second step this tick (pulse boost).
+  bool _extraStep = false;
   final List<Brood> _brood = [];
   int _nextBroodId = 1;
   int _layTimer = 0;
@@ -116,6 +127,52 @@ class Simulation {
 
   /// False once a predator reached the queen (always false without one).
   bool get queenAlive => _queenAlive;
+
+  PulseReport? get lastPulse => _lastPulse;
+
+  /// Ticks until the pulse can fire again; 0 when ready.
+  int get pulseCooldown {
+    final t = _pulseTick;
+    if (t == null) return 0;
+    final left = t + config.pulseCooldownTicks - _tick;
+    return left > 0 ? left : 0;
+  }
+
+  /// Ticks of worker boost left.
+  int get boostTicksLeft {
+    final t = _pulseTick;
+    if (t == null) return 0;
+    final left = t + config.pulseBoostTicks - _tick;
+    return left > 0 ? left : 0;
+  }
+
+  /// Player command: Colony Pulse. Spends food, speeds workers up for a
+  /// while and reports where the colony reaches and what is stuck.
+  PulseResult pulse() {
+    if (pulseCooldown > 0) {
+      return const PulseResult.refused(PulseIssue.coolingDown);
+    }
+    final cost = Inventory.of({ResourceType.food: config.pulseFoodCost});
+    if (!_inventory.canAfford(cost)) {
+      return const PulseResult.refused(PulseIssue.cannotAfford);
+    }
+    _inventory = _inventory.spend(cost);
+    _pulseTick = _tick;
+    _boostCarry = 0;
+    final reach = connected();
+    final report = PulseReport(
+      tick: _tick,
+      connected: reach,
+      cutOff: [for (final s in disconnected()) s.id],
+      blockedDigs: [
+        for (final c in _digOrders)
+          if (!GridPos.directions.any((d) => reach.contains(c + d))) c,
+      ],
+      idleWorkers: _workers.where((w) => w.state == WorkerState.idle).length,
+    );
+    _lastPulse = report;
+    return PulseResult.fired(report);
+  }
 
   /// Predator attacks beaten off (killed or driven away).
   int get predatorsRepelled => _repelled;
@@ -221,6 +278,14 @@ class Simulation {
   /// One simulation tick.
   void step() {
     _tick++;
+    _extraStep = false;
+    if (boostTicksLeft > 0) {
+      _boostCarry += config.pulseBoostPercent;
+      if (_boostCarry >= 100) {
+        _boostCarry -= 100;
+        _extraStep = true;
+      }
+    }
     for (final w in _workers) {
       switch (w.state) {
         case WorkerState.idle:
@@ -228,7 +293,8 @@ class Simulation {
         case WorkerState.toTask:
           if (_closingIn(w) || _move(w)) _arriveAtTask(w);
         case WorkerState.working:
-          if (--w.workTicks <= 0) _finishWork(w);
+          w.workTicks -= _extraStep ? 2 : 1;
+          if (w.workTicks <= 0) _finishWork(w);
         case WorkerState.toStorage:
           if (_move(w)) _deliver(w);
       }
@@ -471,7 +537,8 @@ class Simulation {
       _abandon(w);
       return false;
     }
-    if (++w.moveTicks >= config.ticksPerCell) {
+    w.moveTicks += _extraStep ? 2 : 1;
+    if (w.moveTicks >= config.ticksPerCell) {
       w
         ..cell = next
         ..pathIndex += 1
@@ -759,6 +826,8 @@ class Simulation {
 
   SimSnapshot snapshot() => SimSnapshot(
     tick: _tick,
+    pulseCooldown: pulseCooldown,
+    boostTicksLeft: boostTicksLeft,
     inventory: _inventory,
     nodeAmounts: {for (final n in _nodes) n.id: n.amount},
     gridRevision: grid.revision,

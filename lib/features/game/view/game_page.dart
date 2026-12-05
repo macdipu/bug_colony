@@ -10,6 +10,7 @@ import 'package:bug_colony/features/game/widgets/hint_banner.dart';
 import 'package:bug_colony/features/game/widgets/objectives_panel.dart';
 import 'package:bug_colony/features/game/widgets/priority_panel.dart';
 import 'package:bug_colony/features/game/widgets/prototype_hud.dart';
+import 'package:bug_colony/features/game/widgets/pulse_button.dart';
 import 'package:bug_colony/features/game/widgets/resource_bar.dart';
 import 'package:bug_colony/features/game/widgets/result_overlay.dart';
 import 'package:flame/game.dart';
@@ -205,6 +206,28 @@ class _GameViewState extends State<GameView> {
                   ),
                 ),
                 Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: BlocBuilder<SimulationCubit, SimulationState>(
+                      buildWhen: (a, b) =>
+                          _secs(a.snapshot.pulseCooldown) !=
+                              _secs(b.snapshot.pulseCooldown) ||
+                          _secs(a.snapshot.boostTicksLeft) !=
+                              _secs(b.snapshot.boostTicksLeft),
+                      builder: (context, s) {
+                        final cubit = context.read<SimulationCubit>();
+                        return PulseButton(
+                          cooldownSeconds: _secs(s.snapshot.pulseCooldown),
+                          boostSeconds: _secs(s.snapshot.boostTicksLeft),
+                          foodCost: cubit.pulseFoodCost,
+                          onPressed: () => _pulse(cubit),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                Align(
                   alignment: Alignment.bottomRight,
                   child: BlocBuilder<SimulationCubit, SimulationState>(
                     buildWhen: (a, b) => a.priorities != b.priorities,
@@ -239,6 +262,37 @@ class _GameViewState extends State<GameView> {
           ),
         ],
       ),
+    );
+  }
+
+  /// Whole seconds, rounded up, for countdown labels.
+  int _secs(int ticks) {
+    final tps = context.read<SimulationCubit>().ticksPerSecond;
+    return (ticks + tps - 1) ~/ tps;
+  }
+
+  void _pulse(SimulationCubit cubit) {
+    final result = cubit.pulse();
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    final report = result.report;
+    final text = switch (result.issue) {
+      PulseIssue.cannotAfford => 'Pulse needs ${cubit.pulseFoodCost} food',
+      PulseIssue.coolingDown => 'Pulse is recharging',
+      null =>
+        report!.cutOff.isEmpty &&
+                report.blockedDigs.isEmpty &&
+                report.idleWorkers == 0
+            ? 'Colony healthy. Workers boosted!'
+            : [
+                if (report.cutOff.isNotEmpty)
+                  '${report.cutOff.length} room(s) cut off',
+                if (report.blockedDigs.isNotEmpty)
+                  '${report.blockedDigs.length} dig order(s) unreachable',
+                if (report.idleWorkers > 0) '${report.idleWorkers} idle',
+              ].join(' · '),
+    };
+    messenger.showSnackBar(
+      SnackBar(content: Text(text), duration: const Duration(seconds: 3)),
     );
   }
 

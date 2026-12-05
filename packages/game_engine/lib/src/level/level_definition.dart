@@ -8,6 +8,7 @@ import 'package:game_engine/src/level/objective.dart';
 import 'package:game_engine/src/resources/inventory.dart';
 import 'package:game_engine/src/resources/resource_node.dart';
 import 'package:game_engine/src/resources/resource_type.dart';
+import 'package:game_engine/src/sim/sim_config.dart';
 import 'package:game_engine/src/sim/simulation.dart';
 
 /// A handcrafted level, loaded from JSON (format: docs/level_schema.md).
@@ -30,6 +31,7 @@ class LevelDefinition {
     this.queen,
     this.starveSeconds,
     this.predators = const [],
+    this.config = const SimConfig(),
     this.rewardAmber = 0,
     this.hints = const [],
     this.seed = 1,
@@ -75,6 +77,7 @@ class LevelDefinition {
       timeLimitSeconds: json['timeLimitSeconds'] as int?,
       queen: json['queen'] == null ? null : pos(json['queen']),
       starveSeconds: json['starveSeconds'] as int?,
+      config: _pulseConfig(json['pulse'] as Map<String, Object?>?),
       predators: [
         for (final p in list('predators'))
           PredatorSpec.fromJson(p! as Map<String, Object?>),
@@ -129,6 +132,24 @@ class LevelDefinition {
   /// Predator attacks, each spawning once at its time.
   final List<PredatorSpec> predators;
 
+  /// Simulation balancing; levels may tune the Colony Pulse with `pulse`.
+  final SimConfig config;
+
+  static SimConfig _pulseConfig(Map<String, Object?>? json) {
+    if (json == null) return const SimConfig();
+    const d = SimConfig();
+    final tps = d.ticksPerSecond;
+    return SimConfig(
+      pulseFoodCost: (json['foodCost'] as int?) ?? d.pulseFoodCost,
+      pulseCooldownTicks:
+          ((json['cooldownSeconds'] as int?) ?? d.pulseCooldownTicks ~/ tps) *
+          tps,
+      pulseBoostTicks:
+          ((json['boostSeconds'] as int?) ?? d.pulseBoostTicks ~/ tps) * tps,
+      pulseBoostPercent: (json['boostPercent'] as int?) ?? d.pulseBoostPercent,
+    );
+  }
+
   /// Designer's known-good commands; tests replay them to prove the level
   /// can be won without ads or upgrades (M6.4). The game ignores them.
   final List<LevelCommand> solution;
@@ -147,6 +168,7 @@ class LevelDefinition {
       inventory: inventory,
       queen: queen,
       predators: predators,
+      config: config,
       seed: seed,
     );
   }

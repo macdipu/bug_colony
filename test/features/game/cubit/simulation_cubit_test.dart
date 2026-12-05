@@ -83,4 +83,19 @@ void main() {
     }
     expect(cubit.state.snapshot.inventory.total, greaterThan(0));
   });
+
+  test('pulse spends food, stores the report and then cools down', () {
+    final cubit = build();
+    final food = cubit.state.snapshot.inventory[ResourceType.food];
+    final result = cubit.pulse();
+    expect(result.ok, isTrue);
+    expect(cubit.state.lastPulse, result.report);
+    expect(
+      cubit.state.snapshot.inventory[ResourceType.food],
+      food - cubit.pulseFoodCost,
+    );
+    expect(cubit.state.snapshot.pulseCooldown, greaterThan(0));
+    expect(cubit.pulse().issue, PulseIssue.coolingDown);
+    expect(cubit.ticksPerSecond, 10);
+  });
 }

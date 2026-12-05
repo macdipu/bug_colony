@@ -20,6 +20,8 @@ Levels live in `assets/levels/<id>.json`, parsed by `LevelDefinition.fromJson` i
 | `parSeconds` | int | no | Win within it for the third star |
 | `queen` | [x, y] | no | Queen's room cell. Enables eggs (cost food, need a built nursery connected to the core), larvae (need nursery-worker feeding) and new workers |
 | `starveSeconds` | int | no | Lose when food stays at 0 this long. Needs `queen` |
+| `predators` | object[] | no | Spider attacks: `spawn` [x, y] on a walkable cell, `atSeconds`, optional `health` (40). It walks to the queen (or raids storage without one), bites ants within one cell, retreats at 30% health. Reaching the queen loses the level |
+| `pulse` | object | no | Colony Pulse tuning: `foodCost` (3), `cooldownSeconds` (60), `boostSeconds` (15), `boostPercent` (50) |
 | `rewardAmber` | int | no | Amber granted on first win |
 | `hints` | string[] | no | Tutorial lines shown in order |
 | `seed` | int | no | Simulation seed (default 1) |
@@ -30,6 +32,7 @@ Objective kinds:
 - `{"kind": "build", "structure": "nursery", "count": 1}`: finish rooms. The structure must be listed in `structures`.
 - `{"kind": "survive", "seconds": 120}`: keep going that long.
 - `{"kind": "population", "count": 9}`: grow to that many workers. Needs `queen` and `nursery` in `structures`.
+- `{"kind": "repel", "count": 1}`: kill or drive off that many predator attacks.
 
 Stars: 1 for the primary objectives, +1 when all optional objectives are done, +1 within `parSeconds`. A level without optional objectives or par gives those stars for free.
 

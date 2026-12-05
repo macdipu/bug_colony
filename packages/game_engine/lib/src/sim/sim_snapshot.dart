@@ -120,6 +120,8 @@ class SimSnapshot extends Equatable {
     this.queen,
     this.brood = const [],
     this.predators = const [],
+    this.pulseCooldown = 0,
+    this.boostTicksLeft = 0,
   });
 
   final int tick;
@@ -142,6 +144,12 @@ class SimSnapshot extends Equatable {
   /// Predators on the map (spawned, not dead or gone).
   final List<PredatorView> predators;
 
+  /// Ticks until the Colony Pulse is ready; 0 when ready.
+  final int pulseCooldown;
+
+  /// Ticks of pulse speed boost left.
+  final int boostTicksLeft;
+
   @override
   List<Object?> get props => [
     tick,
@@ -154,5 +162,7 @@ class SimSnapshot extends Equatable {
     queen,
     brood,
     predators,
+    pulseCooldown,
+    boostTicksLeft,
   ];
 }

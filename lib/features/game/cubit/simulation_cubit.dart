@@ -73,6 +73,21 @@ class SimulationCubit extends Cubit<SimulationState> {
     return result;
   }
 
+  /// Player command: Colony Pulse.
+  PulseResult pulse() {
+    final result = _sim.pulse();
+    if (result.ok) {
+      _emitSim();
+      emit(state.copyWith(lastPulse: result.report));
+    }
+    return result;
+  }
+
+  /// Food the pulse costs in this level.
+  int get pulseFoodCost => _sim.config.pulseFoodCost;
+
+  int get ticksPerSecond => _sim.config.ticksPerSecond;
+
   void togglePause() => emit(state.copyWith(paused: !state.paused));
 
   /// Starts a new attempt from [factory] (another level or worker count).

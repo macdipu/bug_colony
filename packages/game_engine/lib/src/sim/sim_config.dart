@@ -23,6 +23,10 @@ class SimConfig {
     this.barracksDamage = 1,
     this.retreatHealthPercent = 30,
     this.stealFood = 10,
+    this.pulseFoodCost = 3,
+    this.pulseCooldownTicks = 600,
+    this.pulseBoostTicks = 150,
+    this.pulseBoostPercent = 50,
   });
 
   final int ticksPerSecond;
@@ -84,6 +88,13 @@ class SimConfig {
 
   /// Food a predator takes from storage before leaving.
   final int stealFood;
+
+  /// Colony Pulse (M4.8): food per use, ticks before it can fire again,
+  /// and a worker speed-up of [pulseBoostPercent] for [pulseBoostTicks].
+  final int pulseFoodCost;
+  final int pulseCooldownTicks;
+  final int pulseBoostTicks;
+  final int pulseBoostPercent;
 
   double get secondsPerTick => 1 / ticksPerSecond;
 }
