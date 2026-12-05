@@ -33,6 +33,7 @@ Flutter is managed by fvm. An old Dart at `C:\tools\dart-sdk` may be on PATH and
 | All checks | `bash scripts/check.sh` |
 | Engine tests | `bash scripts/dart.sh test -C packages/game_engine` |
 | App tests | `flutter test` |
+| Integration (device) | `flutter test integration_test -d <device> --dart-define-from-file=config/dev.json` |
 | Run (dev) | `flutter run --dart-define-from-file=config/dev.json` |
 | Generate assets | `bash scripts/gen_assets.sh` |
 | Generate app icon | `bash scripts/gen_branding.sh` (after the ant model changes) |

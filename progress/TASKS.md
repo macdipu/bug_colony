@@ -38,7 +38,7 @@ Status: all code tasks done and unit-tested; **no Android device was connected**
   - Done when: both variants walk a looping path
 - [x] M1.6 Shadows: blob shadow decal (alpha quad) under each ant
 - [x] M1.7 Stress: HUD presets 10/30/60/100 workers (simulated, not random walk), fps overlay
-- [ ] M1.8 Device test. 2026-12-05 emulator run (Pixel_10_Pro_XL AVD, Android 16, host GPU): release APK installs, menu, level select and level 1-1 render in 3D with GLB ants, carried items, decor and HUD portraits. Fixed from it: unreadable hint banner, hint under the resource bar, black backdrop, tiny decor, bare starting storage, thick pulse ring, snackbar over the tools. Checked: pulse, nursery placement and dig, win screen, Next. Real phones still needed;: one low-end (Android 10-11, ~3 GB RAM, Vulkan-less if possible) and one mid-range phone
+- [ ] M1.8 Device test. 2026-12-05 emulator run (Pixel_10_Pro_XL AVD, Android 16, host GPU): release APK installs, menu, level select and level 1-1 render in 3D with GLB ants, carried items, decor and HUD portraits. Fixed from it: unreadable hint banner, hint under the resource bar, black backdrop, tiny decor, bare starting storage, thick pulse ring, snackbar over the tools. Checked: pulse, nursery placement and dig, win screen, Next. Second run: chapter 2 (2-4) with spiders; fixed the scene going blank mid-level (flame_3d animation sampler throw, AnimatedModelComponent) and audio timeouts (player pools). Real phones still needed;: one low-end (Android 10-11, ~3 GB RAM, Vulkan-less if possible) and one mid-range phone
   - Record fps (avg/1% low), memory, APK/AAB size, cold start time, GLES fallback behaviour
   - Done when: results table added to ADR-0002, go/no-go recorded (fallback: 2.5D sprites)
 - [ ] M1.9 `flutter build appbundle --release` passes (done, 42.8 MB); app runs from the AAB on device (open)
@@ -120,7 +120,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [ ] M7.1 Device matrix (3+ phones, 2+ aspect ratios), frame-time profiling, fix hot spots
 - [ ] M7.2 Asset budgets audit (tris, textures, draw calls), LOD or mesh merge where needed
 - [ ] M7.3 Balancing pass on all 15 levels (data only). Bot baseline 2026-12-05 (tool/play_level.dart): all 15 won; timed levels finish at 9-30% of the limit (1-3 60/360 s, 3-4 125/600 s); bot gets 2 stars on 2-2 (bonus 80/100 food) and 2-3 (bonus 1/2). Needs human playtest times before changing data
-- [ ] M7.4 Integration tests for main flows; bug fixing
+- [ ] M7.4 Integration tests for main flows; bug fixing. integration_test/app_flow_test.dart: menu, level 1-1, pause/resume, win, back to levels on the real renderer (passes on the emulator in ~40 s; fails on any render exception). More flows (spider level, shop, settings) left
 
 ---
 
