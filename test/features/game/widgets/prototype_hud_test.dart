@@ -18,7 +18,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('60 fps · 30 ants'), findsOneWidget);
+    expect(find.text('60 fps · 30 ants · 0 draws'), findsOneWidget);
     expect(find.text('Cell (3, 4)'), findsOneWidget);
     await tester.tap(find.text('100'));
     expect(picked, 100);

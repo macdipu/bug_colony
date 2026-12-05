@@ -9,6 +9,7 @@ class PrototypeHud extends StatelessWidget {
     required this.antCount,
     required this.selectedCell,
     required this.onAntCount,
+    this.draws = 0,
     this.glbAnts = false,
     this.onGlbAnts,
     super.key,
@@ -20,6 +21,9 @@ class PrototypeHud extends StatelessWidget {
   final int antCount;
   final GridPos? selectedCell;
   final ValueChanged<int> onAntCount;
+
+  /// 3D draw calls per frame.
+  final int draws;
 
   /// Whether ants use the generated model; null callback hides the toggle.
   final bool glbAnts;
@@ -35,7 +39,7 @@ class PrototypeHud extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${fps.toStringAsFixed(0)} fps · $antCount ants',
+            '${fps.toStringAsFixed(0)} fps · $antCount ants · $draws draws',
             key: const Key('hud_stats'),
             style: style,
           ),

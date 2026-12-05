@@ -72,6 +72,9 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
 
   /// Smoothed frames per second, refreshed twice a second for the HUD.
   final ValueNotifier<double> fps = ValueNotifier(0);
+
+  /// 3D draw calls in the last frame, refreshed with [fps] (M7.2 audit).
+  int drawCount = 0;
   double _fpsAccum = 0;
   int _fpsFrames = 0;
 
@@ -212,6 +215,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     _fpsAccum += dt;
     _fpsFrames++;
     if (_fpsAccum >= 0.5) {
+      drawCount = world.context.drawCount;
       fps.value = _fpsFrames / _fpsAccum;
       _fpsAccum = 0;
       _fpsFrames = 0;

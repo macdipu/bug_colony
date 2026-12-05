@@ -17,6 +17,7 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Gestures come from a Flutter GestureDetector around GameWidget (Flame TapDetector is deprecated and conflicts with scale).
 - web/ target exists only for local visual checks (flutter run -d chrome); flame_3d web uses WebGPU and is experimental.
 - flame_3d 0.3.2 keyframe sampler throws "This should never happen" when the animation clock equals a clip's last key time exactly. The throw happens mid-flush and leaves the render context broken, so the whole 3D scene went blank for the rest of the level while the HUD kept running (intermittent, seen on the emulator). Every animated model therefore uses AnimatedModelComponent, which skips the model for that frame. Statics never sample, so plain ModelComponent is fine for them.
+- flame_3d writes all uniforms of a frame into one 1 MB HostBuffer block. Past that, `HostBuffer.emplace` throws mid-flush and the scene goes blank (each skinned draw uploads its joint matrices). Zero-scaled models still cost a full draw, so hide models with VisibilityGroup, never with scale 0. Sandbox, 100 GLB ants: 124+ draws, overflow, blank at 4 fps before; 251 draws, 36 fps after (emulator, 2026-12-05).
 - logcat on the emulator rotates quickly (audio codec spam), so read it right after a repro: `adb logcat -d | grep "I flutter"`.
 - Emulator testing: launch with `adb shell am start -n com.chowdhuryelab.bug_colony/.MainActivity`, not `monkey ... 1` (monkey injects one random input, which once fired the pulse).
 

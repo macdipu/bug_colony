@@ -240,6 +240,7 @@ class _GameViewState extends State<GameView> {
                       ]),
                       builder: (context, _) => PrototypeHud(
                         fps: _game.fps.value,
+                        draws: _game.drawCount,
                         antCount: context
                             .read<SimulationCubit>()
                             .state
