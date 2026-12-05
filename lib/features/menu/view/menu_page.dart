@@ -1,3 +1,4 @@
+import 'package:bug_colony/features/collection/view/collection_page.dart';
 import 'package:bug_colony/features/levels/view/level_select_page.dart';
 import 'package:bug_colony/features/settings/view/settings_page.dart';
 import 'package:bug_colony/features/shop/view/shop_page.dart';
@@ -31,19 +32,32 @@ class MenuPage extends StatelessWidget {
               icon: const Icon(Icons.play_arrow),
               label: const Text('Play'),
             ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              key: const Key('menu_shop'),
-              onPressed: () => open(const ShopPage()),
-              icon: const Icon(Icons.upgrade),
-              label: const Text('Upgrades'),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              key: const Key('menu_settings'),
-              onPressed: () => open(const SettingsPage()),
-              icon: const Icon(Icons.settings),
-              label: const Text('Settings'),
+            const SizedBox(height: 16),
+            // One row: a landscape phone has little height.
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  key: const Key('menu_shop'),
+                  onPressed: () => open(const ShopPage()),
+                  icon: const Icon(Icons.upgrade),
+                  label: const Text('Upgrades'),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('menu_collection'),
+                  onPressed: () => open(const CollectionPage()),
+                  icon: const Icon(Icons.collections_bookmark),
+                  label: const Text('Collection'),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('menu_settings'),
+                  onPressed: () => open(const SettingsPage()),
+                  icon: const Icon(Icons.settings),
+                  label: const Text('Settings'),
+                ),
+              ],
             ),
           ],
         ),
