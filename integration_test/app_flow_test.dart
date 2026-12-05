@@ -94,4 +94,77 @@ void main() {
     );
     expect(find.byKey(const Key('result_stars')), findsOneWidget);
   });
+
+  testWidgets('shop: buy an upgrade, then win 1-1 with it', (t) async {
+    final store = MemoryBlobStore()
+      ..blobs['progress'] = '{"version":1,"amber":3}';
+    await t.pumpWidget(App(store: store, audio: FakeAudioService()));
+    await pumpUntil(t, find.byKey(const Key('menu_shop')));
+    await t.tap(find.byKey(const Key('menu_shop')));
+    await pumpUntil(t, find.byKey(const Key('buy_busyHands')));
+    await t.tap(find.byKey(const Key('buy_busyHands')));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(t.widget<Text>(find.byKey(const Key('shop_amber'))).data, '2');
+    expect(store.blobs['progress'], contains('"busyHands":1'));
+
+    await t.pageBack();
+    await pumpUntil(t, find.byKey(const Key('menu_play')));
+    await t.tap(find.byKey(const Key('menu_play')));
+    await pumpUntil(t, find.byKey(const Key('level_1-1')));
+    await t.tap(find.byKey(const Key('level_1-1')));
+    await pumpUntil(t, find.byKey(const Key('briefing_start')));
+    await t.tap(find.byKey(const Key('briefing_start')));
+    await pumpUntil(
+      t,
+      find.byKey(const Key('result_title')),
+      timeout: const Duration(minutes: 3),
+    );
+    // The first win of 1-1 pays amber on top of what was left.
+    await t.tap(find.byKey(const Key('result_levels')));
+    await pumpUntil(t, find.byKey(const Key('level_1-2')));
+    expect(store.blobs['progress'], contains('"busyHands":1'));
+    expect(store.blobs['progress'], contains('"1-1"'));
+  });
+
+  testWidgets('settings: sound off and 2x speed carry into a level', (t) async {
+    final store = MemoryBlobStore();
+    final audio = FakeAudioService();
+    await t.pumpWidget(App(store: store, audio: audio));
+    await pumpUntil(t, find.byKey(const Key('menu_settings')));
+    await t.tap(find.byKey(const Key('menu_settings')));
+    await pumpUntil(t, find.byKey(const Key('settings_music')));
+    // Each switch builds its update from the shown state, so let a frame
+    // rebuild between taps as a real finger would.
+    for (final target in [
+      find.byKey(const Key('settings_music')),
+      find.byKey(const Key('settings_sfx')),
+      find.text('2x'),
+    ]) {
+      await t.tap(target);
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    final saved = store.blobs['settings']!;
+    expect(saved, contains('"music":false'));
+    expect(saved, contains('"sfx":false'));
+    expect(saved, contains('"speed":2'));
+
+    await t.pageBack();
+    await pumpUntil(t, find.byKey(const Key('menu_play')));
+    await t.tap(find.byKey(const Key('menu_play')));
+    await pumpUntil(t, find.byKey(const Key('level_1-1')));
+    await t.tap(find.byKey(const Key('level_1-1')));
+    await pumpUntil(t, find.byKey(const Key('briefing_start')));
+    await t.tap(find.byKey(const Key('briefing_start')));
+    final start = DateTime.now();
+    await pumpUntil(
+      t,
+      find.byKey(const Key('result_title')),
+      timeout: const Duration(minutes: 3),
+    );
+    debugPrint('1-1 at 2x won in ${DateTime.now().difference(start)}');
+    expect(find.byKey(const Key('result_stars')), findsOneWidget);
+    expect(audio.sfxOn, isFalse);
+    expect(audio.musicOn, isFalse);
+    expect(audio.played, isEmpty);
+  });
 }

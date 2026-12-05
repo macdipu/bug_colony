@@ -120,7 +120,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [ ] M7.1 Device matrix (3+ phones, 2+ aspect ratios), frame-time profiling, fix hot spots
 - [ ] M7.2 Asset budgets audit (tris, textures, draw calls), LOD or mesh merge where needed. Draw count now on the sandbox HUD. Hidden soldier and carried models were still drawn (zero scale) and overflowed flame_3d's 1 MB per-frame uniform buffer at 100 ants (blank scene); VisibilityGroup skips them: 12 ants 126 to 69 draws, 100 ants 251 draws at 36 fps on the emulator. Real-device numbers and decor/room merge left
 - [ ] M7.3 Balancing pass on all 15 levels (data only). Bot baseline 2026-12-05 (tool/play_level.dart): all 15 won; timed levels finish at 9-30% of the limit (1-3 60/360 s, 3-4 125/600 s); bot gets 2 stars on 2-2 (bonus 80/100 food) and 2-3 (bonus 1/2). Needs human playtest times before changing data
-- [ ] M7.4 Integration tests for main flows; bug fixing. integration_test/app_flow_test.dart: menu, level 1-1, pause/resume, win, back to levels on the real renderer (passes on the emulator in ~40 s; fails on any render exception). Second flow: spider level 1-5 won on default priorities (~100 s). Shop and settings flows left
+- [ ] M7.4 Integration tests for main flows; bug fixing. integration_test/app_flow_test.dart: menu, level 1-1, pause/resume, win, back to levels on the real renderer (passes on the emulator in ~40 s; fails on any render exception). Second flow: spider level 1-5 won on default priorities (~100 s). Shop flow (buy Busy Hands, upgrade saved, win 1-1 with it, ~48 s) and settings flow (music and sfx off, 2x speed saved, no sound during the level, 1-1 won in 18 s at 2x) pass too. Left: run on a real device
 
 ---
 
