@@ -99,7 +99,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [x] M5.5 Colony Collection screen (insects and structures met so far; icons until A5.3 portraits)
 - [x] M5.6 Settings: music, sfx, vibration, gameplay speed; persisted and applied
 - [x] M5.7 Tutorial: data-driven hints in level JSON (tap-through banner), first 3 levels guided (camera, shares, building, pulse)
-- [ ] M5.8 Splash and main menu (menu done: Play, Settings; branded splash waits for A5 art)
+- [x] M5.8 Splash and main menu (menu done: Play, Settings; branded launch splash with the icon ant, Android 12+ splash API included; not yet seen on a device)
 - Done when: full flow splash, menu, map, level, result, map works offline and survives app kill
 
 ---
@@ -194,7 +194,7 @@ Budgets (check in M1.7, tune in M7.2):
 
 ## A5: 2D art and audio (weeks 9-12, needed by M5, M6)
 **TODO**
-- [ ] A5.1 App icon, splash art (rendered from 3D models in a headless scene or drawn in code). App icon done: tool/branding/render_icon.py (scripts/gen_branding.sh) renders the worker ant into legacy, adaptive and 1024 store icons; splash art left
+- [x] A5.1 App icon, splash art (rendered from 3D models in a headless scene or drawn in code). App icon done: tool/branding/render_icon.py (scripts/gen_branding.sh) renders the worker ant into legacy, adaptive and 1024 store icons; launch splash done (icon ant on icon colours)
 - [ ] A5.2 HUD icons: 4 resources, 6 task categories, Colony Pulse, pause, build items. Resource icons done (rendered piles in ResourceBar, Material icon fallback); task, pulse, pause and build icons still Material
 - [x] A5.3 Insect/structure portraits for Colony Collection and briefing (render-to-image). tool/branding/render_portraits.py writes assets/portraits/*.png (13 ids, rooms on a floor tile); used in Collection cards; briefing has no insect art slot yet
 - [x] A5.4 Audio generator: sfx (dig, deliver, build done, pulse, alarm, win, lose, UI tap), 2 music loops

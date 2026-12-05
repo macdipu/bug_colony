@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash (A5.1): the icon gradient's mid tone, so the icon ant sits
+         on familiar colour while the game starts. -->
+    <color name="splash_background">#A9C25A</color>
+</resources>
