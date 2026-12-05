@@ -18,6 +18,7 @@ import 'package:bug_colony/features/game/flame/world/cell_highlight_component.da
 import 'package:bug_colony/features/game/flame/world/colony_grid_component.dart';
 import 'package:bug_colony/features/game/flame/world/decor_layer.dart';
 import 'package:bug_colony/features/game/flame/world/decor_scatter.dart';
+import 'package:bug_colony/features/game/flame/world/spores_layer.dart';
 import 'package:flame_3d/camera.dart';
 import 'package:flame_3d/components.dart';
 import 'package:flame_3d/game.dart';
@@ -154,6 +155,11 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     await _level.addAll([
       ColonyGridComponent(grid: cubit.grid, chapter: cubit.level.chapter),
       ..._nodes,
+      if (cubit.level.chapter == 2)
+        SporesLayer(
+          width: cubit.grid.width.toDouble(),
+          depth: cubit.grid.height.toDouble(),
+        ),
     ]);
   }
 
