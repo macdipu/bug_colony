@@ -23,6 +23,7 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Emulator testing: launch with `adb shell am start -n com.chowdhuryelab.bug_colony/.MainActivity`, not `monkey ... 1` (monkey injects one random input, which once fired the pulse).
 
 ## Decisions
+- Product direction: concept v2 "Builder + Survival" (owner, 2026-12-05), GAME_DESIGN.md §15; backlog M9. Playtest metrics stay on the device (offline-first).
 - 3D assets: Python scripts in pinned headless Blender export .glb (ADR-0003). Look "toy diorama" low-poly. Predator: spider.
 - Rendering: flame_3d for the game world, exact version pinned, 3D code only in lib/features/game/flame/ (ADR-0002). Fallback: 2.5D sprites.
 - State: flutter_bloc + flame_bloc (ADR-0001); BRD's GetX option rejected.
@@ -32,9 +33,11 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Ads (M8.1): `AdsService` with `NoAdsService` as the shipped default, so no ad SDK is in the app yet. One placement: supply drop (+15 food, once per attempt, game paused while the ad shows, food only on the reward callback). Adding an SDK (google_mobile_ads, test IDs only in dev, UMP consent, privacy policy) waits on the owner.
 
 ## Open questions
+- Concept v2 (2026-12-05) recommends 10 levels; 15 are built and tested. Cut to 10 or keep 15? (Working assumption: keep 15.)
+- Concept v2 lists a Workshop structure without a function. What should it do? (Candidates: faster construction, or a gate for upgrades.)
 - Which Blender LTS version to pin (decide when installing, A0.2).
 - FR-009 to FR-013 are missing from the BRD copy received.
-- Hazard list for MVP: which of predator, food shortage, blocked tunnel, food source loss?
+- Hazard list for MVP: concept v2 answers predator + flooding (cave-in and starvation already built). Food source loss still open.
 - Rewarded ads in MVP or deferred? Code side is ready behind `AdsService`; the owner decides on shipping an ad SDK.
 - Target low-end test device.
 - Storage capacity (M2.4): GAME_DESIGN does not mention a cap. Add one, or drop the item?

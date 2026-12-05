@@ -2,6 +2,7 @@
 
 Source: Business Requirements Document v1.0 (Draft). This file is the working design; the BRD stays the business reference.
 Where the BRD conflicts with `CLAUDE.md` guardrails, the guardrails win (see §12).
+Product direction: refined concept v2 (owner, 2026-12-05), "Builder + Survival". Its pillars, systems and the gap list against the build are in §15; where §15 and older sections differ, §15 wins.
 
 ## 1. Summary
 Casual colony-management strategy game. The player builds and manages an underground insect colony: digs tunnels, places rooms, gathers resources and sets task priorities. Workers act on their own; the player organizes, not micromanages.
@@ -103,7 +104,7 @@ The player sets a share of the workforce per category, not orders for single ant
 - Lives entirely in `packages/game_engine`; Flame only renders state and sends player intents.
 
 ## 8. Hazards
-Only hazards a level design needs are built. Candidates: predator attack (the one MVP predator), food shortage, blocked tunnel, loss of a food source.
+Only hazards a level design needs are built. MVP (concept v2): predator attack and flooding, introduced gradually. Already built: predator (spider), tunnel collapse (cave-in), food shortage (starvation). Candidate: loss of a food source.
 Future: heavy rain or flooding, more predators and events.
 
 ## 9. Levels and progression
@@ -195,3 +196,53 @@ Non-functional:
 | Game engine (render, input, camera, animation) | `lib/features/game/flame/` (Flame + `flame_3d`) |
 | Domain / simulation (behaviour, tasks, pathfinding, resources, construction, missions) | `packages/game_engine` |
 | Data (persistence, level config) | `assets/levels/*.json`, repository + store interfaces with fakes |
+
+## 15. Refined concept v2: Builder + Survival
+Source: owner's refined concept (2026-12-05). Tagline: **Build. Grow. Explore. Survive.**
+
+**Promise:** a living underground colony where every decision affects survival. Relaxing when things go well, engaging when problems arise, rewarding when the player overcomes them. The simulation itself is the attraction: the biggest risk is a generic resource game with ant graphics.
+
+**USP:** living simulation + colony design + survival events. Ants work on their own; tunnel layout changes how well the colony runs; insects have roles; consequences show in real time.
+
+**Player motivations** (each feature should serve at least one): growth ("look how much my colony has grown"), ownership ("I built it my way"), automation satisfaction ("everything finally runs"), survival ("can I save my colony?"), discovery ("what is in the next area?"), collection ("I want the next insect").
+
+**Pillars:** Build, Manage, Explore, Defend, Grow.
+
+**Loop:** explore, gather, build and organize, grow, survive a challenge, complete objectives and earn rewards, repeat.
+
+### 15.1 Signature systems
+| System | Concept v2 asks | Built (2026-12-05) | Gap |
+|---|---|---|---|
+| Living colony AI | Ants find tasks by priority, carry, follow tunnels, react to emergencies, return to work, show activity by animation | Task shares, A*, carry visuals, defend share, attack/carry clips | Clear "emergency" reaction (drop work, rush to threat) and a visible return to work |
+| Tunnel strategy | Route length costs time; cut-off rooms get no workers; central storage shortens trips; more entrances = more risk; narrow tunnels bottleneck; defense rooms protect | Path length, connectivity, nearest storage | Entrance risk (predators use the nearest entrance), tunnel congestion, defense room effect on an area |
+| Survival events | Rain/flooding, predator, food shortage, tunnel collapse, food source loss; introduced gradually; force decisions | Predator, cave-in, starvation | Flooding (repair or seal), food source loss |
+| Colony Pulse | Show critical routes, blocked tunnels, key tasks; short boost; cooldown | All four | None |
+| Colony evolution | Five visible stages from small nest to advanced colony; more ants = more visible life | Rooms and props appear when built | Stage-based look of the nest (entrance mound, room dressing, traffic) |
+
+### 15.2 MVP scope (concept v2)
+Must: one low-poly garden, worker state machine, worker/soldier/queen, food/wood/leaves, structures storage/nursery/workshop/defense, grid placement, connectivity + A*, gathering and transport, task priorities, one predator + one flooding event, Colony Pulse, handcrafted levels with stars and unlocks, local save, tutorial, basic audio/VFX, offline.
+Should: five permanent upgrades, insect unlocks, more event variants, secondary objectives, customization.
+Future: more environments, more species, daily challenges, achievements, cloud saves, multiplayer, procedural worlds, ecosystem simulation, colony warfare.
+
+Differences from the build, for the owner (MEMORY.md open questions):
+- **Level count:** v2 recommends 10 levels; 15 are built and tested. Keep 15 unless the owner cuts.
+- **Workshop:** in the v2 structure list, but no function given. Built rooms are storage, nursery, barracks (defense, soldiers) and queen chamber.
+- **Amber:** v2 lists three resources; Amber stays as the reward-only fourth (no real-money value).
+
+### 15.3 Level rule
+Every level introduces or combines a mechanic; every chapter introduces at least one new mechanic, not only a new background. v2 sequence: gathering, construction, connectivity, population, prioritization, defense room and soldiers, predator, flooding repair, protect the nursery, combined mission.
+
+### 15.4 First session
+| Time | Experience | Reaction |
+|---|---|---|
+| 0-30 s | Meet the tiny colony | Curiosity |
+| 30-90 s | Collect food | Satisfaction |
+| 90-180 s | Build the first room | Ownership |
+| 3-5 min | Grow the colony | Achievement |
+| 5-7 min | First threat | Excitement |
+| 7-10 min | Survive, earn rewards | Accomplishment |
+
+Success: after the first session the player knows they manage a living colony, not place buildings on a map.
+
+### 15.5 Playtest metrics
+Tutorial completion; completion of levels 1, 3 and 5; session length; replay rate; recovery after a failed level; return rate; performance and crash rate. Collected **on the device only** (offline-first, no network, no account), read from a debug export during playtests. No retention targets before baseline data exists.

@@ -133,6 +133,34 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 
 ---
 
+## M9: Concept v2, Builder + Survival (docs/GAME_DESIGN.md §15)
+**TODO**. Ordered by player value. Each item names the motivation it serves.
+- [ ] M9.1 Flooding event (engine; survival). Rain starts at a level-set time; water enters at exposed tunnel cells and spreads one cell per interval into lower or adjacent tunnel cells; flooded cells are not walkable; workers seal or repair under the Build share; a flooded nursery loses brood. Data-driven in level JSON like cave-ins.
+  - Done when: deterministic engine tests (spread, seal stops spread, brood loss, recovery); validator checks the data; one level uses it and stays winnable without ads
+- [ ] M9.2 Water look (render + A-track asset): flooded cells show water, rain overlay, seal visual
+  - Done when: flood readable at default zoom on the emulator; no allocations in update/render
+- [ ] M9.3 Level briefings and story (make survival personal): one or two lines per level in JSON, shown on the briefing page; a named queen; chapter intro lines
+  - Done when: all 15 levels have text; widget test for the briefing; no level needs the text to be won
+- [ ] M9.4 Entrance risk (tunnel strategy): predators come in through the nearest surface entrance; soldiers guard entrances; extra entrances shorten trips but add attack paths
+  - Done when: engine tests for entrance choice and guarding; one level where entrance placement matters
+- [ ] M9.5 Tunnel congestion (tunnel strategy): too many ants on a one-wide cell slow down, so wide halls and parallel tunnels pay off
+  - Done when: engine tests; stays deterministic; Pulse marks bottlenecks
+- [ ] M9.6 Emergency reaction (living colony): when a threat starts, nearby workers drop low-priority work, defenders rush, all return to their tasks afterwards, and animations show it
+  - Done when: engine test for drop and return; visible on the emulator
+- [ ] M9.7 Exploration (discovery): unknown cells hidden until explorers reach them; hidden food caches and chambers; Explore share
+  - Done when: engine tests for reveal; one level with a hidden cache that helps a 3-star run
+- [ ] M9.8 Colony evolution look (growth): nest look changes in stages with population and rooms (entrance mound, room dressing, traffic)
+  - Done when: the five stages of §15.1 are visible in a sandbox preset
+- [ ] M9.9 Level plan review (§15.3): map each of the 15 levels to the mechanic it introduces; fix any level that adds nothing new; slot flooding and entrance levels in
+  - Done when: table in GAME_DESIGN §9; each chapter adds at least one mechanic
+- [ ] M9.10 First-session pacing (§15.4): time levels 1-1 to 1-5 with the integration flows; first threat within about 5-7 min of total play
+  - Done when: timings logged in TASKS; tuned levels pass their integration flows
+- [ ] M9.11 On-device playtest metrics (§15.5): `AnalyticsService` with a local-only implementation (level start, win, fail, retry, duration) and a fake; export from a debug-only settings entry. No network
+  - Done when: service tests; nothing leaves the device
+- [ ] M9.12 Owner decisions: level count (10 vs the 15 built), Workshop function, food source loss in MVP (MEMORY.md)
+
+---
+
 # 3D asset track
 
 Rules (ADR-0003): every 3D asset is built by Python scripts run in pinned headless Blender (`tool/models/`), exported as `.glb` to `assets/models/` (committed), rerun by `bash scripts/gen_assets.sh`. Look: "toy diorama" stylized low-poly, soft bevels, one shared palette texture + baked AO. Predator: spider.
