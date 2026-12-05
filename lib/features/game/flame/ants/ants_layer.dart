@@ -9,12 +9,15 @@ import 'package:game_engine/game_engine.dart';
 /// Keeps one [AntComponent] per simulated worker and moves them every
 /// frame, interpolating between simulation ticks.
 class AntsLayer extends Component3D {
-  AntsLayer({required this.cubit, this.model});
+  AntsLayer({required this.cubit, this.model, this.soldierModel});
 
   final SimulationCubit cubit;
 
   /// GLB ant, or null for primitive ants.
   Model? model;
+
+  /// Soldier GLB for defenders; used only alongside [model].
+  Model? soldierModel;
 
   final Map<int, AntComponent> _ants = {};
 
@@ -49,7 +52,7 @@ class AntsLayer extends Component3D {
           if (!_ants.containsKey(w.id)) w.id,
       ];
       for (final id in born) {
-        _ants[id] = AntComponent(model: model);
+        _ants[id] = AntComponent(model: model, soldierModel: soldierModel);
       }
       unawaited(addAll([for (final id in born) _ants[id]!]));
     }
@@ -67,6 +70,8 @@ class AntsLayer extends Component3D {
         dz: w.nextY - w.y,
         carrying: w.carrying,
         dt: dt,
+        category: w.category,
+        working: w.state == WorkerState.working,
       );
     }
   }

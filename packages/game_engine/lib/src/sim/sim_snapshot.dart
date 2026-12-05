@@ -5,6 +5,7 @@ import 'package:game_engine/src/colony/predator.dart';
 import 'package:game_engine/src/grid/grid_pos.dart';
 import 'package:game_engine/src/resources/inventory.dart';
 import 'package:game_engine/src/resources/resource_type.dart';
+import 'package:game_engine/src/tasks/task_category.dart';
 import 'package:game_engine/src/workers/worker_state.dart';
 
 /// Read-only worker state for rendering.
@@ -17,6 +18,7 @@ class WorkerView extends Equatable {
     required this.nextY,
     required this.state,
     required this.carrying,
+    this.category,
   });
 
   final int id;
@@ -33,8 +35,21 @@ class WorkerView extends Equatable {
   final WorkerState state;
   final ResourceType? carrying;
 
+  /// Task category the worker is on, or null when idle. Defenders render
+  /// as soldiers.
+  final TaskCategory? category;
+
   @override
-  List<Object?> get props => [id, x, y, nextX, nextY, state, carrying];
+  List<Object?> get props => [
+    id,
+    x,
+    y,
+    nextX,
+    nextY,
+    state,
+    carrying,
+    category,
+  ];
 }
 
 /// Read-only structure state for rendering and the HUD.

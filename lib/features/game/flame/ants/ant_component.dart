@@ -11,8 +11,12 @@ import 'package:game_engine/game_engine.dart';
 /// Renders one worker. Pure view: the simulation decides where it is and
 /// what it does; [show] copies that in every frame (ADR-0001).
 class AntComponent extends Component3D {
-  factory AntComponent({Model? model}) => AntComponent._(
+  factory AntComponent({Model? model, Model? soldierModel}) => AntComponent._(
     model: model == null ? null : AntModelComponent(model: model),
+    // Soldiers only exist as GLBs; primitive ants stay one look.
+    soldier: model == null || soldierModel == null
+        ? null
+        : (AntModelComponent(model: soldierModel)..scale.setZero()),
     body: model == null ? MeshComponent(mesh: AntMeshes.body) : null,
     legsA: model == null ? MeshComponent(mesh: AntMeshes.legsA) : null,
     legsB: model == null ? MeshComponent(mesh: AntMeshes.legsB) : null,
@@ -20,10 +24,12 @@ class AntComponent extends Component3D {
 
   AntComponent._({
     required AntModelComponent? model,
+    required AntModelComponent? soldier,
     required MeshComponent? body,
     required MeshComponent? legsA,
     required MeshComponent? legsB,
   }) : _model = model,
+       _soldier = soldier,
        _body = body,
        _legsA = legsA,
        _legsB = legsB,
@@ -31,6 +37,7 @@ class AntComponent extends Component3D {
          children: [
            MeshComponent(mesh: AntMeshes.shadow),
            ?model,
+           ?soldier,
            ?body,
            ?legsA,
            ?legsB,
@@ -39,6 +46,10 @@ class AntComponent extends Component3D {
 
   /// Generated GLB model (asset task A1), or null for the primitive ant.
   final AntModelComponent? _model;
+
+  /// Soldier GLB (asset task A1.3), shown instead of [_model] while the
+  /// worker defends.
+  final AntModelComponent? _soldier;
   final MeshComponent? _body;
   final MeshComponent? _legsA;
   final MeshComponent? _legsB;
@@ -51,6 +62,9 @@ class AntComponent extends Component3D {
   double _heading = 0;
   double _phase = 0;
   bool _moving = false;
+  bool _soldierShown = false;
+  bool _working = false;
+  TaskCategory? _category;
   ResourceType? _carrying;
 
   @override
@@ -74,8 +88,13 @@ class AntComponent extends Component3D {
     required double dz,
     required ResourceType? carrying,
     required double dt,
+    TaskCategory? category,
+    bool working = false,
   }) {
     position.setValues(x, 0, z);
+    _category = category;
+    _working = working;
+    _showSoldier(category == TaskCategory.defend);
     _moving = dx * dx + dz * dz > 1e-8;
     if (_moving) _turnTowards(math.atan2(-dz, dx), dt);
     if (carrying != _carrying) {
@@ -84,6 +103,15 @@ class AntComponent extends Component3D {
       _carrying = carrying;
     }
     _animate(dt);
+  }
+
+  void _showSoldier(bool soldier) {
+    final model = _model;
+    final alt = _soldier;
+    if (soldier == _soldierShown || model == null || alt == null) return;
+    _soldierShown = soldier;
+    (soldier ? model : alt).scale.setZero();
+    (soldier ? alt : model).scale.setValues(1, 1, 1);
   }
 
   void _turnTowards(double angle, double dt) {
@@ -99,14 +127,18 @@ class AntComponent extends Component3D {
   }
 
   void _animate(double dt) {
-    final model = _model;
+    final model = _soldierShown ? _soldier : _model;
     if (model != null) {
       model.play(
-        !_moving
-            ? AntAnimation.idle
-            : _carrying != null
-            ? AntAnimation.carry
-            : AntAnimation.walk,
+        _moving
+            ? (_carrying != null ? AntClips.carry : AntClips.walk)
+            : !_working
+            ? AntClips.idle
+            : _soldierShown
+            ? AntClips.attack
+            : _category == TaskCategory.construct
+            ? AntClips.dig
+            : AntClips.idle,
       );
       return;
     }

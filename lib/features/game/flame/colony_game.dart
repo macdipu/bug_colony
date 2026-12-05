@@ -95,7 +95,9 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
   @override
   Future<void> onLoad() async {
     _antModel = await _loadModel('worker_ant');
-    _ants.model = _antModel;
+    _ants
+      ..model = _antModel
+      ..soldierModel = await _loadModel('soldier_ant');
     _brood.queenModel = await _loadModel('queen_ant');
     _predators.model = await _loadModel('spider');
     _brood

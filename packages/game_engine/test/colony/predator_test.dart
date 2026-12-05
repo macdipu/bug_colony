@@ -72,6 +72,20 @@ void main() {
     expect(sim.snapshot().predators, isEmpty, reason: 'walked home');
   });
 
+  test('defenders show their task in the snapshot', () {
+    final sim = arena().createSimulation()
+      ..priorities = Priorities(const {TaskCategory.defend: 100});
+    runUntil(
+      sim,
+      () =>
+          sim.snapshot().workers.any((w) => w.category == TaskCategory.defend),
+    );
+    expect(
+      sim.snapshot().workers.map((w) => w.category),
+      contains(TaskCategory.defend),
+    );
+  });
+
   test('idle ants in its way get bitten, then the queen is lost', () {
     // No work, so both ants idle in storage beside the queen.
     final sim = arena(

@@ -922,6 +922,7 @@ class Simulation {
       nextY: ny,
       state: w.state,
       carrying: w.carrying,
+      category: w.category,
     );
   }
 

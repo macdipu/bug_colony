@@ -163,7 +163,7 @@ Budgets (check in M1.7, tune in M7.2):
 **IN PROGRESS (chowdhury, 2026-12-05)**
 - [x] A1.1 Worker rig (15 bones, 718 tris): head, thorax, abdomen, 6 legs x 2 segments, antennae, mandibles (≤ 16 bones)
 - [x] A1.2 Worker animations: idle, walk (tripod gait), carry, dig, build (deliver dropped: carry+idle covers it)
-- [ ] A1.3 Soldier: worker rig with bigger head/mandibles; extra anims: attack, hit, die
+- [x] A1.3 Soldier: worker rig with bigger head/mandibles; extra anims: attack, hit, die. 742 tris, 15 bones; defenders (snapshot `category == defend`) swap to it and play attack while fighting
 - [x] A1.4 Queen: larger abdomen, wings stubs; anims: idle, walk, lay (820 tris, worker rig; used in game)
 - [ ] A1.5 Brood: egg, larva (wiggle anim), pupa. Egg (136 tris) and larva (266 tris, 3 bones, wiggle) done and used in BroodLayer; pupa left (engine has no pupa stage yet)
 - [x] A1.6 Carried-item sockets (exported; game still attaches items at a fixed offset): named node `socket_mandible` used by code to attach resource props

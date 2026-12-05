@@ -70,17 +70,24 @@ def build_parts(accent=ACCENT, head_scale=1.0, mandible_scale=1.0,
     p.sphere("ant_shell", "thorax", (0, 0, 0.135), (0.065, 0.042, 0.047), 8, 6)
     # Head, eyes, mandibles, antennae.
     p.sphere("ant_shell", "head", (0.125, 0, 0.16), (0.07 * hs, 0.074 * hs, 0.066 * hs), 9, 6)
+    # Face features sit on the head's surface, so they move out with hs.
+    hx, hz = 0.125, 0.16
     for s in (1, -1):
         ey = 0.056 * hs * s
-        p.sphere("ant_eye", "head", (0.16, ey, 0.18), (0.024, 0.02, 0.026), 6, 4)
+        p.sphere("ant_eye", "head", (hx + 0.035 * hs, ey, hz + 0.02 * hs),
+                 (0.024, 0.02, 0.026), 6, 4)
         # Catch-light dot makes the face read at phone size.
-        p.sphere("brood_white", "head", (0.178, ey * 1.02, 0.19), (0.007, 0.007, 0.007), 4, 3)
+        p.sphere("brood_white", "head", (hx + 0.053 * hs, ey * 1.02, hz + 0.03 * hs),
+                 (0.007, 0.007, 0.007), 4, 3)
         ms = mandible_scale
-        p.limb("ant_shell_light", "head", (0.17, 0.03 * s, 0.13),
-               (0.17 + 0.055 * ms, 0.008 * s, 0.118), 0.013 * ms, 0.004, 4)
-        elbow = (0.17, 0.075 * s, 0.3)
-        p.limb("ant_leg", "head", (0.15, 0.035 * s, 0.21), elbow, 0.01, 0.008, 4)
-        p.limb("ant_leg", "head", elbow, (0.27, 0.11 * s, 0.33), 0.008, 0.006, 4)
+        mx, mz = hx + 0.045 * hs, hz - 0.03 * hs
+        p.limb("ant_shell_light", "head", (mx, 0.03 * s, mz),
+               (mx + 0.055 * ms, 0.008 * s, mz - 0.012), 0.013 * ms, 0.004, 4)
+        base = (hx + 0.025 * hs, 0.035 * s, hz + 0.05 * hs)
+        elbow = (base[0] + 0.02, 0.075 * s, base[2] + 0.09)
+        p.limb("ant_leg", "head", base, elbow, 0.01, 0.008, 4)
+        p.limb("ant_leg", "head", elbow, (elbow[0] + 0.1, 0.11 * s, elbow[2] + 0.03),
+               0.008, 0.006, 4)
     # Legs.
     for leg, x, reach in LEGS:
         for side, s in SIDES:

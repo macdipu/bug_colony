@@ -1,7 +1,14 @@
 import 'package:flame_3d/model.dart';
 
-/// Animation clips exported by tool/models/assets/worker_ant.py.
-enum AntAnimation { idle, walk, carry, dig, build }
+/// Clips the worker and soldier GLBs share (tool/models/assets/
+/// worker_ant.py, soldier_ant.py); each model also has its own extras.
+abstract final class AntClips {
+  static const idle = 'idle';
+  static const walk = 'walk';
+  static const carry = 'carry';
+  static const dig = 'dig';
+  static const attack = 'attack';
+}
 
 /// GLB ant with clip switching that only restarts on change, and a
 /// playback rate (flame_3d plays clips at 1x only).
@@ -11,12 +18,12 @@ class AntModelComponent extends ModelComponent {
   /// Speeds clips up or down; walk cycles should match ground speed.
   double playbackRate;
 
-  AntAnimation? _current;
+  String? _current;
 
-  void play(AntAnimation clip) {
+  void play(String clip) {
     if (clip == _current) return;
     _current = clip;
-    playAnimationByName(clip.name, resetClock: false);
+    playAnimationByName(clip, resetClock: false);
   }
 
   @override

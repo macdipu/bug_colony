@@ -21,7 +21,7 @@ import bpy  # noqa: E402
 from lib import kit, palette  # noqa: E402
 
 ASSETS = [
-    "test_cube", "worker_ant", "queen_ant", "spider", "egg", "larva",
+    "test_cube", "worker_ant", "soldier_ant", "queen_ant", "spider", "egg", "larva",
     "food_pile", "wood_pile", "leaves_pile", "amber_pile",
 ]
 
