@@ -1,30 +1,22 @@
-import 'package:bug_colony/features/game/cubit/score_cubit.dart';
-import 'package:bug_colony/features/game/flame/bug_colony_game.dart';
+import 'package:bug_colony/features/game/flame/colony_game.dart';
+import 'package:bug_colony/features/game/flame/prototype_map.dart';
+import 'package:bug_colony/features/game/widgets/prototype_hud.dart';
 import 'package:flame/game.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
-class GamePage extends StatelessWidget {
+class GamePage extends StatefulWidget {
   const GamePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(create: (_) => ScoreCubit(), child: const GameView());
-  }
+  State<GamePage> createState() => _GamePageState();
 }
 
-class GameView extends StatefulWidget {
-  const GameView({super.key});
-
-  @override
-  State<GameView> createState() => _GameViewState();
-}
-
-class _GameViewState extends State<GameView> {
+class _GamePageState extends State<GamePage> {
   // Created once so rebuilds never restart the game.
-  late final BugColonyGame _game = BugColonyGame(
-    scoreCubit: context.read<ScoreCubit>(),
+  late final ColonyGame _game = ColonyGame(
+    grid: ColonyGrid.fromRows(prototypeMap),
   );
 
   @override
@@ -32,16 +24,30 @@ class _GameViewState extends State<GameView> {
     return Scaffold(
       body: Stack(
         children: [
-          GameWidget(game: _game),
+          Listener(
+            onPointerSignal: (e) {
+              if (e is PointerScrollEvent) _game.handleScroll(e.scrollDelta.dy);
+            },
+            child: GestureDetector(
+              onTapUp: (d) => _game.handleTap(d.localPosition),
+              onScaleStart: (_) => _game.handleScaleStart(),
+              onScaleUpdate: (d) => _game.handleScaleUpdate(
+                d.localFocalPoint,
+                d.focalPointDelta,
+                d.scale,
+                d.pointerCount,
+              ),
+              child: GameWidget(game: _game),
+            ),
+          ),
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: BlocBuilder<ScoreCubit, Score>(
-                builder: (context, score) => Text(
-                  'Score ${score.value}',
-                  key: const Key('score_text'),
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
+            child: ListenableBuilder(
+              listenable: Listenable.merge([_game.fps, _game.selectedCell]),
+              builder: (context, _) => PrototypeHud(
+                fps: _game.fps.value,
+                antCount: _game.antCount,
+                selectedCell: _game.selectedCell.value,
+                onAntCount: (n) => setState(() => _game.setAntCount(n)),
               ),
             ),
           ),
