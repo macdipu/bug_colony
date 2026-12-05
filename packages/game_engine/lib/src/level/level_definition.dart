@@ -6,6 +6,7 @@ import 'package:game_engine/src/colony/predator.dart';
 import 'package:game_engine/src/grid/colony_grid.dart';
 import 'package:game_engine/src/grid/grid_pos.dart';
 import 'package:game_engine/src/level/objective.dart';
+import 'package:game_engine/src/progress/upgrade.dart';
 import 'package:game_engine/src/resources/inventory.dart';
 import 'package:game_engine/src/resources/resource_node.dart';
 import 'package:game_engine/src/resources/resource_type.dart';
@@ -163,21 +164,20 @@ class LevelDefinition {
   /// can be won without ads or upgrades (M6.4). The game ignores them.
   final List<LevelCommand> solution;
 
-  /// A fresh simulation for one attempt.
-  Simulation createSimulation() {
+  /// A fresh simulation for one attempt, with any owned [upgrades].
+  Simulation createSimulation({Map<Upgrade, int> upgrades = const {}}) {
+    final count = workers + extraWorkers(upgrades);
     final starts = storage.toList()
       ..sort((a, b) => a.y != b.y ? a.y.compareTo(b.y) : a.x.compareTo(b.x));
     return Simulation(
       grid: ColonyGrid.fromRows(map),
       nodes: [for (final n in nodes) n.create()],
       storage: storage,
-      workerStarts: [
-        for (var i = 0; i < workers; i++) starts[i % starts.length],
-      ],
+      workerStarts: [for (var i = 0; i < count; i++) starts[i % starts.length]],
       inventory: inventory,
       queen: queen,
       predators: predators,
-      config: config,
+      config: applyUpgrades(config, upgrades),
       caveIns: caveIns,
       buildable: structures,
       seed: seed,

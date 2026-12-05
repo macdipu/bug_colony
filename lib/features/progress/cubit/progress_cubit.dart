@@ -11,6 +11,15 @@ class ProgressCubit extends Cubit<PlayerProgress> {
 
   Future<void> load() async => emit(await _repository.load());
 
+  /// Buys the next tier of [upgrade] if affordable, and saves.
+  Future<bool> buy(Upgrade upgrade) async {
+    final next = state.buy(upgrade);
+    if (next == null) return false;
+    emit(next);
+    await _repository.save(next);
+    return true;
+  }
+
   Future<void> recordWin(LevelDefinition level, int stars) async {
     final next = state.recordWin(
       level.id,

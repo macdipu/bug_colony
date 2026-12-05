@@ -53,7 +53,13 @@ class GamePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => SimulationCubit(() => LevelSession(level)),
+      create: (context) {
+        // Upgrades apply to campaign levels; the sandbox stays plain.
+        final upgrades = sandbox
+            ? const <Upgrade, int>{}
+            : context.read<ProgressCubit>().state.upgrades;
+        return SimulationCubit(() => LevelSession(level, upgrades: upgrades));
+      },
       child: BlocProvider(
         create: (context) => BuildCubit(context.read<SimulationCubit>()),
         child: GameView(page: this),

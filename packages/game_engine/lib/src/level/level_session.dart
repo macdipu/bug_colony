@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:game_engine/src/level/level_definition.dart';
 import 'package:game_engine/src/level/objective.dart';
+import 'package:game_engine/src/progress/upgrade.dart';
 import 'package:game_engine/src/sim/simulation.dart';
 
 /// Why a level was lost.
@@ -60,7 +61,8 @@ int starsFor({
 
 /// One attempt at a level: the simulation plus win/lose rules.
 class LevelSession {
-  LevelSession(this.level) : simulation = level.createSimulation();
+  LevelSession(this.level, {Map<Upgrade, int> upgrades = const {}})
+    : simulation = level.createSimulation(upgrades: upgrades);
 
   final LevelDefinition level;
   final Simulation simulation;

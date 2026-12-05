@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:game_engine/src/progress/upgrade.dart';
 
 /// Saved campaign progress (M5). Pure data plus the unlock and reward
 /// rules; storage lives in the app behind `ProgressRepository`.
@@ -6,7 +7,11 @@ import 'package:equatable/equatable.dart';
 /// Amber here is an in-game reward with no real-money value (CLAUDE.md
 /// §5): it is only ever granted, never bought.
 class PlayerProgress extends Equatable {
-  const PlayerProgress({this.bestStars = const {}, this.amber = 0});
+  const PlayerProgress({
+    this.bestStars = const {},
+    this.amber = 0,
+    this.upgrades = const {},
+  });
 
   factory PlayerProgress.fromJson(Map<String, Object?> json) {
     final version = json['version'];
@@ -20,6 +25,16 @@ class PlayerProgress extends Equatable {
           if (e.value is int) e.key: (e.value! as int).clamp(1, 3),
       },
       amber: ((json['amber'] as int?) ?? 0).clamp(0, 1 << 30),
+      upgrades: {
+        for (final e
+            in ((json['upgrades'] as Map<String, Object?>?) ?? const {})
+                .entries)
+          if (e.value is int && Upgrade.values.any((u) => u.name == e.key))
+            Upgrade.values.byName(e.key): (e.value! as int).clamp(
+              0,
+              Upgrade.maxTier,
+            ),
+      },
     );
   }
 
@@ -30,6 +45,22 @@ class PlayerProgress extends Equatable {
   /// Best star count per completed level id (1 to 3).
   final Map<String, int> bestStars;
   final int amber;
+
+  /// Owned tier per upgrade (missing means 0).
+  final Map<Upgrade, int> upgrades;
+
+  int tier(Upgrade u) => upgrades[u] ?? 0;
+
+  /// Buys the next tier of [u]; null when maxed or amber is short.
+  PlayerProgress? buy(Upgrade u) {
+    final cost = Upgrade.costAfter(tier(u));
+    if (cost == null || cost > amber) return null;
+    return PlayerProgress(
+      bestStars: bestStars,
+      amber: amber - cost,
+      upgrades: {...upgrades, u: tier(u) + 1},
+    );
+  }
 
   bool completed(String levelId) => bestStars.containsKey(levelId);
 
@@ -50,6 +81,7 @@ class PlayerProgress extends Equatable {
     return PlayerProgress(
       bestStars: {...bestStars, levelId: best},
       amber: amber + (first ? rewardAmber : 0),
+      upgrades: upgrades,
     );
   }
 
@@ -57,8 +89,9 @@ class PlayerProgress extends Equatable {
     'version': schemaVersion,
     'bestStars': bestStars,
     'amber': amber,
+    'upgrades': {for (final e in upgrades.entries) e.key.name: e.value},
   };
 
   @override
-  List<Object?> get props => [bestStars, amber];
+  List<Object?> get props => [bestStars, amber, upgrades];
 }
