@@ -29,3 +29,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-11 23:23 · machine: chowdhury · branch: main@8fefdba
 - **Summary:** M9.1 flooding hazard (engine, seals, drain, brood loss; level 2-3 uses it) and its app side (water render, Seal tool, rain banner). Owner feedback logged as M9.0: game look and missing story/instructions
 - **Next:** M9.0: story + how-to-play (M9.3) and game-style UI pass (M6.6); rerun the 2-3 rain integration flow when the emulator is free
+
+### 2026-12-11 23:49 · machine: chowdhury · branch: main@796d6b7
+- **Summary:** M9.0: story for all 15 levels (Queen Maple, chapter intros), How to play, advisor line in the HUD, defeat tips; game UI look (ADR-0004): painted background, wooden panels, chunky buttons, level tunnel map, HUD panels; golden screenshots of menu screens
+- **Next:** Look at the game on the emulator when it is free (another project's app holds it): rerun the 2-3 rain flow and the 1-1 flow, check HUD readability; then M9.4 entrance risk
