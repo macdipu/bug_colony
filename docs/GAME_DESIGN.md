@@ -104,8 +104,8 @@ The player sets a share of the workforce per category, not orders for single ant
 - Lives entirely in `packages/game_engine`; Flame only renders state and sends player intents.
 
 ## 8. Hazards
-Only hazards a level design needs are built. MVP (concept v2): predator attack and flooding, introduced gradually. Already built: predator (spider), tunnel collapse (cave-in), food shortage (starvation). Candidate: loss of a food source.
-Future: heavy rain or flooding, more predators and events.
+Only hazards a level design needs are built. MVP (concept v2): predator attack and flooding, introduced gradually. Built: predator (spider), tunnel collapse (cave-in), food shortage (starvation), flooding (rain through the entrances; seal tunnels to stop it; first used in 2-3). Candidate: loss of a food source.
+Future: more predators and events.
 
 ## 9. Levels and progression
 15 handcrafted, data-driven levels (JSON).
@@ -215,7 +215,7 @@ Source: owner's refined concept (2026-12-05). Tagline: **Build. Grow. Explore. S
 |---|---|---|---|
 | Living colony AI | Ants find tasks by priority, carry, follow tunnels, react to emergencies, return to work, show activity by animation | Task shares, A*, carry visuals, defend share, attack/carry clips | Clear "emergency" reaction (drop work, rush to threat) and a visible return to work |
 | Tunnel strategy | Route length costs time; cut-off rooms get no workers; central storage shortens trips; more entrances = more risk; narrow tunnels bottleneck; defense rooms protect | Path length, connectivity, nearest storage | Entrance risk (predators use the nearest entrance), tunnel congestion, defense room effect on an area |
-| Survival events | Rain/flooding, predator, food shortage, tunnel collapse, food source loss; introduced gradually; force decisions | Predator, cave-in, starvation | Flooding (repair or seal), food source loss |
+| Survival events | Rain/flooding, predator, food shortage, tunnel collapse, food source loss; introduced gradually; force decisions | Predator, cave-in, starvation, flooding (seal; drains after the rain) | Food source loss |
 | Colony Pulse | Show critical routes, blocked tunnels, key tasks; short boost; cooldown | All four | None |
 | Colony evolution | Five visible stages from small nest to advanced colony; more ants = more visible life | Rooms and props appear when built | Stage-based look of the nest (entrance mound, room dressing, traffic) |
 

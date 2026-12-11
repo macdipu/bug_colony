@@ -122,6 +122,25 @@ List<String> validateLevel(LevelDefinition level) {
       errors.add('cave-in ${i + 1} happens after the time limit');
     }
   }
+  final flood = level.flood;
+  if (flood != null) {
+    if (flood.atSeconds < 0) {
+      errors.add('flood: atSeconds must not be negative');
+    }
+    if (flood.durationSeconds <= 0) {
+      errors.add('flood: durationSeconds must be positive');
+    }
+    if (flood.spreadSeconds <= 0) {
+      errors.add('flood: spreadSeconds must be positive');
+    }
+    final limit = level.timeLimitSeconds;
+    if (limit != null && flood.atSeconds >= limit) {
+      errors.add('flood starts after the time limit');
+    }
+    if (flood.sealCost[ResourceType.amber] > 0) {
+      errors.add('flood: sealCost must not use amber (reward-only)');
+    }
+  }
   if (level.starveSeconds != null && queen == null) {
     errors.add('starveSeconds needs a queen');
   }

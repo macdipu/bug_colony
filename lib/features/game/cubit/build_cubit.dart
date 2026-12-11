@@ -83,6 +83,8 @@ class BuildCubit extends Cubit<BuildState> {
           PlacementIssue.notSoil => 'only soil can be dug',
           PlacementIssue.alreadyOrdered => 'already ordered',
           PlacementIssue.notAvailable => 'not available in this level',
+          PlacementIssue.flooded => 'under water',
+          PlacementIssue.notTunnel => 'only tunnels can be sealed',
         },
   ].join(', ');
 }

@@ -6,7 +6,8 @@ import 'package:game_engine/src/grid/grid_pos.dart';
 class ColonyGrid {
   ColonyGrid(this.width, this.height, {CellType fill = CellType.soil})
     : assert(width > 0 && height > 0, 'grid needs at least one cell'),
-      _cells = List.filled(width * height, fill);
+      _cells = List.filled(width * height, fill),
+      _flooded = List.filled(width * height, false);
 
   /// Builds a grid from text rows, one [CellType.symbol] per cell. Row 0 is
   /// the first string.
@@ -32,6 +33,10 @@ class ColonyGrid {
   final int height;
   final List<CellType> _cells;
 
+  /// Water overlay (M9.1). Kept apart from [CellType] so a drained cell is
+  /// still the tunnel or room it was.
+  final List<bool> _flooded;
+
   int _revision = 0;
 
   /// Increases on every cell change.
@@ -50,6 +55,21 @@ class ColonyGrid {
     final i = p.y * width + p.x;
     if (_cells[i] == type) return;
     _cells[i] = type;
+    // Soil or rock holds no water.
+    if (!type.walkable) _flooded[i] = false;
+    _revision++;
+  }
+
+  /// True when water fills [p].
+  bool isFlooded(GridPos p) => contains(p) && _flooded[p.y * width + p.x];
+
+  /// Floods or drains [p]. Only walkable cells hold water.
+  void setFlooded(GridPos p, {required bool flooded}) {
+    _check(p);
+    final i = p.y * width + p.x;
+    if (_flooded[i] == flooded) return;
+    if (flooded && !_cells[i].walkable) return;
+    _flooded[i] = flooded;
     _revision++;
   }
 
@@ -59,7 +79,11 @@ class ColonyGrid {
       ? null
       : _cells[y * width + x];
 
-  bool isWalkable(GridPos p) => contains(p) && this[p].walkable;
+  bool isWalkable(GridPos p) {
+    if (!contains(p)) return false;
+    final i = p.y * width + p.x;
+    return _cells[i].walkable && !_flooded[i];
+  }
 
   /// Walkable orthogonal neighbours of [p].
   Iterable<GridPos> walkableNeighbours(GridPos p) sync* {

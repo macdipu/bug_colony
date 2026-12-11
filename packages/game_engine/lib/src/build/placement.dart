@@ -20,8 +20,14 @@ enum PlacementIssue {
   /// Cell already has a dig order.
   alreadyOrdered,
 
-  /// This level does not offer that room.
+  /// This level does not offer that room (or has no rain to seal against).
   notAvailable,
+
+  /// Water fills a cell.
+  flooded,
+
+  /// Seal order on something that is not a tunnel.
+  notTunnel,
 }
 
 /// Outcome of a placement or dig request.

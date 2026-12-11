@@ -22,6 +22,9 @@ class Worker {
   /// Soil cell being dug, for dig tasks.
   GridPos? digCell;
 
+  /// Tunnel cell being sealed against water, for seal tasks.
+  GridPos? sealCell;
+
   /// Structure being built, for build tasks.
   int? structureId;
 
@@ -61,6 +64,7 @@ class Worker {
     category = null;
     nodeId = null;
     digCell = null;
+    sealCell = null;
     structureId = null;
     broodId = null;
     predatorId = null;

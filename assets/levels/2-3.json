@@ -105,12 +105,14 @@
     }
   ],
   "starveSeconds": 45,
+  "flood": {"atSeconds": 150, "durationSeconds": 40, "spreadSeconds": 3, "sealCost": {"leaves": 2}},
   "timeLimitSeconds": 720,
   "parSeconds": 240,
   "rewardAmber": 1,
   "hints": [
     "Two nurseries raise twice the brood, but each egg costs food.",
-    "If the store stays empty too long, the colony starves."
+    "If the store stays empty too long, the colony starves.",
+    "Rain is coming! Use Seal on the entrance shafts so water stays out of the nursery."
   ],
   "solution": [
     {
@@ -119,6 +121,8 @@
         6,
         5
       ]
-    }
+    },
+    {"seal": [4, 3], "atSeconds": 60},
+    {"seal": [14, 8], "atSeconds": 60}
   ]
 }

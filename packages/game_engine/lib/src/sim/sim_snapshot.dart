@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:game_engine/src/build/structure_type.dart';
 import 'package:game_engine/src/colony/brood.dart';
+import 'package:game_engine/src/colony/flood.dart';
 import 'package:game_engine/src/colony/predator.dart';
 import 'package:game_engine/src/grid/grid_pos.dart';
 import 'package:game_engine/src/resources/inventory.dart';
@@ -137,6 +138,10 @@ class SimSnapshot extends Equatable {
     this.predators = const [],
     this.pulseCooldown = 0,
     this.boostTicksLeft = 0,
+    this.flooded = const [],
+    this.sealed = const [],
+    this.sealOrders = const [],
+    this.floodPhase = FloodPhase.dry,
   });
 
   final int tick;
@@ -165,6 +170,15 @@ class SimSnapshot extends Equatable {
   /// Ticks of pulse speed boost left.
   final int boostTicksLeft;
 
+  /// Cells under water (M9.1).
+  final List<GridPos> flooded;
+
+  /// Tunnel cells sealed against water, and seal orders not yet done.
+  final List<GridPos> sealed;
+  final List<GridPos> sealOrders;
+
+  final FloodPhase floodPhase;
+
   @override
   List<Object?> get props => [
     tick,
@@ -179,5 +193,9 @@ class SimSnapshot extends Equatable {
     predators,
     pulseCooldown,
     boostTicksLeft,
+    flooded,
+    sealed,
+    sealOrders,
+    floodPhase,
   ];
 }

@@ -3,6 +3,7 @@ import 'package:game_engine/src/build/structure.dart';
 import 'package:game_engine/src/build/structure_type.dart';
 import 'package:game_engine/src/colony/brood.dart';
 import 'package:game_engine/src/colony/cave_in.dart';
+import 'package:game_engine/src/colony/flood.dart';
 import 'package:game_engine/src/colony/predator.dart';
 import 'package:game_engine/src/colony/pulse.dart';
 import 'package:game_engine/src/grid/cell_type.dart';
@@ -37,6 +38,7 @@ class Simulation {
     this.queen,
     List<PredatorSpec> predators = const [],
     List<CaveIn> caveIns = const [],
+    this.flood,
     this.buildable,
     this.config = const SimConfig(),
     int seed = 1,
@@ -94,6 +96,18 @@ class Simulation {
 
   /// Pending cave-ins, earliest first.
   final List<CaveIn> _caveIns;
+
+  /// Rain hazard, or null for a dry level.
+  final Flood? flood;
+
+  /// Cells flooded per rain step, oldest first; draining pops the newest.
+  final List<List<GridPos>> _floodWaves = [];
+
+  /// Tunnel cells workers have sealed against water.
+  final Set<GridPos> _sealed = {};
+
+  /// Tunnel cells the player ordered sealed, in order given.
+  final List<GridPos> _sealOrders = [];
   bool _queenAlive;
   int _nextWorkerId;
   int _repelled = 0;
@@ -252,6 +266,7 @@ class Simulation {
         continue;
       }
       final t = grid[c];
+      if (grid.isFlooded(c)) issues.add(PlacementIssue.flooded);
       if (t != CellType.soil && t != CellType.tunnel || taken.contains(c)) {
         issues.add(PlacementIssue.blocked);
       }
@@ -331,6 +346,7 @@ class Simulation {
     _tickPredators();
     _tickColony();
     _tickCaveIns();
+    _tickFlood();
   }
 
   void _tickCaveIns() {
@@ -338,6 +354,171 @@ class Simulation {
         _tick >= _caveIns.first.atSeconds * config.ticksPerSecond) {
       _caveIns.removeAt(0).cells.forEach(_collapse);
     }
+  }
+
+  /// Where the rain is now (always dry without a [flood]).
+  FloodPhase get floodPhase {
+    final f = flood;
+    if (f == null) return FloodPhase.dry;
+    final tps = config.ticksPerSecond;
+    if (_tick < f.atSeconds * tps) return FloodPhase.dry;
+    if (_tick < (f.atSeconds + f.durationSeconds) * tps) {
+      return FloodPhase.raining;
+    }
+    return _floodWaves.isEmpty ? FloodPhase.dry : FloodPhase.draining;
+  }
+
+  /// Water rises while it rains, then drains one wave per step.
+  void _tickFlood() {
+    final f = flood;
+    if (f == null) return;
+    final start = f.atSeconds * config.ticksPerSecond;
+    final every = f.spreadSeconds * config.ticksPerSecond;
+    if (_tick < start || (_tick - start) % (every < 1 ? 1 : every) != 0) {
+      return;
+    }
+    switch (floodPhase) {
+      case FloodPhase.raining:
+        _rise();
+      case FloodPhase.draining:
+        for (final c in _floodWaves.removeLast()) {
+          if (grid.contains(c)) grid.setFlooded(c, flooded: false);
+        }
+      case FloodPhase.dry:
+        break;
+    }
+  }
+
+  /// A dry, unsealed tunnel or room cell. The queen's cell stays dry: she
+  /// is never drowned, only cut off.
+  bool _canFlood(GridPos p) {
+    if (!grid.contains(p) || grid.isFlooded(p)) return false;
+    final t = grid[p];
+    if (t != CellType.tunnel && t != CellType.room) return false;
+    return !_sealed.contains(p) && p != queen;
+  }
+
+  /// One step of rising water: every open entrance takes in water, and
+  /// water moves one cell sideways or down. Cells are collected first, so
+  /// water advances exactly one cell per step.
+  void _rise() {
+    final wave = <GridPos>[];
+    for (var y = 0; y < grid.height; y++) {
+      for (var x = 0; x < grid.width; x++) {
+        final p = GridPos(x, y);
+        if (!_canFlood(p)) continue;
+        final entrance = GridPos.directions.any(
+          (d) => grid.at(p.x + d.x, p.y + d.y) == CellType.surface,
+        );
+        final fed =
+            grid.isFlooded(GridPos(x - 1, y)) ||
+            grid.isFlooded(GridPos(x + 1, y)) ||
+            grid.isFlooded(GridPos(x, y - 1));
+        if (entrance || fed) wave.add(p);
+      }
+    }
+    final flooded = [
+      for (final p in wave)
+        if (_floodCell(p)) p,
+    ];
+    if (flooded.isNotEmpty) _floodWaves.add(flooded);
+  }
+
+  /// Fills [cell] with water. Ants and predators inside flee to a dry
+  /// neighbour; brood there is lost. With no way out the cell stays dry
+  /// for this step: the flood costs brood and time, never trapped ants.
+  bool _floodCell(GridPos cell) {
+    final inside = _workers.where((w) => w.cell == cell).toList();
+    final predators = [
+      for (final p in _predators)
+        if (p.active && p.cell == cell) p,
+    ];
+    final out = GridPos.directions
+        .map((d) => cell + d)
+        .where(grid.isWalkable)
+        .firstOrNull;
+    if ((inside.isNotEmpty || predators.isNotEmpty) && out == null) {
+      return false;
+    }
+    grid.setFlooded(cell, flooded: true);
+    for (final p in predators) {
+      p
+        ..cell = out!
+        ..setPath(const []);
+    }
+    for (final w in inside) {
+      _abandon(w);
+      w.cell = out!;
+    }
+    _brood.removeWhere((b) => b.cell == cell);
+    return true;
+  }
+
+  /// Player command: seal a tunnel cell so water cannot enter or pass it.
+  /// Costs [Flood.sealCost] now; a construct worker then plugs it.
+  PlacementResult orderSeal(GridPos cell) {
+    final f = flood;
+    if (f == null) {
+      return const PlacementResult.refused({PlacementIssue.notAvailable});
+    }
+    if (!grid.contains(cell)) {
+      return const PlacementResult.refused({PlacementIssue.outOfBounds});
+    }
+    if (grid[cell] != CellType.tunnel) {
+      return const PlacementResult.refused({PlacementIssue.notTunnel});
+    }
+    if (grid.isFlooded(cell)) {
+      return const PlacementResult.refused({PlacementIssue.flooded});
+    }
+    if (_sealed.contains(cell) || _sealOrders.contains(cell)) {
+      return const PlacementResult.refused({PlacementIssue.alreadyOrdered});
+    }
+    if (!_inventory.canAfford(f.sealCost)) {
+      return const PlacementResult.refused({PlacementIssue.cannotAfford});
+    }
+    _inventory = _inventory.spend(f.sealCost);
+    _sealOrders.add(cell);
+    return const PlacementResult.ok();
+  }
+
+  /// Sealed tunnel cells.
+  Set<GridPos> get sealed => Set.unmodifiable(_sealed);
+
+  /// Seal orders not yet done.
+  List<GridPos> get sealOrders => List.unmodifiable(_sealOrders);
+
+  /// Cells under water now, row by row.
+  List<GridPos> get flooded => [
+    for (final wave in _floodWaves)
+      for (final c in wave)
+        if (grid.isFlooded(c)) c,
+  ]..sort((a, b) => a.y != b.y ? a.y.compareTo(b.y) : a.x.compareTo(b.x));
+
+  bool _sealFree(GridPos cell) => !_workers.any((w) => w.sealCell == cell);
+
+  bool _startSeal(Worker w) {
+    final orders = _sealOrders.where(_sealFree).toList()
+      ..sort((a, b) => a.manhattan(w.cell).compareTo(b.manhattan(w.cell)));
+    for (final cell in orders) {
+      final path = _pathFinder.find(w.cell, cell);
+      if (path == null) continue;
+      w
+        ..state = WorkerState.toTask
+        ..category = TaskCategory.construct
+        ..sealCell = cell
+        ..setPath(path);
+      return true;
+    }
+    return false;
+  }
+
+  void _finishSeal(Worker w) {
+    final cell = w.sealCell!;
+    if (grid[cell] == CellType.tunnel && !grid.isFlooded(cell)) {
+      _sealed.add(cell);
+      _sealOrders.remove(cell);
+    }
+    w.clearTask();
   }
 
   /// Fills a tunnel cell with soil. Ants inside step out to a free
@@ -351,6 +532,8 @@ class Simulation {
     final inside = _workers.where((w) => w.cell == cell).toList();
     if (inside.isNotEmpty && escape == null) return;
     grid[cell] = CellType.soil;
+    _sealed.remove(cell);
+    _sealOrders.remove(cell);
     for (final w in inside) {
       _abandon(w);
       w.cell = escape!;
@@ -659,7 +842,7 @@ class Simulation {
       case TaskCategory.gather:
         _startGather(w);
       case TaskCategory.construct:
-        if (!_startDig(w)) _startBuild(w);
+        if (!_startSeal(w) && !_startDig(w)) _startBuild(w);
       case TaskCategory.nursery:
         _startFeed(w);
       case TaskCategory.defend:
@@ -671,7 +854,9 @@ class Simulation {
   }
 
   bool _hasConstructWork() =>
-      _digOrders.any(_digFree) || _structures.any(_buildFree);
+      _sealOrders.any(_sealFree) ||
+      _digOrders.any(_digFree) ||
+      _structures.any(_buildFree);
 
   bool _digFree(GridPos cell) => !_workers.any((w) => w.digCell == cell);
 
@@ -767,7 +952,7 @@ class Simulation {
     if (w.predatorId != null) return _arriveToFight(w);
     w
       ..state = WorkerState.working
-      ..workTicks = w.digCell != null
+      ..workTicks = w.digCell != null || w.sealCell != null
           ? config.digTicks
           : w.structureId != null
           ? config.buildTicksPerVisit
@@ -778,6 +963,7 @@ class Simulation {
 
   void _finishWork(Worker w) {
     if (w.digCell != null) return _finishDig(w);
+    if (w.sealCell != null) return _finishSeal(w);
     if (w.structureId != null) return _finishBuild(w);
     if (w.broodId != null) return _finishFeed(w);
     if (w.predatorId != null) return _finishDefend(w);
@@ -904,6 +1090,10 @@ class Simulation {
     nodeAmounts: {for (final n in _nodes) n.id: n.amount},
     gridRevision: grid.revision,
     digOrders: List.unmodifiable(_digOrders),
+    flooded: flooded,
+    sealed: List.unmodifiable(_sealed),
+    sealOrders: List.unmodifiable(_sealOrders),
+    floodPhase: floodPhase,
     structures: [
       for (final s in _structures)
         StructureView(

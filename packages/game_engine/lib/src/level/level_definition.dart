@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:game_engine/src/build/structure_type.dart';
 import 'package:game_engine/src/colony/cave_in.dart';
+import 'package:game_engine/src/colony/flood.dart';
 import 'package:game_engine/src/colony/predator.dart';
 import 'package:game_engine/src/grid/colony_grid.dart';
 import 'package:game_engine/src/grid/grid_pos.dart';
@@ -35,6 +36,7 @@ class LevelDefinition {
     this.predators = const [],
     this.config = const SimConfig(),
     this.caveIns = const [],
+    this.flood,
     this.rewardAmber = 0,
     this.hints = const [],
     this.seed = 1,
@@ -84,6 +86,9 @@ class LevelDefinition {
         for (final c in list('caveIns'))
           CaveIn.fromJson(c! as Map<String, Object?>),
       ],
+      flood: json['flood'] == null
+          ? null
+          : Flood.fromJson(json['flood']! as Map<String, Object?>),
       config: _pulseConfig(json['pulse'] as Map<String, Object?>?),
       predators: [
         for (final p in list('predators'))
@@ -145,6 +150,9 @@ class LevelDefinition {
   /// Timed tunnel collapses (hazard).
   final List<CaveIn> caveIns;
 
+  /// Rain that floods the nest (hazard, M9.1), or null.
+  final Flood? flood;
+
   static SimConfig _pulseConfig(Map<String, Object?>? json) {
     if (json == null) return const SimConfig();
     const d = SimConfig();
@@ -179,6 +187,7 @@ class LevelDefinition {
       predators: predators,
       config: applyUpgrades(config, upgrades),
       caveIns: caveIns,
+      flood: flood,
       buildable: structures,
       seed: seed,
     );
@@ -187,14 +196,27 @@ class LevelDefinition {
 
 /// A player command recorded in a level's solution.
 class LevelCommand {
-  const LevelCommand.dig(this.at, {this.atSeconds = 0}) : structure = null;
-  const LevelCommand.place(this.structure, this.at, {this.atSeconds = 0});
+  const LevelCommand.dig(this.at, {this.atSeconds = 0})
+    : structure = null,
+      seal = false;
+  const LevelCommand.place(this.structure, this.at, {this.atSeconds = 0})
+    : seal = false;
+  const LevelCommand.seal(this.at, {this.atSeconds = 0})
+    : structure = null,
+      seal = true;
 
   factory LevelCommand.fromJson(Map<String, Object?> json) {
+    final when = (json['atSeconds'] as int?) ?? 0;
+    final sealAt = json['seal'] as List<Object?>?;
+    if (sealAt != null) {
+      return LevelCommand.seal(
+        GridPos(sealAt[0]! as int, sealAt[1]! as int),
+        atSeconds: when,
+      );
+    }
     final at = json['at']! as List<Object?>;
     final pos = GridPos(at[0]! as int, at[1]! as int);
     final place = json['place'] as String?;
-    final when = (json['atSeconds'] as int?) ?? 0;
     return place == null
         ? LevelCommand.dig(pos, atSeconds: when)
         : LevelCommand.place(
@@ -204,17 +226,23 @@ class LevelCommand {
           );
   }
 
-  /// Room to place, or null for a dig order.
+  /// Room to place, or null for a dig or seal order.
   final StructureType? structure;
   final GridPos at;
+
+  /// True for a seal order against rain (M9.1).
+  final bool seal;
 
   /// Game time the command is given (0 = at the start), e.g. re-digging
   /// after a cave-in.
   final int atSeconds;
 
   /// Applies the command; true when the simulation accepted it.
-  bool applyTo(Simulation sim) =>
-      structure == null ? sim.orderDig(at).ok : sim.place(structure!, at).ok;
+  bool applyTo(Simulation sim) => seal
+      ? sim.orderSeal(at).ok
+      : structure == null
+      ? sim.orderDig(at).ok
+      : sim.place(structure!, at).ok;
 }
 
 /// Starting resource pile in a level file.
