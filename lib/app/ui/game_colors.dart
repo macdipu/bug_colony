@@ -20,6 +20,9 @@ abstract final class GameColors {
   static const Color woodDark = Color(0xFF5E3B1E);
   static const Color panel = Color(0xF02A1A0E);
 
+  /// In-game HUD panels: see-through so the colony shows behind them.
+  static const Color hud = Color(0xC42A1A0E);
+
   static const Color leaf = Color(0xFF58B03C);
   static const Color leafDark = Color(0xFF2F6E1E);
   static const Color amber = Color(0xFFF4B630);

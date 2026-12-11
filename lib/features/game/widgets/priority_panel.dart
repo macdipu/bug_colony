@@ -1,3 +1,4 @@
+import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,7 +48,7 @@ class PriorityPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Colors.black54,
+      color: GameColors.hud,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: SizedBox(

@@ -1,3 +1,4 @@
+import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,7 +25,7 @@ class ObjectivesPanel extends StatelessWidget {
         ? _fmt(seconds)
         : '${_fmt((limit - seconds).clamp(0, limit.toDouble()))} left';
     return Card(
-      color: Colors.black54,
+      color: GameColors.hud,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         child: Column(

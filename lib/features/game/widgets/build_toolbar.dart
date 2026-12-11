@@ -1,3 +1,4 @@
+import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/game/cubit/build_cubit.dart';
 import 'package:bug_colony/features/game/cubit/build_tool.dart';
@@ -91,7 +92,7 @@ class BuildToolbar extends StatelessWidget {
             ),
           ),
         Card(
-          color: Colors.black54,
+          color: GameColors.hud,
           // Scrolls instead of overflowing on narrow phones; leaves room
           // for the pulse button and priority panel beside it.
           child: ConstrainedBox(
