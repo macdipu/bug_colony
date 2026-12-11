@@ -214,6 +214,13 @@ class Simulation {
     return PulseResult.fired(report);
   }
 
+  /// True while a predator is on the map and attacking.
+  bool get predatorAttacking => _predators.any(
+    (p) =>
+        p.state == PredatorState.approaching ||
+        p.state == PredatorState.fighting,
+  );
+
   /// Predator attacks beaten off (killed or driven away).
   int get predatorsRepelled => _repelled;
 

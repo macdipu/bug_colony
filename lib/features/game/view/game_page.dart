@@ -11,6 +11,7 @@ import 'package:bug_colony/features/game/cubit/simulation_cubit.dart';
 import 'package:bug_colony/features/game/cubit/simulation_state.dart';
 import 'package:bug_colony/features/game/flame/colony_game.dart';
 import 'package:bug_colony/features/game/level/prototype_level.dart';
+import 'package:bug_colony/features/game/widgets/advice_banner.dart';
 import 'package:bug_colony/features/game/widgets/briefing_card.dart';
 import 'package:bug_colony/features/game/widgets/build_toolbar.dart';
 import 'package:bug_colony/features/game/widgets/hint_banner.dart';
@@ -224,6 +225,12 @@ class _GameViewState extends State<GameView> {
                               optional: s.optional,
                               seconds: s.seconds,
                             ),
+                          ),
+                          const SizedBox(height: 6),
+                          BlocBuilder<SimulationCubit, SimulationState>(
+                            buildWhen: (a, b) => a.advice != b.advice,
+                            builder: (context, s) =>
+                                AdviceBanner(advice: s.advice),
                           ),
                           const SizedBox(height: 6),
                           HintBanner(hints: widget.page.level.hints),

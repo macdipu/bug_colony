@@ -40,4 +40,20 @@ enum StructureType {
   final Map<ResourceType, int> _cost;
 
   Inventory get cost => Inventory.of(_cost);
+
+  /// Player-facing name, e.g. "queen chamber".
+  String get label => switch (this) {
+    storage => 'storage room',
+    nursery => 'nursery',
+    barracks => 'barracks',
+    queenChamber => 'queen chamber',
+  };
+
+  /// Plural of [label].
+  String get plural => switch (this) {
+    storage => 'storage rooms',
+    nursery => 'nurseries',
+    barracks => 'barracks',
+    queenChamber => 'queen chambers',
+  };
 }

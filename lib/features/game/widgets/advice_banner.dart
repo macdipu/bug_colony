@@ -1,0 +1,56 @@
+import 'package:game_engine/game_engine.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The "what to do now" line (M9.0): always tells the player the next
+/// step, so no one is left staring at the colony wondering what to do.
+/// Danger is red, a coming threat amber, the next goal calm green.
+class AdviceBanner extends StatelessWidget {
+  const AdviceBanner({required this.advice, super.key});
+
+  final Advice? advice;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = advice;
+    if (a == null) return const SizedBox.shrink();
+    final (color, icon) = switch (a.kind) {
+      AdviceKind.danger => (const Color(0xE0B3261E), Icons.warning_rounded),
+      AdviceKind.warning => (const Color(0xE0C77C02), Icons.schedule),
+      AdviceKind.goal => (const Color(0xE02E6B30), Icons.flag_rounded),
+    };
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 360),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        child: DecoratedBox(
+          key: ValueKey(a),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: Colors.white24),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 18, color: Colors.white),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    a.text,
+                    key: const Key('advice_text'),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

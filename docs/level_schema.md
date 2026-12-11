@@ -26,6 +26,7 @@ Levels live in `assets/levels/<id>.json`, parsed by `LevelDefinition.fromJson` i
 | `pulse` | object | no | Colony Pulse tuning: `foodCost` (3), `cooldownSeconds` (60), `boostSeconds` (15), `boostPercent` (50) |
 | `rewardAmber` | int | no | Amber granted on first win |
 | `hints` | string[] | no | Tutorial lines shown in order |
+| `story` | string | no | One or two lines of story shown on the briefing in the queen's voice (every shipped level has one; tests check it). Flavour only |
 | `seed` | int | no | Simulation seed (default 1) |
 | `solution` | object[] | no | Known-good commands for the winnability test: digs are `{"at": [x, y]}`, rooms `{"place": "nursery", "at": [x, y]}`, seals `{"seal": [x, y]}`. Optional `atSeconds` gives a command later, e.g. re-digging after a cave-in. Try a level with `bash scripts/dart.sh run packages/game_engine/tool/play_level.dart assets/levels/2-1.json` |
 

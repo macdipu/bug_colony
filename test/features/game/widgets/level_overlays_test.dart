@@ -1,7 +1,9 @@
+import 'package:bug_colony/features/game/widgets/advice_banner.dart';
 import 'package:bug_colony/features/game/widgets/briefing_card.dart';
 import 'package:bug_colony/features/game/widgets/hint_banner.dart';
 import 'package:bug_colony/features/game/widgets/objectives_panel.dart';
 import 'package:bug_colony/features/game/widgets/result_overlay.dart';
+import 'package:bug_colony/features/levels/data/chapters.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -148,5 +150,58 @@ void briefingTests() {
     expect(find.text('Time limit: 2:00'), findsOneWidget);
     await t.tap(find.byKey(const Key('briefing_start')));
     expect(started, 1);
+  });
+
+  testWidgets('briefing tells the story, chapter intro and dangers', (t) async {
+    final level = LevelDefinition.fromJson({
+      'id': '2-1',
+      'name': 'Caps',
+      'story': 'Rain is coming.',
+      'chapter': 2,
+      'map': ['o.'],
+      'storage': [
+        [0, 0],
+      ],
+      'queen': [0, 0],
+      'workers': 1,
+      'objectives': [
+        {'kind': 'survive', 'seconds': 30},
+      ],
+      'predators': [
+        {
+          'spawn': [1, 0],
+          'atSeconds': 90,
+        },
+      ],
+      'flood': {'atSeconds': 60, 'durationSeconds': 20},
+      'starveSeconds': 40,
+    });
+    await t.pumpWidget(_wrap(BriefingCard(level: level, onStart: () {})));
+    expect(find.text('"Rain is coming."'), findsOneWidget);
+    expect(find.byKey(const Key('briefing_intro')), findsOneWidget);
+    expect(find.text('Chapter 2 · Mushroom Forest'), findsOneWidget);
+    expect(find.text(queenName), findsOneWidget);
+    expect(BriefingCard.dangers(level), hasLength(3));
+    expect(find.byKey(const Key('briefing_danger_2')), findsOneWidget);
+    expect(find.textContaining('A spider attacks after 90s'), findsOneWidget);
+  });
+
+  testWidgets('a mid-chapter level has no intro and no dangers', (t) async {
+    await t.pumpWidget(_wrap(BriefingCard(level: _level, onStart: () {})));
+    expect(find.byKey(const Key('briefing_intro')), findsNothing);
+    expect(find.byKey(const Key('briefing_story')), findsNothing);
+    expect(find.text('Watch out'), findsNothing);
+  });
+
+  testWidgets('advice banner: hidden without advice, text with it', (t) async {
+    await t.pumpWidget(_wrap(const AdviceBanner(advice: null)));
+    expect(find.byKey(const Key('advice_text')), findsNothing);
+    for (final kind in AdviceKind.values) {
+      await t.pumpWidget(
+        _wrap(AdviceBanner(advice: Advice(kind, 'Do ${kind.name}'))),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('Do ${kind.name}'), findsOneWidget);
+    }
   });
 }

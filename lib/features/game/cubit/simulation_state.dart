@@ -12,6 +12,7 @@ class SimulationState extends Equatable {
     this.seconds = 0,
     this.lastPulse,
     this.supplyUsed = false,
+    this.advice,
   });
 
   final SimSnapshot snapshot;
@@ -33,6 +34,9 @@ class SimulationState extends Equatable {
   /// True once this attempt's supply drop was taken.
   final bool supplyUsed;
 
+  /// What the player should do now (M9.0), or null.
+  final Advice? advice;
+
   SimulationState copyWith({
     SimSnapshot? snapshot,
     Priorities? priorities,
@@ -43,6 +47,7 @@ class SimulationState extends Equatable {
     double? seconds,
     PulseReport? lastPulse,
     bool? supplyUsed,
+    Advice? Function()? advice,
   }) => SimulationState(
     snapshot: snapshot ?? this.snapshot,
     priorities: priorities ?? this.priorities,
@@ -53,6 +58,7 @@ class SimulationState extends Equatable {
     seconds: seconds ?? this.seconds,
     lastPulse: lastPulse ?? this.lastPulse,
     supplyUsed: supplyUsed ?? this.supplyUsed,
+    advice: advice != null ? advice() : this.advice,
   );
 
   @override
@@ -66,5 +72,6 @@ class SimulationState extends Equatable {
     seconds,
     lastPulse,
     supplyUsed,
+    advice,
   ];
 }

@@ -27,6 +27,17 @@ Future<void> pumpUntil(
   throw TestFailure('Timed out waiting for $finder');
 }
 
+/// Taps Play and skips How to play, which a fresh save shows first.
+Future<void> tapPlay(WidgetTester t) async {
+  await t.tap(find.byKey(const Key('menu_play')));
+  await t.pump(const Duration(milliseconds: 500));
+  final skip = find.byKey(const Key('howto_skip'));
+  if (skip.evaluate().isNotEmpty) {
+    await t.tap(skip);
+    await t.pump(const Duration(milliseconds: 500));
+  }
+}
+
 void main() {
   // The colony game draws every frame, so pumpAndSettle would never return.
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
@@ -41,7 +52,7 @@ void main() {
       App(store: MemoryBlobStore(), audio: FakeAudioService()),
     );
     await pumpUntil(t, find.byKey(const Key('menu_play')));
-    await t.tap(find.byKey(const Key('menu_play')));
+    await tapPlay(t);
     await pumpUntil(t, find.byKey(const Key('level_1-1')));
     await t.tap(find.byKey(const Key('level_1-1')));
     await pumpUntil(t, find.byKey(const Key('briefing_start')));
@@ -76,7 +87,7 @@ void main() {
           '"amber":0}';
     await t.pumpWidget(App(store: store, audio: FakeAudioService()));
     await pumpUntil(t, find.byKey(const Key('menu_play')));
-    await t.tap(find.byKey(const Key('menu_play')));
+    await tapPlay(t);
     final card = find.byKey(const Key('level_1-5'));
     await pumpUntil(t, card);
     await t.ensureVisible(card);
@@ -109,7 +120,7 @@ void main() {
 
     await t.pageBack();
     await pumpUntil(t, find.byKey(const Key('menu_play')));
-    await t.tap(find.byKey(const Key('menu_play')));
+    await tapPlay(t);
     await pumpUntil(t, find.byKey(const Key('level_1-1')));
     await t.tap(find.byKey(const Key('level_1-1')));
     await pumpUntil(t, find.byKey(const Key('briefing_start')));
@@ -150,7 +161,7 @@ void main() {
 
     await t.pageBack();
     await pumpUntil(t, find.byKey(const Key('menu_play')));
-    await t.tap(find.byKey(const Key('menu_play')));
+    await tapPlay(t);
     await pumpUntil(t, find.byKey(const Key('level_1-1')));
     await t.tap(find.byKey(const Key('level_1-1')));
     await pumpUntil(t, find.byKey(const Key('briefing_start')));
@@ -179,7 +190,7 @@ void main() {
       ..blobs['settings'] = '{"speed":2}';
     await t.pumpWidget(App(store: store, audio: FakeAudioService()));
     await pumpUntil(t, find.byKey(const Key('menu_play')));
-    await t.tap(find.byKey(const Key('menu_play')));
+    await tapPlay(t);
     final card = find.byKey(const Key('level_2-3'));
     await pumpUntil(t, card);
     await t.ensureVisible(card);

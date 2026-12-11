@@ -1,6 +1,7 @@
 {
   "id": "3-1",
   "name": "Stone Maze",
+  "story": "Far from rain and spiders, the colony moves deep underground. Find a way through the stone maze.",
   "chapter": 3,
   "environment": "rocky_underground",
   "map": [

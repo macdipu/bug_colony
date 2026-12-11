@@ -118,7 +118,7 @@ void main() {
       );
       expect(
         const BuildObjective(StructureType.storage, 2).label,
-        'Build 2 storages',
+        'Build 2 storage rooms',
       );
       expect(const SurviveObjective(60).label, 'Survive 60s');
       expect(const ObjectiveProgress(3, 0).fraction, 1);
@@ -280,6 +280,7 @@ void main() {
         final level = LevelDefinition.parse(f.readAsStringSync());
         expect('${level.id}.json', name, reason: 'file name must match id');
         expect(validateLevel(level), isEmpty);
+        expect(level.story, isNotEmpty, reason: 'every level tells its story');
         final outcome = play(level, maxSeconds: level.timeLimitSeconds ?? 900);
         expect(outcome, isA<LevelWon>(), reason: '$name was not won');
       });

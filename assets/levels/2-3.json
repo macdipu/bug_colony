@@ -1,6 +1,7 @@
 {
   "id": "2-3",
   "name": "Growing Pains",
+  "story": "Spring rain is coming to the forest. A growing colony needs dry nurseries: seal the shafts before the water pours in.",
   "chapter": 2,
   "environment": "mushroom_forest",
   "map": [

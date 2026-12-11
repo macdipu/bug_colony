@@ -39,6 +39,7 @@ class LevelDefinition {
     this.flood,
     this.rewardAmber = 0,
     this.hints = const [],
+    this.story,
     this.seed = 1,
     this.solution = const [],
   });
@@ -97,6 +98,7 @@ class LevelDefinition {
       parSeconds: json['parSeconds'] as int?,
       rewardAmber: (json['rewardAmber'] as int?) ?? 0,
       hints: [for (final h in list('hints')) h! as String],
+      story: json['story'] as String?,
       seed: (json['seed'] as int?) ?? 1,
       solution: [
         for (final c in list('solution'))
@@ -133,6 +135,10 @@ class LevelDefinition {
 
   /// Tutorial lines shown in order (M5.7).
   final List<String> hints;
+
+  /// One or two lines of story for the briefing (M9.3). Flavour only:
+  /// no level needs it to be won.
+  final String? story;
   final int seed;
 
   /// Queen's room cell; enables eggs, larvae and population growth.

@@ -26,6 +26,7 @@ class SimulationCubit extends Cubit<SimulationState> {
         outcome: s.outcome,
         seconds: s.simulation.seconds,
         supplyUsed: s.simulation.supplyUsed,
+        advice: adviceFor(s),
       );
 
   Simulation get _sim => _session.simulation;
@@ -51,13 +52,14 @@ class SimulationCubit extends Cubit<SimulationState> {
       optional: _session.optional,
       outcome: _session.outcome,
       seconds: _sim.seconds,
+      advice: () => adviceFor(_session),
     ),
   );
 
   void setShare(TaskCategory category, int value, Set<TaskCategory> among) {
     final p = state.priorities.withShare(category, value, among: among);
     _sim.priorities = p;
-    emit(state.copyWith(priorities: p));
+    emit(state.copyWith(priorities: p, advice: () => adviceFor(_session)));
   }
 
   /// Player command: dig a soil cell.

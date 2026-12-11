@@ -1,6 +1,7 @@
 {
   "id": "3-4",
   "name": "Falling Stones",
+  "story": "Rocks shift above the tunnels. Keep the colony growing while the ceiling falls.",
   "chapter": 3,
   "environment": "rocky_underground",
   "map": [

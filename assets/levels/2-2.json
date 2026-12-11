@@ -1,6 +1,7 @@
 {
   "id": "2-2",
   "name": "Rumble Below",
+  "story": "The soft forest soil shifts and settles. When a tunnel caves in, dig around it.",
   "chapter": 2,
   "environment": "mushroom_forest",
   "map": [

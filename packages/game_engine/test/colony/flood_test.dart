@@ -56,7 +56,11 @@ void main() {
     runTo(s, 8);
     expect(
       s.flooded,
-      containsAll([const GridPos(2, 3), const GridPos(3, 3), GridPos(4, 3)]),
+      containsAll([
+        const GridPos(2, 3),
+        const GridPos(3, 3),
+        const GridPos(4, 3),
+      ]),
     );
     expect(s.flooded, isNot(contains(const GridPos(1, 3))));
     expect(s.grid.isWalkable(const GridPos(3, 3)), isFalse);

@@ -1,6 +1,7 @@
 {
   "id": "2-1",
   "name": "Under the Caps",
+  "story": "The backyard got too crowded, so the colony follows the scent of damp earth into the Mushroom Forest.",
   "chapter": 2,
   "environment": "mushroom_forest",
   "map": [

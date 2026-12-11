@@ -7,6 +7,7 @@ class GameSettings extends Equatable {
     this.sfx = true,
     this.vibration = true,
     this.speed = 1,
+    this.howToSeen = false,
   });
 
   /// Unknown or missing fields fall back to defaults, so old saves load.
@@ -24,6 +25,7 @@ class GameSettings extends Equatable {
       sfx: flag('sfx', d.sfx),
       vibration: flag('vibration', d.vibration),
       speed: speeds.contains(speed) ? speed : d.speed,
+      howToSeen: flag('howToSeen', d.howToSeen),
     );
   }
 
@@ -37,16 +39,22 @@ class GameSettings extends Equatable {
   /// Simulation time multiplier.
   final double speed;
 
+  /// True once the player has seen How to play; until then Play shows
+  /// it first (M9.0).
+  final bool howToSeen;
+
   GameSettings copyWith({
     bool? music,
     bool? sfx,
     bool? vibration,
     double? speed,
+    bool? howToSeen,
   }) => GameSettings(
     music: music ?? this.music,
     sfx: sfx ?? this.sfx,
     vibration: vibration ?? this.vibration,
     speed: speed ?? this.speed,
+    howToSeen: howToSeen ?? this.howToSeen,
   );
 
   Map<String, Object?> toJson() => {
@@ -55,8 +63,9 @@ class GameSettings extends Equatable {
     'sfx': sfx,
     'vibration': vibration,
     'speed': speed,
+    'howToSeen': howToSeen,
   };
 
   @override
-  List<Object?> get props => [music, sfx, vibration, speed];
+  List<Object?> get props => [music, sfx, vibration, speed, howToSeen];
 }

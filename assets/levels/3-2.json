@@ -1,6 +1,7 @@
 {
   "id": "3-2",
   "name": "Deep Stores",
+  "story": "Deep down, food is scarce. Build stores to last through the dark.",
   "chapter": 3,
   "environment": "rocky_underground",
   "map": [

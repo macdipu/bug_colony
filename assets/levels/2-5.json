@@ -1,6 +1,7 @@
 {
   "id": "2-5",
   "name": "Mushroom Fortress",
+  "story": "Maple dreams of a fortress under the mushroom caps: many ants, strong walls and no spider gets in.",
   "chapter": 2,
   "environment": "mushroom_forest",
   "map": [

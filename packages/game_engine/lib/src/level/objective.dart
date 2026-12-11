@@ -78,8 +78,8 @@ class BuildObjective extends Objective {
 
   @override
   String get label => count == 1
-      ? 'Build a ${structure.name}'
-      : 'Build $count ${structure.name}s';
+      ? 'Build a ${structure.label}'
+      : 'Build $count ${structure.plural}';
 
   @override
   List<Object?> get props => [structure, count];

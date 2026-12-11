@@ -13,6 +13,7 @@ export 'src/grid/cell_type.dart';
 export 'src/grid/colony_grid.dart';
 export 'src/grid/connectivity.dart';
 export 'src/grid/grid_pos.dart';
+export 'src/level/advisor.dart';
 export 'src/level/level_definition.dart';
 export 'src/level/level_session.dart';
 export 'src/level/level_validator.dart';
