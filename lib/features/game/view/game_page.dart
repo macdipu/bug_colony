@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bug_colony/app/ui/game_panel.dart';
 import 'package:bug_colony/features/ads/ads_service.dart';
 import 'package:bug_colony/features/ads/widgets/supply_drop_button.dart';
 import 'package:bug_colony/features/audio/audio_service.dart';
@@ -493,34 +494,29 @@ class _PauseOverlay extends StatelessWidget {
     return ColoredBox(
       color: Colors.black45,
       child: Center(
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Paused',
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    OutlinedButton(
-                      key: const Key('pause_levels'),
-                      onPressed: onLevels,
-                      child: const Text('Levels'),
-                    ),
-                    FilledButton(
-                      key: const Key('pause_resume'),
-                      onPressed: cubit.togglePause,
-                      child: const Text('Resume'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+        child: GamePanel(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Paused', style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                children: [
+                  OutlinedButton(
+                    key: const Key('pause_levels'),
+                    onPressed: onLevels,
+                    child: const Text('Levels'),
+                  ),
+                  FilledButton(
+                    key: const Key('pause_resume'),
+                    onPressed: cubit.togglePause,
+                    child: const Text('Resume'),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

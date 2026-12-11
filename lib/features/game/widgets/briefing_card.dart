@@ -1,3 +1,4 @@
+import 'package:bug_colony/app/ui/game_panel.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/levels/data/chapters.dart';
 import 'package:game_engine/game_engine.dart';
@@ -39,7 +40,8 @@ class BriefingCard extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),
-          child: Card(
+          child: GamePanel(
+            padding: EdgeInsets.zero,
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Row(

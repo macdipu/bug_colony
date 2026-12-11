@@ -1,3 +1,4 @@
+import 'package:bug_colony/app/ui/game_scaffold.dart';
 import 'package:bug_colony/features/collection/data/collection_entry.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/levels/data/level_repository.dart';
@@ -23,7 +24,7 @@ class _CollectionPageState extends State<CollectionPage> {
   @override
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressCubit>().state;
-    return Scaffold(
+    return GameScaffold(
       appBar: AppBar(title: const Text('Colony Collection')),
       body: FutureBuilder<List<LevelDefinition>>(
         future: _levels,

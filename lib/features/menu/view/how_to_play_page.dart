@@ -1,3 +1,5 @@
+import 'package:bug_colony/app/ui/game_panel.dart';
+import 'package:bug_colony/app/ui/game_scaffold.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/levels/data/chapters.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,7 +85,8 @@ class _HowToPlayPageState extends State<HowToPlayPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
-    return Scaffold(
+    return GameScaffold(
+      seed: 5,
       body: SafeArea(
         child: Column(
           children: [
@@ -100,14 +103,18 @@ class _HowToPlayPageState extends State<HowToPlayPage> {
                           Portrait(id: s.portrait, fallback: s.icon, size: 140),
                           const SizedBox(width: 24),
                           Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(s.title, style: theme.headlineMedium),
-                                const SizedBox(height: 12),
-                                Text(s.text, style: theme.titleMedium),
-                              ],
+                            child: Center(
+                              child: GamePanel(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(s.title, style: theme.headlineMedium),
+                                    const SizedBox(height: 12),
+                                    Text(s.text, style: theme.titleMedium),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ],

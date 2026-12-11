@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bug_colony/app/ui/game_scaffold.dart';
 import 'package:bug_colony/features/settings/cubit/settings_cubit.dart';
 import 'package:bug_colony/features/settings/data/game_settings.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,7 +11,7 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return GameScaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: BlocBuilder<SettingsCubit, GameSettings>(
         builder: (context, s) {

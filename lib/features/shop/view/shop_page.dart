@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bug_colony/app/ui/game_scaffold.dart';
 import 'package:bug_colony/features/progress/cubit/progress_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:game_engine/game_engine.dart';
@@ -20,7 +21,7 @@ class ShopPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ProgressCubit, PlayerProgress>(
-      builder: (context, p) => Scaffold(
+      builder: (context, p) => GameScaffold(
         appBar: AppBar(
           title: const Text('Upgrades'),
           actions: [

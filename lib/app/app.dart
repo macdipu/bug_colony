@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bug_colony/app/ui/game_theme.dart';
 import 'package:bug_colony/features/ads/ads_service.dart';
 import 'package:bug_colony/features/audio/audio_service.dart';
 import 'package:bug_colony/features/audio/flame_audio_service.dart';
@@ -80,18 +81,7 @@ class App extends StatelessWidget {
           child: MaterialApp(
             title: 'Bug Colony',
             debugShowCheckedModeBanner: false,
-            theme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(
-                seedColor: const Color(0xFF6B3FA0),
-                brightness: Brightness.dark,
-              ),
-              // Floating and narrow: a full-width bar covered the build
-              // tools and Pulse button (seen on the emulator).
-              snackBarTheme: const SnackBarThemeData(
-                behavior: SnackBarBehavior.floating,
-                width: 460,
-              ),
-            ),
+            theme: gameTheme(),
             home: const MenuPage(),
           ),
         ),

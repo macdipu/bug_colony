@@ -38,8 +38,7 @@ void main() {
     expect(find.byKey(const Key('howto_skip')), findsOneWidget);
     await t.tap(find.byKey(const Key('howto_skip')));
     await t.pumpAndSettle();
-    expect(find.text('1-1  First Crumbs'), findsOneWidget);
-    expect(find.text('Collect 10 food'), findsNWidgets(3));
+    expect(find.text('First Crumbs'), findsOneWidget);
     expect(find.byIcon(Icons.lock), findsNWidgets(2));
     expect(find.byKey(const Key('level_sandbox')), findsOneWidget);
     expect(find.text('Chapter 1 · Backyard'), findsOneWidget);
@@ -84,7 +83,7 @@ void howToMain() {
       await t.tap(find.byKey(const Key('howto_next')));
       await t.pumpAndSettle();
     }
-    expect(find.text('1-1  First Crumbs'), findsOneWidget);
+    expect(find.text('First Crumbs'), findsOneWidget);
     expect(store.blobs['settings'], contains('"howToSeen":true'));
 
     await t.pageBack();

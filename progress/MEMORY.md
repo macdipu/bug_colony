@@ -31,6 +31,7 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Simulation is deterministic (fixed tick, seeded RNG) and lives only in game_engine.
 - Amber is a reward-only resource; no real-money currency packs (CLAUDE.md guardrail).
 - Flooding (M9.1, 2026-12-11): water lives in a grid overlay (`ColonyGrid.isFlooded`), not a `CellType`, so drained cells keep their tunnel or room type and pathing/connectivity need no change. Rules chosen for a casual game: no drowning (a trapped ant keeps its cell dry), the queen's cell never floods, brood loss and lost time are the stakes. Sealed cells stay walkable; the cost (level data, default 2 wood) is the trade-off.
+- UI look (ADR-0004, 2026-12-11): game screens drawn in code (lib/app/ui/: theme, GardenBackground, GamePanel, GameButton, GameTitle, GameScaffold); no fonts or bitmaps downloaded. Review screens without a device with `bash scripts/golden.sh --update` (real Roboto loaded from the Flutter SDK).
 - Ads (M8.1): `AdsService` with `NoAdsService` as the shipped default, so no ad SDK is in the app yet. One placement: supply drop (+15 food, once per attempt, game paused while the ad shows, food only on the reward callback). Adding an SDK (google_mobile_ads, test IDs only in dev, UMP consent, privacy policy) waits on the owner.
 
 ## Open questions
