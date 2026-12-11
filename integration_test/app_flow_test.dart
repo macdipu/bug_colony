@@ -167,4 +167,40 @@ void main() {
     expect(audio.musicOn, isFalse);
     expect(audio.played, isEmpty);
   });
+
+  testWidgets('rain level 2-3: water floods in, renders and drains', (
+    t,
+  ) async {
+    // 1-1 to 2-2 cleared, so 2-3 is open; 2x speed to keep it short.
+    final store = MemoryBlobStore()
+      ..blobs['progress'] =
+          '{"version":1,"bestStars":{"1-1":3,"1-2":3,"1-3":3,"1-4":3,'
+          '"1-5":3,"2-1":3,"2-2":3},"amber":0}'
+      ..blobs['settings'] = '{"speed":2}';
+    await t.pumpWidget(App(store: store, audio: FakeAudioService()));
+    await pumpUntil(t, find.byKey(const Key('menu_play')));
+    await t.tap(find.byKey(const Key('menu_play')));
+    final card = find.byKey(const Key('level_2-3'));
+    await pumpUntil(t, card);
+    await t.ensureVisible(card);
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(card);
+    await pumpUntil(t, find.byKey(const Key('briefing_start')));
+    await t.tap(find.byKey(const Key('briefing_start')));
+    await pumpUntil(t, find.byKey(const Key('tool_seal')));
+
+    // Rain starts at 150 s of game time and stops 40 s later.
+    await pumpUntil(
+      t,
+      find.textContaining('Water is pouring in'),
+      timeout: const Duration(minutes: 2),
+    );
+    debugPrint('rain started');
+    await pumpUntil(
+      t,
+      find.textContaining('Water is draining'),
+      timeout: const Duration(minutes: 1),
+    );
+    debugPrint('rain stopped');
+  });
 }

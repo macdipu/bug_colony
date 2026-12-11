@@ -34,6 +34,18 @@ class BuildCubit extends Cubit<BuildState> {
             message: r.ok ? 'Dig ordered' : "Can't dig: ${describe(r.issues)}",
           ),
         );
+      case BuildTool.seal:
+        final r = _sim.orderSeal(cell);
+        emit(
+          BuildState(
+            tool: BuildTool.seal,
+            cursor: cell,
+            issues: r.issues,
+            message: r.ok
+                ? 'Seal ordered'
+                : "Can't seal: ${describe(r.issues)}",
+          ),
+        );
       case BuildTool.storage:
       case BuildTool.nursery:
       case BuildTool.barracks:

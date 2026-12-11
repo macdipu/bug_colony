@@ -34,6 +34,8 @@ void main() {
     expect(BuildToolbar.label(BuildTool.storage), 'Storage');
   });
 
+  sealMain();
+
   testWidgets('shows only the tools it is given', (t) async {
     await t.pumpWidget(
       MaterialApp(
@@ -49,5 +51,32 @@ void main() {
     expect(find.byKey(const Key('tool_nursery')), findsOneWidget);
     expect(find.byKey(const Key('tool_barracks')), findsNothing);
     expect(BuildToolbar.label(BuildTool.queenChamber), 'Queen chamber');
+  });
+}
+
+void sealMain() {
+  test('the seal tool shows its price', () {
+    expect(BuildToolbar.label(BuildTool.seal), 'Seal');
+    expect(
+      BuildToolbar.costText(const Inventory({ResourceType.leaves: 2})),
+      '2 leaves',
+    );
+  });
+
+  testWidgets('seal tooltip carries the level price', (t) async {
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BuildToolbar(
+            tools: const [BuildTool.inspect, BuildTool.seal],
+            tool: BuildTool.inspect,
+            onTool: (_) {},
+            sealCost: const Inventory({ResourceType.wood: 2}),
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('tool_seal')), findsOneWidget);
+    expect(find.byTooltip('Seal: 2 wood'), findsOneWidget);
   });
 }

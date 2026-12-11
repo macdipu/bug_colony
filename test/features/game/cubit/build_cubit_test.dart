@@ -107,6 +107,8 @@ void main() {
     expect: () => [const BuildState(cursor: GridPos(1, 1)), const BuildState()],
   );
 
+  floodMain();
+
   test('describe lists issues in a fixed order', () {
     expect(
       BuildCubit.describe({
@@ -119,4 +121,49 @@ void main() {
       expect(BuildCubit.label(t), isNotEmpty);
     }
   });
+}
+
+void floodMain() {
+  blocTest<BuildCubit, BuildState>(
+    'seal orders a tunnel and explains refusals',
+    build: () => BuildCubit(
+      SimulationCubit(
+        () => LevelSession(
+          LevelDefinition.fromJson(const {
+            'id': 'rain',
+            'name': 'Rain',
+            'chapter': 0,
+            'map': ['....', 'oot#', '####'],
+            'storage': [
+              [0, 1],
+            ],
+            'workers': 1,
+            'inventory': {'wood': 10},
+            'objectives': [
+              {'kind': 'survive', 'seconds': 3600},
+            ],
+            'flood': {'atSeconds': 600, 'durationSeconds': 10},
+          }),
+        ),
+      ),
+    ),
+    act: (c) => c
+      ..selectTool(BuildTool.seal)
+      ..tapCell(const GridPos(2, 1))
+      ..tapCell(const GridPos(0, 1)),
+    expect: () => [
+      const BuildState(tool: BuildTool.seal),
+      const BuildState(
+        tool: BuildTool.seal,
+        cursor: GridPos(2, 1),
+        message: 'Seal ordered',
+      ),
+      const BuildState(
+        tool: BuildTool.seal,
+        cursor: GridPos(0, 1),
+        issues: {PlacementIssue.notTunnel},
+        message: "Can't seal: only tunnels can be sealed",
+      ),
+    ],
+  );
 }

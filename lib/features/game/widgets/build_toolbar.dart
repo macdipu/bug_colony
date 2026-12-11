@@ -13,6 +13,7 @@ class BuildToolbar extends StatelessWidget {
     this.tools = BuildTool.values,
     this.message,
     this.messageIsError = false,
+    this.sealCost,
     super.key,
   });
 
@@ -24,9 +25,13 @@ class BuildToolbar extends StatelessWidget {
   final String? message;
   final bool messageIsError;
 
+  /// Price of one seal order, shown on the Seal tool (flood levels).
+  final Inventory? sealCost;
+
   static const Map<BuildTool, IconData> icons = {
     BuildTool.inspect: Icons.touch_app,
     BuildTool.dig: Icons.hardware,
+    BuildTool.seal: Icons.water_damage,
     BuildTool.storage: Icons.inventory_2,
     BuildTool.nursery: Icons.egg,
     BuildTool.barracks: Icons.shield,
@@ -36,12 +41,15 @@ class BuildToolbar extends StatelessWidget {
   static String label(BuildTool t) => switch (t) {
     BuildTool.inspect => 'Look',
     BuildTool.dig => 'Dig',
+    BuildTool.seal => 'Seal',
     _ => BuildCubit.label(t.structure!),
   };
 
-  static String cost(StructureType type) => [
+  static String cost(StructureType type) => costText(type.cost);
+
+  static String costText(Inventory cost) => [
     for (final r in ResourceType.values)
-      if (type.cost[r] > 0) '${type.cost[r]} ${r.name}',
+      if (cost[r] > 0) '${cost[r]} ${r.name}',
   ].join(' · ');
 
   @override
@@ -96,7 +104,9 @@ class BuildToolbar extends StatelessWidget {
                 children: [
                   for (final t in tools)
                     Tooltip(
-                      message: t.structure == null
+                      message: t == BuildTool.seal && sealCost != null
+                          ? '${label(t)}: ${costText(sealCost!)}'
+                          : t.structure == null
                           ? label(t)
                           : '${label(t)}: ${cost(t.structure!)}',
                       child: Padding(

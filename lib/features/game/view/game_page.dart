@@ -18,6 +18,7 @@ import 'package:bug_colony/features/game/widgets/objectives_panel.dart';
 import 'package:bug_colony/features/game/widgets/priority_panel.dart';
 import 'package:bug_colony/features/game/widgets/prototype_hud.dart';
 import 'package:bug_colony/features/game/widgets/pulse_button.dart';
+import 'package:bug_colony/features/game/widgets/rain_banner.dart';
 import 'package:bug_colony/features/game/widgets/resource_bar.dart';
 import 'package:bug_colony/features/game/widgets/result_overlay.dart';
 import 'package:bug_colony/features/progress/cubit/progress_cubit.dart';
@@ -226,6 +227,16 @@ class _GameViewState extends State<GameView> {
                           ),
                           const SizedBox(height: 6),
                           HintBanner(hints: widget.page.level.hints),
+                          if (widget.page.level.flood != null)
+                            BlocBuilder<SimulationCubit, SimulationState>(
+                              buildWhen: (a, b) =>
+                                  a.snapshot.floodPhase !=
+                                  b.snapshot.floodPhase,
+                              builder: (context, s) => Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: RainBanner(phase: s.snapshot.floodPhase),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -294,12 +305,15 @@ class _GameViewState extends State<GameView> {
                       builder: (context, s) => BuildToolbar(
                         tools: [
                           for (final t in BuildTool.values)
-                            if (t.structure == null ||
-                                widget.page.level.structures.contains(
-                                  t.structure,
-                                ))
+                            if (t == BuildTool.seal
+                                ? widget.page.level.flood != null
+                                : t.structure == null ||
+                                      widget.page.level.structures.contains(
+                                        t.structure,
+                                      ))
                               t,
                         ],
+                        sealCost: widget.page.level.flood?.sealCost,
                         tool: s.tool,
                         message: s.message,
                         messageIsError: s.issues.isNotEmpty,

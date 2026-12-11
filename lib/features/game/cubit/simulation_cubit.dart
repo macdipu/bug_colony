@@ -63,6 +63,10 @@ class SimulationCubit extends Cubit<SimulationState> {
   /// Player command: dig a soil cell.
   PlacementResult orderDig(GridPos cell) => _command(() => _sim.orderDig(cell));
 
+  /// Player command: seal a tunnel cell against rain (M9.1).
+  PlacementResult orderSeal(GridPos cell) =>
+      _command(() => _sim.orderSeal(cell));
+
   /// Player command: place a room with its top-left cell at [origin].
   PlacementResult place(StructureType type, GridPos origin) =>
       _command(() => _sim.place(type, origin));

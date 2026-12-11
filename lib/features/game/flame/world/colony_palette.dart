@@ -82,6 +82,11 @@ class ColonyPalette {
   static const Color dust = Color(0xFFB08458);
   static const Color spore = Color(0xCCF6E58C);
   static const Color pulse = Color(0x887FE0FF);
+
+  /// Flood water, a sealed tunnel plug and a pending seal order (M9.1).
+  static const Color water = Color(0xB03C82D2);
+  static const Color seal = Color(0xE07A5A34);
+  static const Color sealOrder = Color(0x9040B0E0);
   static const Color spider = Color(0xFF24202A);
   static const Color spiderMark = Color(0xFFB8432E);
 

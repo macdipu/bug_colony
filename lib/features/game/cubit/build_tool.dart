@@ -4,6 +4,7 @@ import 'package:game_engine/game_engine.dart';
 enum BuildTool {
   inspect(null),
   dig(null),
+  seal(null),
   storage(StructureType.storage),
   nursery(StructureType.nursery),
   barracks(StructureType.barracks),
@@ -11,6 +12,6 @@ enum BuildTool {
 
   BuildTool(this.structure);
 
-  /// Room this tool places, or null for inspect/dig.
+  /// Room this tool places, or null for inspect, dig and seal.
   final StructureType? structure;
 }
