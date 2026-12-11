@@ -33,3 +33,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-11 23:49 · machine: chowdhury · branch: main@796d6b7
 - **Summary:** M9.0: story for all 15 levels (Queen Maple, chapter intros), How to play, advisor line in the HUD, defeat tips; game UI look (ADR-0004): painted background, wooden panels, chunky buttons, level tunnel map, HUD panels; golden screenshots of menu screens
 - **Next:** Look at the game on the emulator when it is free (another project's app holds it): rerun the 2-3 rain flow and the 1-1 flow, check HUD readability; then M9.4 entrance risk
+
+### 2026-12-12 00:10 · machine: chowdhury · branch: main@dd93878
+- **Summary:** Emulator check: all 5 integration flows pass (incl. 2-3 rain); water reads clearly; HUD trimmed (rain banner removed, compact advice and hint lines, water-drop Seal icon)
+- **Next:** Restyle build chips and priority sliders; then M9.4 entrance risk
