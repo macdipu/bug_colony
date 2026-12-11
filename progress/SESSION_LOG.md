@@ -25,3 +25,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-05 16:56 · machine: chowdhury · branch: main@9acaadb
 - **Summary:** Shop and settings integration flows; surface decor baked into one mesh (69 to 37 draws at 12 ants, 251 to 207 at 100)
 - **Next:** Real-device check (M1.8/M7.1); room prop merge (M7.2); A2.2 tunnel kit; A2.3 room walls
+
+### 2026-12-11 23:23 · machine: chowdhury · branch: main@8fefdba
+- **Summary:** M9.1 flooding hazard (engine, seals, drain, brood loss; level 2-3 uses it) and its app side (water render, Seal tool, rain banner). Owner feedback logged as M9.0: game look and missing story/instructions
+- **Next:** M9.0: story + how-to-play (M9.3) and game-style UI pass (M6.6); rerun the 2-3 rain integration flow when the emulator is free
