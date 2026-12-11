@@ -21,17 +21,17 @@ class _HintBannerState extends State<HintBanner> {
       // Capped and wrapping: long hints ran under the resource bar and
       // were cut off (seen on the emulator).
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 360),
+        constraints: const BoxConstraints(maxWidth: 300),
         child: Card(
           color: Colors.amber.shade100,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             // Dark ink set explicitly: the app runs a dark theme, whose
             // light default text vanished on this pale card.
             child: IconTheme.merge(
               data: const IconThemeData(color: Colors.black87),
               child: DefaultTextStyle.merge(
-                style: const TextStyle(color: Colors.black87),
+                style: const TextStyle(color: Colors.black87, fontSize: 12.5),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

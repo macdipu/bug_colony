@@ -19,7 +19,7 @@ class AdviceBanner extends StatelessWidget {
       AdviceKind.goal => (const Color(0xE02E6B30), Icons.flag_rounded),
     };
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 360),
+      constraints: const BoxConstraints(maxWidth: 300),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 250),
         child: DecoratedBox(
@@ -30,11 +30,11 @@ class AdviceBanner extends StatelessWidget {
             border: Border.all(color: Colors.white24),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 18, color: Colors.white),
+                Icon(icon, size: 16, color: Colors.white),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
@@ -42,6 +42,7 @@ class AdviceBanner extends StatelessWidget {
                     key: const Key('advice_text'),
                     style: const TextStyle(
                       color: Colors.white,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

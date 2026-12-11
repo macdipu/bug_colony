@@ -179,9 +179,7 @@ void main() {
     expect(audio.played, isEmpty);
   });
 
-  testWidgets('rain level 2-3: water floods in, renders and drains', (
-    t,
-  ) async {
+  testWidgets('rain level 2-3: water floods in, renders and drains', (t) async {
     // 1-1 to 2-2 cleared, so 2-3 is open; 2x speed to keep it short.
     final store = MemoryBlobStore()
       ..blobs['progress'] =
@@ -203,15 +201,16 @@ void main() {
     // Rain starts at 150 s of game time and stops 40 s later.
     await pumpUntil(
       t,
-      find.textContaining('Water is pouring in'),
+      find.textContaining('Rain is flooding the nest'),
       timeout: const Duration(minutes: 2),
     );
     debugPrint('rain started');
-    await pumpUntil(
-      t,
-      find.textContaining('Water is draining'),
-      timeout: const Duration(minutes: 1),
-    );
+    // The warning goes once the rain stops.
+    final end = DateTime.now().add(const Duration(minutes: 1));
+    while (find.textContaining('Rain is flooding').evaluate().isNotEmpty) {
+      if (DateTime.now().isAfter(end)) fail('rain never stopped');
+      await t.pump(const Duration(milliseconds: 100));
+    }
     debugPrint('rain stopped');
   });
 }

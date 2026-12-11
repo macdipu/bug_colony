@@ -32,7 +32,7 @@ class BuildToolbar extends StatelessWidget {
   static const Map<BuildTool, IconData> icons = {
     BuildTool.inspect: Icons.touch_app,
     BuildTool.dig: Icons.hardware,
-    BuildTool.seal: Icons.water_damage,
+    BuildTool.seal: Icons.water_drop,
     BuildTool.storage: Icons.inventory_2,
     BuildTool.nursery: Icons.egg,
     BuildTool.barracks: Icons.shield,
