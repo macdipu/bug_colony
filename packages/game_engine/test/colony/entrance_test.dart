@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:game_engine/game_engine.dart';
 import 'package:test/test.dart';
 
@@ -39,6 +42,7 @@ void run(Simulation sim, int ticks) {
 }
 
 void main() {
+  levelTests();
   test('the spider comes in through the entrance nearest its spawn', () {
     expect(nest().createSimulation().guardEntrance, const GridPos(1, 2));
     expect(
@@ -94,5 +98,22 @@ void main() {
     }
 
     expect(cells(), cells());
+  });
+}
+
+void levelTests() {
+  test('level 2-4: a new tunnel by the wood becomes the spider door', () {
+    final json =
+        jsonDecode(File('../../assets/levels/2-4.json').readAsStringSync())
+            as Map<String, Object?>;
+    final sim = LevelDefinition.fromJson(json).createSimulation();
+    while (sim.seconds < 55) {
+      sim.step();
+    }
+    expect(sim.guardEntrance, const GridPos(4, 2));
+    sim.grid[const GridPos(11, 3)] = CellType.tunnel;
+    sim.grid[const GridPos(11, 2)] = CellType.tunnel;
+    sim.step();
+    expect(sim.guardEntrance, const GridPos(11, 2));
   });
 }

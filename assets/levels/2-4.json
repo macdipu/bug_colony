@@ -40,7 +40,8 @@
   "rewardAmber": 2,
   "hints": [
     "Two spiders this time, from two directions.",
-    "Build the barracks before the second one arrives."
+    "Build the barracks before the second one arrives.",
+    "A tunnel up by the wood saves trips, but spiders will use it too."
   ],
   "solution": [{"place": "barracks", "at": [6, 5]}]
 }
