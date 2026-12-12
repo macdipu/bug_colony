@@ -1,4 +1,6 @@
 import 'package:bug_colony/app/app.dart';
+import 'package:bug_colony/features/analytics/analytics_event.dart';
+import 'package:bug_colony/features/analytics/analytics_service.dart';
 import 'package:bug_colony/features/audio/audio_service.dart';
 import 'package:bug_colony/features/levels/data/level_repository.dart';
 import 'package:bug_colony/features/menu/view/how_to_play_page.dart';
@@ -68,12 +70,14 @@ void howToMain() {
   testWidgets('How to play: Next through every step, then never again', (
     t,
   ) async {
+    final analytics = FakeAnalyticsService();
     final store = MemoryBlobStore();
     await t.pumpWidget(
       App(
         store: store,
         levels: FakeLevelRepository([_level('1-1', 'First Crumbs')]),
         audio: FakeAudioService(),
+        analytics: analytics,
       ),
     );
     await t.tap(find.byKey(const Key('menu_play')));
@@ -85,6 +89,7 @@ void howToMain() {
     }
     expect(find.text('First Crumbs'), findsOneWidget);
     expect(store.blobs['settings'], contains('"howToSeen":true'));
+    expect(analytics.logged.map((e) => e.kind), [AnalyticsKind.tutorialDone]);
 
     await t.pageBack();
     await t.pumpAndSettle();

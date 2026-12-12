@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:bug_colony/app/ui/game_theme.dart';
 import 'package:bug_colony/features/ads/ads_service.dart';
+import 'package:bug_colony/features/analytics/analytics_service.dart';
+import 'package:bug_colony/features/analytics/local_analytics_service.dart';
 import 'package:bug_colony/features/audio/audio_service.dart';
 import 'package:bug_colony/features/audio/flame_audio_service.dart';
 import 'package:bug_colony/features/levels/data/level_repository.dart';
@@ -20,6 +22,7 @@ class App extends StatelessWidget {
     this.levels,
     this.audio,
     this.ads,
+    this.analytics,
     super.key,
   });
 
@@ -35,6 +38,9 @@ class App extends StatelessWidget {
   /// Rewarded ads; none until an ad SDK is chosen (M8.1).
   final AdsService? ads;
 
+  /// Playtest metrics; by default kept on the device only (M9.11).
+  final AnalyticsService? analytics;
+
   @override
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
@@ -43,6 +49,9 @@ class App extends StatelessWidget {
           create: (_) => levels ?? AssetLevelRepository(),
         ),
         RepositoryProvider(create: (_) => ProgressRepository(store)),
+        RepositoryProvider<AnalyticsService>(
+          create: (_) => analytics ?? LocalAnalyticsService(store),
+        ),
         RepositoryProvider<AdsService>(
           create: (_) => ads ?? const NoAdsService(),
         ),

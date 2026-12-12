@@ -165,8 +165,9 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [~] M9.10 First-session pacing (§15.4): time levels 1-1 to 1-5 with the integration flows; first threat within about 5-7 min of total play
   - Done when: timings logged in TASKS; tuned levels pass their integration flows
   - Finding (2026-12-12, from par times): levels 1-1 to 1-4 add up to 1050 s (17.5 min) before the first spider (1-5 at 90 s), about 3x the 5-7 min target. Proposal: a lone weak spider in 1-3 (cut 1-4 par to about 300 s), then re-time with the integration flows. Needs the owner's call: it changes the level order of difficulty.
-- [ ] M9.11 On-device playtest metrics (§15.5): `AnalyticsService` with a local-only implementation (level start, win, fail, retry, duration) and a fake; export from a debug-only settings entry. No network
+- [x] M9.11 On-device playtest metrics (§15.5): `AnalyticsService` with a local-only implementation (level start, win, fail, retry, duration) and a fake; export from a debug-only settings entry. No network
   - Done when: service tests; nothing leaves the device
+  - Done (2026-12-12): `AnalyticsService` (+ `FakeAnalyticsService`), `LocalAnalyticsService` on the BlobStore (newest 1000 events, damaged file starts fresh, no network code). Logged: tutorialDone, levelStart, levelWin (seconds, stars), levelFail, levelRetry. Debug-only settings entry "Playtest data" shows the JSON.
 - [ ] M9.12 Owner decisions: level count (10 vs the 15 built), Workshop function, food source loss in MVP (MEMORY.md)
 
 ---

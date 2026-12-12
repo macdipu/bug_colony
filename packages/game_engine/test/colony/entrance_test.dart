@@ -14,7 +14,7 @@ LevelDefinition nest({bool rightDoor = false, int atSeconds = 30}) =>
       'map': [
         '..........',
         '..........',
-        rightDoor ? '#t######t#' : '#t########',
+        if (rightDoor) '#t######t#' else '#t########',
         '#tttttttt#',
         '#o########',
       ],

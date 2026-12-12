@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:bug_colony/app/ui/game_panel.dart';
 import 'package:bug_colony/features/ads/ads_service.dart';
 import 'package:bug_colony/features/ads/widgets/supply_drop_button.dart';
+import 'package:bug_colony/features/analytics/analytics_event.dart';
+import 'package:bug_colony/features/analytics/analytics_log.dart';
+import 'package:bug_colony/features/analytics/analytics_service.dart';
 import 'package:bug_colony/features/audio/audio_service.dart';
 import 'package:bug_colony/features/audio/sound_cues.dart';
 import 'package:bug_colony/features/game/cubit/build_cubit.dart';
@@ -113,11 +116,51 @@ class _GameViewState extends State<GameView> {
 
   late final AudioService _audio;
 
+  void _logOutcome(BuildContext context, SimulationState s) {
+    if (widget.page.sandbox) return;
+    final analytics = context.read<AnalyticsService>();
+    final id = widget.page.level.id;
+    switch (s.outcome) {
+      case LevelWon(:final stars):
+        analytics.record(
+          AnalyticsKind.levelWin,
+          levelId: id,
+          seconds: s.seconds,
+          stars: stars,
+        );
+      case LevelLost():
+        analytics.record(
+          AnalyticsKind.levelFail,
+          levelId: id,
+          seconds: s.seconds,
+        );
+      case LevelRunning():
+        break;
+    }
+  }
+
+  void _retry() {
+    if (!widget.page.sandbox) {
+      context.read<AnalyticsService>().record(
+        AnalyticsKind.levelRetry,
+        levelId: widget.page.level.id,
+        seconds: context.read<SimulationCubit>().state.seconds,
+      );
+    }
+    unawaited(_game.reset());
+  }
+
   /// True while a rewarded ad is loading or on screen.
   bool _adBusy = false;
 
   void _start() {
     setState(() => _briefing = false);
+    if (!widget.page.sandbox) {
+      context.read<AnalyticsService>().record(
+        AnalyticsKind.levelStart,
+        levelId: widget.page.level.id,
+      );
+    }
     context.read<SimulationCubit>().togglePause();
   }
 
@@ -153,6 +196,7 @@ class _GameViewState extends State<GameView> {
         BlocListener<SimulationCubit, SimulationState>(
           listenWhen: (a, b) => a.outcome != b.outcome,
           listener: (context, s) {
+            _logOutcome(context, s);
             switch (s.outcome) {
               case LevelWon():
                 audio.play(Sfx.win);
@@ -385,7 +429,7 @@ class _GameViewState extends State<GameView> {
               if (s.outcome is! LevelRunning) {
                 return ResultOverlay(
                   outcome: s.outcome,
-                  onRetry: _game.reset,
+                  onRetry: _retry,
                   onLevels: () => Navigator.of(context).maybePop(),
                   onNext: _hasNext ? _openNext : null,
                 );

@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:bug_colony/app/ui/game_scaffold.dart';
+import 'package:bug_colony/features/analytics/analytics_service.dart';
 import 'package:bug_colony/features/settings/cubit/settings_cubit.dart';
 import 'package:bug_colony/features/settings/data/game_settings.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,9 +52,37 @@ class SettingsPage extends StatelessWidget {
                   onSelectionChanged: (v) => set(s.copyWith(speed: v.single)),
                 ),
               ),
+              if (kDebugMode)
+                ListTile(
+                  key: const Key('settings_playtest'),
+                  title: const Text('Playtest data (debug)'),
+                  subtitle: const Text('Stays on this device'),
+                  trailing: const Icon(Icons.analytics_outlined),
+                  onTap: () => unawaited(_showExport(context)),
+                ),
             ],
           );
         },
+      ),
+    );
+  }
+
+  static Future<void> _showExport(BuildContext context) async {
+    final text = await context.read<AnalyticsService>().exportJson();
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Playtest data'),
+        content: SingleChildScrollView(
+          child: SelectableText(text, key: const Key('playtest_json')),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close'),
+          ),
+        ],
       ),
     );
   }

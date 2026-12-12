@@ -4,6 +4,9 @@ import 'package:bug_colony/app/ui/game_button.dart';
 import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/app/ui/game_title.dart';
 import 'package:bug_colony/app/ui/garden_background.dart';
+import 'package:bug_colony/features/analytics/analytics_event.dart';
+import 'package:bug_colony/features/analytics/analytics_log.dart';
+import 'package:bug_colony/features/analytics/analytics_service.dart';
 import 'package:bug_colony/features/collection/view/collection_page.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/levels/view/level_select_page.dart';
@@ -139,6 +142,7 @@ class MenuPage extends StatelessWidget {
 void _play(BuildContext context) {
   final navigator = Navigator.of(context);
   final settings = context.read<SettingsCubit>();
+  final analytics = context.read<AnalyticsService>();
   Route<void> levels() =>
       MaterialPageRoute<void>(builder: (_) => const LevelSelectPage());
   if (settings.state.howToSeen) {
@@ -150,6 +154,7 @@ void _play(BuildContext context) {
       builder: (_) => HowToPlayPage(
         onDone: () {
           unawaited(settings.update(settings.state.copyWith(howToSeen: true)));
+          analytics.record(AnalyticsKind.tutorialDone);
           navigator.pushReplacement(levels());
         },
       ),

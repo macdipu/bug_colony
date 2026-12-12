@@ -859,8 +859,6 @@ class Simulation {
     _workers.add(Worker(id: _nextWorkerId++, cell: b.cell));
   }
 
-  /// True when [cell] is a tunnel one-wide and already holding [config.tunnelCapacity]
-  /// ants other than [mover] (M9.5).
   /// One-wide tunnel cells that hold [SimConfig.tunnelCapacity] ants or more,
   /// row by row (the bottlenecks the player sees).
   List<GridPos> get crowdedCells {
@@ -877,6 +875,8 @@ class Simulation {
     ]..sort((a, b) => a.y != b.y ? a.y.compareTo(b.y) : a.x.compareTo(b.x));
   }
 
+  /// True when `cell` is a one-wide tunnel already holding `tunnelCapacity`
+  /// ants other than `mover` (M9.5).
   bool _crowded(GridPos cell, Worker mover) {
     if (grid[cell] != CellType.tunnel) return false;
     // A cell with a side opening (two lanes, a junction) is wide enough.
@@ -1166,9 +1166,10 @@ class Simulation {
   /// How many ants work on each task category right now.
   Map<TaskCategory, int> get busyByCategory => _countByCategory();
 
-  /// A threat just started (guard time or an attack): ants over their share drop what they do so
-  /// defenders can rush, and pick work again by priorities afterwards
-  /// (M9.6). Ants carrying food finish the delivery first.
+  /// A threat just started (guard time or an attack): ants over their
+  /// share drop what they do so defenders can rush, and pick work again by
+  /// priorities afterwards (M9.6). Ants carrying food finish the delivery
+  /// first.
   void _emergency() {
     for (final w in _workers) {
       final c = w.category;
