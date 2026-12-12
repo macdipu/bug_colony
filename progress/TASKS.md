@@ -153,8 +153,9 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
   - Done so far (2026-12-12): engine. When defend work starts (guard window or attack), ants over their share drop work (carriers finish delivery) and re-pick by priorities; after the threat they return to normal work. `Simulation.busyByCategory`. 3 tests in `emergency_test.dart`. Left: alarm animation (ants rushing, a short alert cue), emulator look
 - [ ] M9.7 Exploration (discovery): unknown cells hidden until explorers reach them; hidden food caches and chambers; Explore share
   - Done when: engine tests for reveal; one level with a hidden cache that helps a 3-star run
-- [ ] M9.8 Colony evolution look (growth): nest look changes in stages with population and rooms (entrance mound, room dressing, traffic)
+- [~] M9.8 Colony evolution look (growth): nest look changes in stages with population and rooms (entrance mound, room dressing, traffic)
   - Done when: the five stages of §15.1 are visible in a sandbox preset
+  - Done so far (2026-12-12): engine `colonyStage(snapshot)` (5 stages from ants and finished rooms, 3 tests) and an entrance mound that grows with the stage (`MoundLayer`; the seedling heap is visible on the emulator in 2-3). Left: room dressing per stage, stage name in the HUD, sandbox preset showing all five
 - [x] M9.9 Level plan review (§15.3): map each of the 15 levels to the mechanic it introduces; fix any level that adds nothing new; slot flooding and entrance levels in
   - Done when: table in GAME_DESIGN §9; each chapter adds at least one mechanic
   - Done (2026-12-12): table in GAME_DESIGN §9.

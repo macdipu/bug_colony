@@ -6,6 +6,7 @@ export 'src/build/structure.dart';
 export 'src/build/structure_type.dart';
 export 'src/colony/brood.dart' show BroodStage;
 export 'src/colony/cave_in.dart';
+export 'src/colony/colony_stage.dart';
 export 'src/colony/flood.dart';
 export 'src/colony/predator.dart' show PredatorSpec, PredatorState;
 export 'src/colony/pulse.dart';
