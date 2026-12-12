@@ -87,6 +87,9 @@ class ColonyPalette {
   static const Color water = Color(0xB03C82D2);
   static const Color seal = Color(0xE07A5A34);
   static const Color sealOrder = Color(0x9040B0E0);
+
+  /// Marks the entrance a spider will use, where defenders wait (M9.4).
+  static const Color guard = Color(0xA0E8503A);
   static const Color spider = Color(0xFF24202A);
   static const Color spiderMark = Color(0xFFB8432E);
 

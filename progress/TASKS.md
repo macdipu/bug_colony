@@ -144,7 +144,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
   - Done when: all 15 levels have text; widget test for the briefing; no level needs the text to be won
 - [~] M9.4 Entrance risk (tunnel strategy): predators come in through the nearest surface entrance; soldiers guard entrances; extra entrances shorten trips but add attack paths
   - Done when: engine tests for entrance choice and guarding; one level where entrance placement matters
-  - Done so far (2026-12-12): engine guard post. Defend ants wait at the entrance the next spider will use (30 s lead, `guardLeadTicks`), `Simulation.guardEntrance` and `SimSnapshot.guardEntrance`; a new surface tunnel nearer the spawn becomes the way in. 5 tests in `entrance_test.dart`. The advice line names the side (left, middle, right tunnel). Left: a marker on the map, a level where entrance placement matters
+  - Done so far (2026-12-12): engine guard post. Defend ants wait at the entrance the next spider will use (30 s lead, `guardLeadTicks`), `Simulation.guardEntrance` and `SimSnapshot.guardEntrance`; a new surface tunnel nearer the spawn becomes the way in. 5 tests in `entrance_test.dart`. The advice line names the side (left, middle, right tunnel). A red marker shows the guarded entrance (spider flow passes on the emulator). Left: a level where entrance placement matters
 - [ ] M9.5 Tunnel congestion (tunnel strategy): too many ants on a one-wide cell slow down, so wide halls and parallel tunnels pay off
   - Done when: engine tests; stays deterministic; Pulse marks bottlenecks
 - [ ] M9.6 Emergency reaction (living colony): when a threat starts, nearby workers drop low-priority work, defenders rush, all return to their tasks afterwards, and animations show it

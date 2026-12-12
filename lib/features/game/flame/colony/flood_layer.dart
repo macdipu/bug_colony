@@ -12,7 +12,8 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:game_engine/game_engine.dart';
 
 /// Flood hazard look (M9.1/M9.2): water over flooded cells, a plug on
-/// sealed tunnels and a marker on seal orders. Each kind is one merged
+/// sealed tunnels and a marker on seal orders. M9.4 adds a red
+/// marker on the entrance a spider will use. Each kind is one merged
 /// mesh, rebuilt only when its cells change (every few seconds while it
 /// rains), so a flood costs at most three draws.
 class FloodLayer extends Component3D {
@@ -27,16 +28,18 @@ class FloodLayer extends Component3D {
   List<GridPos> _floodShown = const [];
   List<GridPos> _sealShown = const [];
   List<GridPos> _orderShown = const [];
+  List<GridPos> _guardShown = const [];
   MeshComponent? _water;
   MeshComponent? _seals;
   MeshComponent? _orders;
+  MeshComponent? _guard;
   double _time = 0;
 
   /// Drops everything so the next frame rebuilds (after a restart).
   void rebuild() {
     removeAll(children);
-    _water = _seals = _orders = null;
-    _floodShown = _sealShown = _orderShown = const [];
+    _water = _seals = _orders = _guard = null;
+    _floodShown = _sealShown = _orderShown = _guardShown = const [];
   }
 
   @override
@@ -60,6 +63,12 @@ class FloodLayer extends Component3D {
         0.02,
         0.25,
       );
+    }
+    final door = snap.guardEntrance;
+    final guard = door == null ? const <GridPos>[] : [door];
+    if (!listEquals(guard, _guardShown)) {
+      _guardShown = guard;
+      _guard = _replace(_guard, guard, ColonyPalette.guard, 0.03, 0.05);
     }
     // Gentle bob so still water reads as water, not a blue floor.
     _time += dt;
