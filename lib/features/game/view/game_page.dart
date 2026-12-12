@@ -23,6 +23,7 @@ import 'package:bug_colony/features/game/widgets/objectives_panel.dart';
 import 'package:bug_colony/features/game/widgets/priority_panel.dart';
 import 'package:bug_colony/features/game/widgets/prototype_hud.dart';
 import 'package:bug_colony/features/game/widgets/pulse_button.dart';
+import 'package:bug_colony/features/game/widgets/rain_overlay.dart';
 import 'package:bug_colony/features/game/widgets/resource_bar.dart';
 import 'package:bug_colony/features/game/widgets/result_overlay.dart';
 import 'package:bug_colony/features/progress/cubit/progress_cubit.dart';
@@ -243,6 +244,13 @@ class _GameViewState extends State<GameView> {
               child: GameWidget(game: _game),
             ),
           ),
+          if (widget.page.level.flood != null)
+            BlocBuilder<SimulationCubit, SimulationState>(
+              buildWhen: (a, b) =>
+                  a.snapshot.floodPhase != b.snapshot.floodPhase,
+              builder: (context, s) =>
+                  RainOverlay(phase: s.snapshot.floodPhase),
+            ),
           SafeArea(
             child: Stack(
               children: [
