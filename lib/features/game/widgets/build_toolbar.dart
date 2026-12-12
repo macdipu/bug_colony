@@ -128,7 +128,8 @@ class BuildToolbar extends StatelessWidget {
                               : Portrait(
                                   id: t.structure!.name,
                                   fallback: icons[t]!,
-                                  size: 22,
+                                  size: 26,
+                                  backed: true,
                                 ),
                           label: Text(label(t)),
                           selected: t == tool,

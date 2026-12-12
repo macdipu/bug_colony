@@ -8,6 +8,7 @@ class Portrait extends StatelessWidget {
     required this.id,
     required this.fallback,
     this.size = 40,
+    this.backed = false,
     this.color,
     super.key,
   });
@@ -16,6 +17,9 @@ class Portrait extends StatelessWidget {
   final IconData fallback;
   final double size;
 
+  /// Draws a light disc behind the image so dark art reads on dark panels.
+  final bool backed;
+
   /// Tint for the fallback icon only.
   final Color? color;
 
@@ -23,11 +27,19 @@ class Portrait extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
+    final image = Image.asset(
       path(id),
       width: size,
       height: size,
       errorBuilder: (_, _, _) => Icon(fallback, size: size, color: color),
+    );
+    if (!backed) return image;
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        color: Color(0xFFF1DDB8),
+      ),
+      child: image,
     );
   }
 }
