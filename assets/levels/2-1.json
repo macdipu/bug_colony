@@ -107,7 +107,7 @@
       "kind": "build",
       "structure": "storage"
     },
-    {"kind": "collect", "resource": "food", "amount": 20}
+    {"kind": "collect", "resource": "food", "amount": 12}
   ],
   "timeLimitSeconds": 480,
   "parSeconds": 120,
