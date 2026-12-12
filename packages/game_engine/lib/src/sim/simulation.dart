@@ -121,6 +121,7 @@ class Simulation {
 
   /// Whether workers get a second step this tick (pulse boost).
   bool _extraStep = false;
+  bool _hadDefendWork = false;
   final List<Brood> _brood = [];
   int _nextBroodId = 1;
   int _layTimer = 0;
@@ -351,6 +352,9 @@ class Simulation {
       }
     }
     _tickPredators();
+    final defendWork = _defendWork;
+    if (defendWork && !_hadDefendWork) _emergency();
+    _hadDefendWork = defendWork;
     _tickColony();
     _tickCaveIns();
     _tickFlood();
@@ -1157,6 +1161,20 @@ class Simulation {
       ..clearTask()
       ..carrying = carrying
       ..carryAmount = amount;
+  }
+
+  /// How many ants work on each task category right now.
+  Map<TaskCategory, int> get busyByCategory => _countByCategory();
+
+  /// A threat just started (guard time or an attack): ants over their share drop what they do so
+  /// defenders can rush, and pick work again by priorities afterwards
+  /// (M9.6). Ants carrying food finish the delivery first.
+  void _emergency() {
+    for (final w in _workers) {
+      final c = w.category;
+      if (c == null || c == TaskCategory.defend || w.carrying != null) continue;
+      if (_overQuota(c)) _abandon(w);
+    }
   }
 
   /// True when [c] has more workers than the current priorities want,
