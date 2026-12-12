@@ -161,8 +161,9 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [~] M9.9b Chapter 3 levels use the new rules: 3-1 one-wide maze that rewards a second lane (congestion), 3-3 several entrances to guard; re-run the bots and stars
   - Done when: level tests pass, bot solutions still win, each level says what to do in its hint
   - Done so far: hints in 3-1 (second lane) and 3-3 (red guard tile). Left: reshape the maps so the lessons are needed, re-run bots
-- [ ] M9.10 First-session pacing (§15.4): time levels 1-1 to 1-5 with the integration flows; first threat within about 5-7 min of total play
+- [~] M9.10 First-session pacing (§15.4): time levels 1-1 to 1-5 with the integration flows; first threat within about 5-7 min of total play
   - Done when: timings logged in TASKS; tuned levels pass their integration flows
+  - Finding (2026-12-12, from par times): levels 1-1 to 1-4 add up to 1050 s (17.5 min) before the first spider (1-5 at 90 s), about 3x the 5-7 min target. Proposal: a lone weak spider in 1-3 (cut 1-4 par to about 300 s), then re-time with the integration flows. Needs the owner's call: it changes the level order of difficulty.
 - [ ] M9.11 On-device playtest metrics (§15.5): `AnalyticsService` with a local-only implementation (level start, win, fail, retry, duration) and a fake; export from a debug-only settings entry. No network
   - Done when: service tests; nothing leaves the device
 - [ ] M9.12 Owner decisions: level count (10 vs the 15 built), Workshop function, food source loss in MVP (MEMORY.md)
