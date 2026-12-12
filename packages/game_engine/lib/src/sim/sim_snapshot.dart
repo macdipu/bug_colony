@@ -144,6 +144,7 @@ class SimSnapshot extends Equatable {
     this.floodPhase = FloodPhase.dry,
     this.guardEntrance,
     this.crowded = const [],
+    this.fogCells = const [],
   });
 
   final int tick;
@@ -187,6 +188,9 @@ class SimSnapshot extends Equatable {
   /// One-wide tunnel cells packed with ants: where traffic slows (M9.5).
   final List<GridPos> crowded;
 
+  /// Cells still hidden by fog (M9.7); empty on levels without fog.
+  final List<GridPos> fogCells;
+
   @override
   List<Object?> get props => [
     tick,
@@ -207,5 +211,6 @@ class SimSnapshot extends Equatable {
     floodPhase,
     guardEntrance,
     crowded,
+    fogCells,
   ];
 }

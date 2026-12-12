@@ -8,6 +8,7 @@ export 'src/colony/brood.dart' show BroodStage;
 export 'src/colony/cave_in.dart';
 export 'src/colony/colony_stage.dart';
 export 'src/colony/flood.dart';
+export 'src/colony/fog.dart';
 export 'src/colony/predator.dart' show PredatorSpec, PredatorState;
 export 'src/colony/pulse.dart';
 export 'src/grid/cell_type.dart';

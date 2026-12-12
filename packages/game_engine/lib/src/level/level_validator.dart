@@ -122,6 +122,21 @@ List<String> validateLevel(LevelDefinition level) {
       errors.add('cave-in ${i + 1} happens after the time limit');
     }
   }
+  final fog = level.fog;
+  if (fog != null) {
+    if (fog.radius <= 0) errors.add('fog: radius must be positive');
+    if (fog.regions.isEmpty) errors.add('fog: needs at least one region');
+    for (final (i, r) in fog.regions.indexed) {
+      final inside =
+          r.x0 >= 0 &&
+          r.y0 >= 0 &&
+          r.x1 < level.map.first.length &&
+          r.y1 < level.map.length &&
+          r.x0 <= r.x1 &&
+          r.y0 <= r.y1;
+      if (!inside) errors.add('fog region ${i + 1} is outside the map');
+    }
+  }
   final flood = level.flood;
   if (flood != null) {
     if (flood.atSeconds < 0) {

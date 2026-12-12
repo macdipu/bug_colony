@@ -24,6 +24,15 @@ class Priorities extends Equatable {
     TaskCategory.nursery: 10,
   });
 
+  /// Start shares on levels with fog: a few ants explore (M9.7).
+  factory Priorities.exploring() => Priorities(const {
+    TaskCategory.gather: 45,
+    TaskCategory.construct: 20,
+    TaskCategory.defend: 10,
+    TaskCategory.nursery: 10,
+    TaskCategory.explore: 15,
+  });
+
   final Map<TaskCategory, int> _shares;
 
   int operator [](TaskCategory c) => _shares[c]!;

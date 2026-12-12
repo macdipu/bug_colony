@@ -4,6 +4,7 @@ import 'package:game_engine/src/build/structure_type.dart';
 import 'package:game_engine/src/colony/brood.dart';
 import 'package:game_engine/src/colony/cave_in.dart';
 import 'package:game_engine/src/colony/flood.dart';
+import 'package:game_engine/src/colony/fog.dart';
 import 'package:game_engine/src/colony/predator.dart';
 import 'package:game_engine/src/colony/pulse.dart';
 import 'package:game_engine/src/grid/cell_type.dart';
@@ -39,6 +40,7 @@ class Simulation {
     List<PredatorSpec> predators = const [],
     List<CaveIn> caveIns = const [],
     this.flood,
+    this.fog,
     this.buildable,
     this.config = const SimConfig(),
     int seed = 1,
@@ -72,6 +74,7 @@ class Simulation {
     if (q != null && grid[q] != CellType.room) {
       throw ArgumentError('queen must sit in a room cell, got $q');
     }
+    _initFog();
   }
 
   final ColonyGrid grid;
@@ -122,6 +125,65 @@ class Simulation {
   /// Whether workers get a second step this tick (pulse boost).
   bool _extraStep = false;
   bool _hadDefendWork = false;
+
+  /// Unexplored ground, or null (M9.7).
+  final Fog? fog;
+
+  /// Hidden cells, row by row; same list object until something is revealed.
+  List<GridPos> _fogCells = const [];
+  final Set<GridPos> _hidden = {};
+
+  /// Cells still hidden by fog, row by row (empty without fog).
+  List<GridPos> get fogCells => _fogCells;
+
+  void _initFog() {
+    final f = fog;
+    if (f == null) return;
+    for (var y = 0; y < grid.height; y++) {
+      for (var x = 0; x < grid.width; x++) {
+        if (f.hides(GridPos(x, y))) _hidden.add(GridPos(x, y));
+      }
+    }
+    for (final w in _workers) {
+      _reveal(w.cell);
+    }
+    _fogCells = _sortedHidden();
+  }
+
+  List<GridPos> _sortedHidden() =>
+      _hidden.toList()
+        ..sort((a, b) => a.y != b.y ? a.y.compareTo(b.y) : a.x.compareTo(b.x));
+
+  /// An ant at `c` sees every hidden cell within the fog radius.
+  void _reveal(GridPos c) {
+    final f = fog;
+    if (f == null || _hidden.isEmpty) return;
+    var changed = false;
+    final r = f.radius;
+    for (var dy = -r; dy <= r; dy++) {
+      for (var dx = -r + dy.abs(); dx <= r - dy.abs(); dx++) {
+        if (_hidden.remove(GridPos(c.x + dx, c.y + dy))) changed = true;
+      }
+    }
+    if (changed) _fogCells = _sortedHidden();
+  }
+
+  /// Ants with the Explore share have somewhere to go.
+  bool get _exploreWork => _hidden.any(grid.isWalkable);
+
+  void _startExplore(Worker w) {
+    final goals = {
+      for (final h in _hidden)
+        if (grid.isWalkable(h)) h,
+    };
+    final path = _pathFinder.findNearest(w.cell, goals);
+    if (path == null) return;
+    w
+      ..state = WorkerState.toTask
+      ..category = TaskCategory.explore
+      ..setPath(path);
+  }
+
   final List<Brood> _brood = [];
   int _nextBroodId = 1;
   int _layTimer = 0;
@@ -911,6 +973,7 @@ class Simulation {
         ..cell = next
         ..pathIndex += 1
         ..moveTicks = 0;
+      _reveal(next);
     }
     return !w.moving;
   }
@@ -935,6 +998,7 @@ class Simulation {
       if (_hasConstructWork()) TaskCategory.construct,
       if (_brood.any(_feedFree)) TaskCategory.nursery,
       if (_defendWork) TaskCategory.defend,
+      if (_exploreWork) TaskCategory.explore,
     };
     if (active.isEmpty) return;
     final wanted = priorities.split(_workers.length, active);
@@ -961,8 +1025,9 @@ class Simulation {
         _startFeed(w);
       case TaskCategory.defend:
         _startDefend(w);
-      case TaskCategory.transport:
       case TaskCategory.explore:
+        _startExplore(w);
+      case TaskCategory.transport:
         break;
     }
   }
@@ -1063,6 +1128,10 @@ class Simulation {
   }
 
   void _arriveAtTask(Worker w) {
+    if (w.category == TaskCategory.explore) {
+      w.clearTask();
+      return;
+    }
     if (w.predatorId != null) return _arriveToFight(w);
     if (w.guardCell != null) {
       w
@@ -1188,6 +1257,7 @@ class Simulation {
       if (_hasConstructWork()) TaskCategory.construct,
       if (_brood.any(_feedFree)) TaskCategory.nursery,
       if (_defendWork) TaskCategory.defend,
+      if (_exploreWork) TaskCategory.explore,
     });
     return _countByCategory()[c]! > wanted[c]!;
   }
@@ -1202,7 +1272,7 @@ class Simulation {
   }
 
   bool _hasFreeSlot(ResourceNode n) {
-    if (n.depleted) return false;
+    if (n.depleted || _hidden.contains(n.pos)) return false;
     var serving = 0;
     for (final w in _workers) {
       if (w.nodeId == n.id) serving++;
@@ -1231,6 +1301,7 @@ class Simulation {
     sealOrders: List.unmodifiable(_sealOrders),
     floodPhase: floodPhase,
     guardEntrance: guardEntrance,
+    fogCells: _fogCells,
     crowded: crowdedCells,
     structures: [
       for (final s in _structures)

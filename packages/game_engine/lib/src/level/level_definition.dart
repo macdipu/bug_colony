@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:game_engine/src/build/structure_type.dart';
 import 'package:game_engine/src/colony/cave_in.dart';
 import 'package:game_engine/src/colony/flood.dart';
+import 'package:game_engine/src/colony/fog.dart';
 import 'package:game_engine/src/colony/predator.dart';
 import 'package:game_engine/src/grid/colony_grid.dart';
 import 'package:game_engine/src/grid/grid_pos.dart';
@@ -13,6 +14,7 @@ import 'package:game_engine/src/resources/resource_node.dart';
 import 'package:game_engine/src/resources/resource_type.dart';
 import 'package:game_engine/src/sim/sim_config.dart';
 import 'package:game_engine/src/sim/simulation.dart';
+import 'package:game_engine/src/tasks/priorities.dart';
 
 /// A handcrafted level, loaded from JSON (format: docs/level_schema.md).
 class LevelDefinition {
@@ -37,6 +39,7 @@ class LevelDefinition {
     this.config = const SimConfig(),
     this.caveIns = const [],
     this.flood,
+    this.fog,
     this.rewardAmber = 0,
     this.hints = const [],
     this.story,
@@ -90,6 +93,9 @@ class LevelDefinition {
       flood: json['flood'] == null
           ? null
           : Flood.fromJson(json['flood']! as Map<String, Object?>),
+      fog: json['fog'] == null
+          ? null
+          : Fog.fromJson(json['fog']! as Map<String, Object?>),
       config: _pulseConfig(json['pulse'] as Map<String, Object?>?),
       predators: [
         for (final p in list('predators'))
@@ -159,6 +165,9 @@ class LevelDefinition {
   /// Rain that floods the nest (hazard, M9.1), or null.
   final Flood? flood;
 
+  /// Hidden ground that ants must explore (M9.7), or null.
+  final Fog? fog;
+
   static SimConfig _pulseConfig(Map<String, Object?>? json) {
     if (json == null) return const SimConfig();
     const d = SimConfig();
@@ -194,6 +203,8 @@ class LevelDefinition {
       config: applyUpgrades(config, upgrades),
       caveIns: caveIns,
       flood: flood,
+      fog: fog,
+      priorities: fog == null ? null : Priorities.exploring(),
       buildable: structures,
       seed: seed,
     );
