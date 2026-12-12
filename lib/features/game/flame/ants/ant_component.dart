@@ -151,6 +151,10 @@ class AntComponent extends Component3D {
   void _animate(double dt) {
     final model = _soldierShown ? _soldier : _model;
     if (model != null) {
+      // Defenders hurry to the threat (M9.6): faster leg cycle.
+      model.playbackRate = _moving && _category == TaskCategory.defend
+          ? 1.7
+          : 1;
       model.play(
         _moving
             ? (_carrying != null ? AntClips.carry : AntClips.walk)

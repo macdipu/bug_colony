@@ -149,7 +149,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [~] M9.5 Tunnel congestion (tunnel strategy): too many ants on a one-wide cell slow down, so wide halls and parallel tunnels pay off
   - Done when: engine tests; stays deterministic; Pulse marks bottlenecks
   - Done so far (2026-12-12): engine rule. A one-wide tunnel cell (two walkable neighbours at most) holding `tunnelCapacity` (3) ants makes the next ant crawl at half speed; rooms, junctions and two-lane tunnels never slow anyone; no blocking, so no deadlock. 3 tests in `congestion_test.dart`; all 15 level bots still win. Bottlenecks: `SimSnapshot.crowded` and an amber marker in the flood layer. Left: a level that needs a hall or a second tunnel
-- [~] M9.6 Emergency reaction (living colony): when a threat starts, nearby workers drop low-priority work, defenders rush, all return to their tasks afterwards, and animations show it
+- [~] M9.6 Emergency reaction (living colony): when a threat starts, nearby workers drop low-priority work, defenders rush, all return to their tasks afterwards, and animations show it. Defenders walk at 1.7x clip speed (2026-12-12)
   - Done when: engine test for drop and return; visible on the emulator
   - Done so far (2026-12-12): engine. When defend work starts (guard window or attack), ants over their share drop work (carriers finish delivery) and re-pick by priorities; after the threat they return to normal work. `Simulation.busyByCategory`. 3 tests in `emergency_test.dart`. Alert ping when the guard post opens (soundCues, tested). Left: ants-rushing animation, emulator look
 - [~] M9.7 Exploration (discovery): unknown cells hidden until explorers reach them; hidden food caches and chambers; Explore share
