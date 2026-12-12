@@ -116,6 +116,30 @@ Future: more predators and events.
 | 2 | 6 to 10 | Mushroom Forest | New resources, predator threats, priority decisions |
 | 3 | 11 to 15 | Rocky Underground | Complex objectives, connectivity, colony strategy |
 
+### Level plan (M9.9 review, 2026-12-12)
+
+What each level teaches. "New" is the one mechanic a player meets there for the first time.
+
+| Level | New | Notes |
+|---|---|---|
+| 1-1 First Crumbs | Gathering, Food slider | Ants fetch food on their own |
+| 1-2 A Room for the Brood | Building a nursery | Build tool, Build slider |
+| 1-3 Twigs Before Dusk | Several resources | Collect leaves and wood together |
+| 1-4 Long Live the Queen | Population | Queen lays eggs, food feeds them |
+| 1-5 Eight Legs at the Door | Spider, soldiers | Barracks, Defend slider |
+| 2-1 Under the Caps | Storage rooms | Central storage shortens trips |
+| 2-2 Rumble Below | Cave-ins | Dig and rebuild routes |
+| 2-3 Growing Pains | Flooding | Seal tunnels (M9.1) |
+| 2-4 Two Hungry Visitors | Entrance risk | Two spiders; a tunnel by the wood is also a door (M9.4) |
+| 2-5 Mushroom Fortress | Combined | Population, defense and building |
+| 3-1 Stone Maze | Long routes | Plan: make the maze one-wide so crowding bites (M9.5) |
+| 3-2 Deep Stores | Deep storage | Build storage near far food |
+| 3-3 The Long Night | Survive waves | Plan: several surface entrances to guard (M9.4) |
+| 3-4 Falling Stones | Cave-ins plus nursery | Protect the brood |
+| 3-5 Colony Supreme | Combined | Everything together |
+
+Gaps found: congestion (M9.5) and guard posts have no level that needs them in chapter 3, and 3-4 repeats 2-2. Follow-ups are on the board (M9.9b). Chapters 1 and 2 each add at least one mechanic; chapter 3 adds crowding and multi-entrance defence once those levels change.
+
 Example objectives: collect N food; build a storage room; reach a population; survive a predator; finish within a time or efficiency target.
 
 Each level file defines: unique id and display name; environment id; grid and terrain; starting colony; starting resources; available structures and insects; primary objectives; optional objectives; failure conditions; time or efficiency target (if any); completion rewards; tutorial or hint config.
