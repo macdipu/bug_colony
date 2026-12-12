@@ -181,4 +181,26 @@ void main() {
       expect(t.plural, isNotEmpty);
     }
   });
+  test('fog with Explore at zero: says to raise Explore', () {
+    final s = session(
+      [
+        {'kind': 'build', 'structure': 'nursery'},
+      ],
+      extra: {
+        'fog': {
+          'radius': 2,
+          'regions': [
+            [4, 0, 5, 0],
+          ],
+        },
+      },
+    );
+    s.simulation.priorities = Priorities(const {
+      TaskCategory.gather: 60,
+      TaskCategory.construct: 30,
+      TaskCategory.defend: 10,
+    });
+    final a = adviceFor(s)!;
+    expect(a.text, contains('Explore'));
+  });
 }

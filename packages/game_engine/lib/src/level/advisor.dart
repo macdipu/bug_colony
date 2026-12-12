@@ -97,6 +97,14 @@ Advice? adviceFor(LevelSession session) {
     );
   }
 
+  if (sim.fogCells.isNotEmpty && sim.priorities[TaskCategory.explore] == 0) {
+    return const Advice(
+      AdviceKind.goal,
+      'Something is hiding in the dark. Raise the Explore slider so ants '
+      'find it.',
+    );
+  }
+
   final progress = session.primary;
   for (final (i, o) in level.objectives.indexed) {
     if (progress[i].done) continue;
