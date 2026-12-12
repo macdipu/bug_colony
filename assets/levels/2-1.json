@@ -59,6 +59,7 @@
     "wood": 4,
     "leaves": 2
   },
+  "fog": {"radius": 2, "regions": [[14, 0, 17, 1]]},
   "nodes": [
     {
       "type": "wood",
@@ -83,7 +84,8 @@
         8
       ],
       "amount": 90
-    }
+    },
+    {"type": "food", "pos": [16, 0], "amount": 30}
   ],
   "structures": [
     "storage"
@@ -104,12 +106,14 @@
     {
       "kind": "build",
       "structure": "storage"
-    }
+    },
+    {"kind": "collect", "resource": "food", "amount": 20}
   ],
   "timeLimitSeconds": 480,
   "parSeconds": 120,
   "rewardAmber": 1,
   "hints": [
+    "Something is hiding in the dark. Raise Explore to send ants out and find it.",
     "Wood grows deep in the forest. A second storage near it saves long walks."
   ],
   "solution": [

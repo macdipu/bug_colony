@@ -93,6 +93,9 @@ class ColonyPalette {
 
   /// One-wide tunnel cells packed with ants: traffic slows here (M9.5).
   static const Color crowd = Color(0x90F0B030);
+
+  /// Unexplored ground (M9.7): dark, almost opaque blocks over hidden cells.
+  static const Color fog = Color(0xF0222838);
   static const Color spider = Color(0xFF24202A);
   static const Color spiderMark = Color(0xFFB8432E);
 

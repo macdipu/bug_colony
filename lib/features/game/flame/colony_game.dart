@@ -13,6 +13,7 @@ import 'package:bug_colony/features/game/flame/camera/iso_camera_rig.dart';
 import 'package:bug_colony/features/game/flame/colony/brood_layer.dart';
 import 'package:bug_colony/features/game/flame/colony/dust_layer.dart';
 import 'package:bug_colony/features/game/flame/colony/flood_layer.dart';
+import 'package:bug_colony/features/game/flame/colony/fog_layer.dart';
 import 'package:bug_colony/features/game/flame/colony/mound_layer.dart';
 import 'package:bug_colony/features/game/flame/colony/pulse_overlay.dart';
 import 'package:bug_colony/features/game/flame/colony/pulse_wave.dart';
@@ -62,6 +63,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
   late final OrdersLayer _orders = OrdersLayer(cubit: cubit);
   late final FloodLayer _flood = FloodLayer(cubit: cubit);
   late final MoundLayer _mounds = MoundLayer(cubit: cubit);
+  late final FogLayer _fog = FogLayer(cubit: cubit);
   StreamSubscription<BuildState>? _buildSub;
   final CellHighlightComponent _highlight = CellHighlightComponent();
   late final AntsLayer _ants = AntsLayer(cubit: cubit);
@@ -179,6 +181,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
       _orders,
       _flood,
       _mounds,
+      _fog,
       _pulse,
       _wave,
       _brood,
@@ -223,6 +226,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     _orders.rebuild();
     _flood.rebuild();
     _mounds.rebuild();
+    _fog.rebuild();
     await _buildLevel();
   }
 
@@ -235,6 +239,7 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     _orders.rebuild();
     _flood.rebuild();
     _mounds.rebuild();
+    _fog.rebuild();
     await _buildLevel();
   }
 

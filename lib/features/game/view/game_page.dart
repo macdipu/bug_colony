@@ -414,9 +414,15 @@ class _GameViewState extends State<GameView> {
                     buildWhen: (a, b) => a.priorities != b.priorities,
                     builder: (context, s) => PriorityPanel(
                       priorities: s.priorities,
-                      onChanged: (c, v) => context
-                          .read<SimulationCubit>()
-                          .setShare(c, v, PriorityPanel.categories),
+                      explore: widget.page.level.fog != null,
+                      onChanged: (c, v) =>
+                          context.read<SimulationCubit>().setShare(
+                            c,
+                            v,
+                            widget.page.level.fog != null
+                                ? PriorityPanel.categoriesWithExplore
+                                : PriorityPanel.categories,
+                          ),
                     ),
                   ),
                 ),

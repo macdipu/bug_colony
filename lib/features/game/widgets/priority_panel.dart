@@ -9,6 +9,7 @@ class PriorityPanel extends StatelessWidget {
   const PriorityPanel({
     required this.priorities,
     required this.onChanged,
+    this.explore = false,
     super.key,
   });
 
@@ -20,11 +21,18 @@ class PriorityPanel extends StatelessWidget {
     TaskCategory.nursery,
   };
 
+  /// The MVP categories plus Explore, on levels with fog (M9.7).
+  static const Set<TaskCategory> categoriesWithExplore = {
+    ...categories,
+    TaskCategory.explore,
+  };
+
   static const Map<TaskCategory, String> labels = {
     TaskCategory.gather: 'Food',
     TaskCategory.construct: 'Build',
     TaskCategory.defend: 'Defend',
     TaskCategory.nursery: 'Nursery',
+    TaskCategory.explore: 'Explore',
   };
 
   /// Rendered portraits for categories that have a clear one (A5.2).
@@ -40,10 +48,14 @@ class PriorityPanel extends StatelessWidget {
     TaskCategory.construct: Icons.construction,
     TaskCategory.defend: Icons.shield,
     TaskCategory.nursery: Icons.egg,
+    TaskCategory.explore: Icons.explore,
   };
 
   final Priorities priorities;
   final void Function(TaskCategory category, int value) onChanged;
+
+  /// Shows the Explore slider.
+  final bool explore;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +68,7 @@ class PriorityPanel extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (final c in categories)
+              for (final c in explore ? categoriesWithExplore : categories)
                 Row(
                   children: [
                     if (portraits[c] case final id?)

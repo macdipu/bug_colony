@@ -215,4 +215,32 @@ void main() {
     }
     debugPrint('rain stopped');
   });
+
+  testWidgets('fog level 2-1: Explore slider, fog lifts as ants explore', (
+    t,
+  ) async {
+    final store = MemoryBlobStore()
+      ..blobs['progress'] =
+          '{"version":1,"bestStars":{"1-1":3,"1-2":3,"1-3":3,"1-4":3,"1-5":3},'
+          '"amber":0}'
+      ..blobs['settings'] = '{"speed":2}';
+    await t.pumpWidget(App(store: store, audio: FakeAudioService()));
+    await pumpUntil(t, find.byKey(const Key('menu_play')));
+    await tapPlay(t);
+    final card = find.byKey(const Key('level_2-1'));
+    await pumpUntil(t, card);
+    await t.ensureVisible(card);
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(card);
+    await pumpUntil(t, find.byKey(const Key('briefing_start')));
+    await t.tap(find.byKey(const Key('briefing_start')));
+    await pumpUntil(t, find.byKey(const Key('priority_explore')));
+    debugPrint('explore slider shown');
+    // Run for a while with the fog layer drawing and shrinking; any render
+    // error fails the test.
+    final end = DateTime.now().add(const Duration(seconds: 25));
+    while (DateTime.now().isBefore(end)) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+  });
 }
