@@ -243,5 +243,5 @@ Budgets (check in M1.7, tune in M7.2):
 
 ## A6: Asset QA (weeks 13-14)
 **TODO**
-- [ ] A6.1 Readability check at smallest supported screen: every insect/room/resource tellable apart (also in greyscale). Portrait pass 2026-12-05 (64 px greyscale sheet): amber and food piles looked alike, so amber is now angular shards; room portraits look alike at 64 px (props small on the floor tile); worker/soldier/queen differ mainly by head size and abdomen. In-game check at smallest screen needs a device
+- [ ] A6.1 Readability check at smallest supported screen: every insect/room/resource tellable apart (also in greyscale). Portrait pass 2026-12-05 (64 px greyscale sheet): amber and food piles looked alike, so amber is now angular shards; room portraits look alike at 64 px (props small on the floor tile); worker/soldier/queen differ mainly by head size and abdomen. In-game check at smallest screen needs a device. Sheet 2026-12-12 (test/goldens/readability.png, 24 and 40 px, colour and greyscale): resources, spider and HUD icons read well; worker, soldier and queen look alike at 24 px (dark on the dark panel); the four room portraits look alike at 24 px, so tool chips rely on their text label; brood is faint. Open: lighter ants or outline, taller room props (art pass), then a device check
 - [ ] A6.2 Budget and draw-call audit with M7.2; fix outliers
