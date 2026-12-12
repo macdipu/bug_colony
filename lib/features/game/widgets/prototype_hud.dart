@@ -10,6 +10,7 @@ class PrototypeHud extends StatelessWidget {
     required this.selectedCell,
     required this.onAntCount,
     this.draws = 0,
+    this.stage,
     this.glbAnts = false,
     this.onGlbAnts,
     super.key,
@@ -24,6 +25,10 @@ class PrototypeHud extends StatelessWidget {
 
   /// 3D draw calls per frame.
   final int draws;
+
+  /// Nest stage name (M9.8). Build rooms and raise the ant count to see
+  /// all five stages.
+  final String? stage;
 
   /// Whether ants use the generated model; null callback hides the toggle.
   final bool glbAnts;
@@ -43,6 +48,8 @@ class PrototypeHud extends StatelessWidget {
             key: const Key('hud_stats'),
             style: style,
           ),
+          if (stage != null)
+            Text(stage!, key: const Key('hud_stage'), style: style),
           Text(
             selectedCell == null ? 'Tap a cell' : 'Cell $selectedCell',
             key: const Key('hud_cell'),
