@@ -20,6 +20,7 @@ class SimConfig {
     this.predatorTicksPerCell = 6,
     this.biteTicks = 25,
     this.fightTicks = 5,
+    this.guardLeadTicks = 300,
     this.defenderDamage = 1,
     this.barracksDamage = 1,
     this.retreatHealthPercent = 30,
@@ -85,6 +86,10 @@ class SimConfig {
   /// Ticks between a defender's hits.
   final int fightTicks;
 
+  /// Defenders go to wait at the entrance a predator will use this many
+  /// ticks before it appears (M9.4).
+  final int guardLeadTicks;
+
   /// Damage per defender hit, plus [barracksDamage] per finished barracks.
   final int defenderDamage;
   final int barracksDamage;
@@ -124,6 +129,7 @@ class SimConfig {
     int? predatorTicksPerCell,
     int? biteTicks,
     int? fightTicks,
+    int? guardLeadTicks,
     int? defenderDamage,
     int? barracksDamage,
     int? retreatHealthPercent,
@@ -152,6 +158,7 @@ class SimConfig {
     predatorTicksPerCell: predatorTicksPerCell ?? this.predatorTicksPerCell,
     biteTicks: biteTicks ?? this.biteTicks,
     fightTicks: fightTicks ?? this.fightTicks,
+    guardLeadTicks: guardLeadTicks ?? this.guardLeadTicks,
     defenderDamage: defenderDamage ?? this.defenderDamage,
     barracksDamage: barracksDamage ?? this.barracksDamage,
     retreatHealthPercent: retreatHealthPercent ?? this.retreatHealthPercent,

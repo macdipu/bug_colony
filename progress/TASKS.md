@@ -142,8 +142,9 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
   - Done when: flood readable at default zoom on the emulator; no allocations in update/render
 - [x] M9.3 Level briefings and story (make survival personal). DONE 2026-12-11: `story` in all 15 level files (test enforces it), Queen Maple, chapter intros (lib/features/levels/data/chapters.dart) on each chapter's first briefing; briefing also lists the dangers ahead (spider, rain, cave-ins, starving).: one or two lines per level in JSON, shown on the briefing page; a named queen; chapter intro lines
   - Done when: all 15 levels have text; widget test for the briefing; no level needs the text to be won
-- [ ] M9.4 Entrance risk (tunnel strategy): predators come in through the nearest surface entrance; soldiers guard entrances; extra entrances shorten trips but add attack paths
+- [~] M9.4 Entrance risk (tunnel strategy): predators come in through the nearest surface entrance; soldiers guard entrances; extra entrances shorten trips but add attack paths
   - Done when: engine tests for entrance choice and guarding; one level where entrance placement matters
+  - Done so far (2026-12-12): engine guard post. Defend ants wait at the entrance the next spider will use (30 s lead, `guardLeadTicks`), `Simulation.guardEntrance` and `SimSnapshot.guardEntrance`; a new surface tunnel nearer the spawn becomes the way in. 5 tests in `entrance_test.dart`. Left: mark the guard post on screen, a level where entrance placement matters
 - [ ] M9.5 Tunnel congestion (tunnel strategy): too many ants on a one-wide cell slow down, so wide halls and parallel tunnels pay off
   - Done when: engine tests; stays deterministic; Pulse marks bottlenecks
 - [ ] M9.6 Emergency reaction (living colony): when a threat starts, nearby workers drop low-priority work, defenders rush, all return to their tasks afterwards, and animations show it

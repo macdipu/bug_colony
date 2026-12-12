@@ -690,6 +690,72 @@ class Simulation {
         ..setPath(path);
       return;
     }
+    if (targets.isEmpty) _startGuard(w);
+  }
+
+  /// Defend has work while a predator attacks, and shortly before one
+  /// comes, so defenders can wait at its entrance.
+  bool get _defendWork =>
+      _predators.any((p) => p.active) || _nextPredator() != null;
+
+  /// The first predator due within [SimConfig.guardLeadTicks], or null.
+  Predator? _nextPredator() {
+    Predator? next;
+    for (final p in _predators) {
+      if (p.state != PredatorState.pending) continue;
+      if (p.spawnTick - _tick > config.guardLeadTicks) continue;
+      if (next == null || p.spawnTick < next.spawnTick) next = p;
+    }
+    return next;
+  }
+
+  /// The nest cell where [p] will come in: the first non-surface cell on
+  /// its route. A new tunnel to the surface closer to the spawn becomes
+  /// the way in, so every entrance is also an attack path (M9.4).
+  GridPos? _entranceOf(Predator p) {
+    final route = _pathFinder.findNearest(p.cell, _predatorTargets());
+    if (route == null) return null;
+    for (final c in route) {
+      if (grid[c] != CellType.surface) return c;
+    }
+    return null;
+  }
+
+  /// Entrance the next predator will use while defenders guard it.
+  GridPos? get guardEntrance {
+    if (_predators.any((p) => p.active)) return null;
+    final p = _nextPredator();
+    if (p == null) return null;
+    // Guards ask every few ticks; the route only changes with the grid.
+    if (_guardKey != (p.id, grid.revision, _queenAlive)) {
+      _guardKey = (p.id, grid.revision, _queenAlive);
+      _guardCache = _entranceOf(p);
+    }
+    return _guardCache;
+  }
+
+  (int, int, bool)? _guardKey;
+  GridPos? _guardCache;
+
+  void _startGuard(Worker w) {
+    final at = guardEntrance;
+    if (at == null) return;
+    final path = _pathFinder.find(w.cell, at);
+    if (path == null) return;
+    w
+      ..state = WorkerState.toTask
+      ..category = TaskCategory.defend
+      ..guardCell = at
+      ..setPath(path);
+  }
+
+  /// Keep waiting until the predator shows up, then go and fight it.
+  void _finishGuard(Worker w) {
+    if (guardEntrance == w.guardCell) {
+      w.workTicks = config.fightTicks;
+    } else {
+      w.clearTask();
+    }
   }
 
   /// Reached where the predator was: fight if it is still here, else chase.
@@ -827,7 +893,7 @@ class Simulation {
       if (_nodes.any(_hasFreeSlot)) TaskCategory.gather,
       if (_hasConstructWork()) TaskCategory.construct,
       if (_brood.any(_feedFree)) TaskCategory.nursery,
-      if (_predators.any((p) => p.active)) TaskCategory.defend,
+      if (_defendWork) TaskCategory.defend,
     };
     if (active.isEmpty) return;
     final wanted = priorities.split(_workers.length, active);
@@ -957,6 +1023,12 @@ class Simulation {
 
   void _arriveAtTask(Worker w) {
     if (w.predatorId != null) return _arriveToFight(w);
+    if (w.guardCell != null) {
+      w
+        ..state = WorkerState.working
+        ..workTicks = config.fightTicks;
+      return;
+    }
     w
       ..state = WorkerState.working
       ..workTicks = w.digCell != null || w.sealCell != null
@@ -974,6 +1046,7 @@ class Simulation {
     if (w.structureId != null) return _finishBuild(w);
     if (w.broodId != null) return _finishFeed(w);
     if (w.predatorId != null) return _finishDefend(w);
+    if (w.guardCell != null) return _finishGuard(w);
     final node = _node(w.nodeId);
     final got = node?.take(config.carryCapacity) ?? 0;
     if (got == 0) {
@@ -1058,7 +1131,7 @@ class Simulation {
       if (_nodes.any((n) => !n.depleted)) TaskCategory.gather,
       if (_hasConstructWork()) TaskCategory.construct,
       if (_brood.any(_feedFree)) TaskCategory.nursery,
-      if (_predators.any((p) => p.active)) TaskCategory.defend,
+      if (_defendWork) TaskCategory.defend,
     });
     return _countByCategory()[c]! > wanted[c]!;
   }
@@ -1101,6 +1174,7 @@ class Simulation {
     sealed: List.unmodifiable(_sealed),
     sealOrders: List.unmodifiable(_sealOrders),
     floodPhase: floodPhase,
+    guardEntrance: guardEntrance,
     structures: [
       for (final s in _structures)
         StructureView(

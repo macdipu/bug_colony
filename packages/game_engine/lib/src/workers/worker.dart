@@ -34,6 +34,9 @@ class Worker {
   /// Predator being fought, for defend tasks.
   int? predatorId;
 
+  /// Entrance being guarded before a predator arrives.
+  GridPos? guardCell;
+
   List<GridPos> path = const [];
 
   /// Index in [path] of the next cell to enter.
@@ -68,6 +71,7 @@ class Worker {
     structureId = null;
     broodId = null;
     predatorId = null;
+    guardCell = null;
     path = const [];
     pathIndex = 0;
     moveTicks = 0;

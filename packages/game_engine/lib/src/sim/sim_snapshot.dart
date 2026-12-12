@@ -142,6 +142,7 @@ class SimSnapshot extends Equatable {
     this.sealed = const [],
     this.sealOrders = const [],
     this.floodPhase = FloodPhase.dry,
+    this.guardEntrance,
   });
 
   final int tick;
@@ -179,6 +180,9 @@ class SimSnapshot extends Equatable {
 
   final FloodPhase floodPhase;
 
+  /// Entrance the next predator will use, while defenders wait there.
+  final GridPos? guardEntrance;
+
   @override
   List<Object?> get props => [
     tick,
@@ -197,5 +201,6 @@ class SimSnapshot extends Equatable {
     sealed,
     sealOrders,
     floodPhase,
+    guardEntrance,
   ];
 }

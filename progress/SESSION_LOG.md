@@ -37,3 +37,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-12 00:10 · machine: chowdhury · branch: main@dd93878
 - **Summary:** Emulator check: all 5 integration flows pass (incl. 2-3 rain); water reads clearly; HUD trimmed (rain banner removed, compact advice and hint lines, water-drop Seal icon)
 - **Next:** Restyle build chips and priority sliders; then M9.4 entrance risk
+
+### 2026-12-12 08:41 · machine: chowdhury · branch: main@c938be9
+- **Summary:** M9.4 engine: defenders guard the entrance the next spider will use; guardEntrance in snapshot; 5 tests
+- **Next:** Show the guard post on screen; a level where entrance placement matters; then M9.5
