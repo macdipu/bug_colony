@@ -10,6 +10,7 @@ class ObjectivesPanel extends StatelessWidget {
     required this.primary,
     required this.optional,
     required this.seconds,
+    this.stage,
     super.key,
   });
 
@@ -17,6 +18,9 @@ class ObjectivesPanel extends StatelessWidget {
   final List<ObjectiveProgress> primary;
   final List<ObjectiveProgress> optional;
   final double seconds;
+
+  /// How far the nest has grown (M9.8); null hides the line.
+  final ColonyStage? stage;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +44,12 @@ class ObjectivesPanel extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
+            if (stage != null)
+              Text(
+                stage!.label,
+                key: const Key('colony_stage'),
+                style: const TextStyle(color: Colors.white60, fontSize: 11),
+              ),
             for (final (i, o) in level.objectives.indexed)
               _row(o.label, i < primary.length ? primary[i] : null),
             for (final (i, o) in level.optional.indexed)

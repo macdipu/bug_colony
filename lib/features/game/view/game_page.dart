@@ -218,12 +218,15 @@ class _GameViewState extends State<GameView> {
                             buildWhen: (a, b) =>
                                 a.primary != b.primary ||
                                 a.optional != b.optional ||
+                                colonyStage(a.snapshot) !=
+                                    colonyStage(b.snapshot) ||
                                 a.seconds.floor() != b.seconds.floor(),
                             builder: (context, s) => ObjectivesPanel(
                               level: widget.page.level,
                               primary: s.primary,
                               optional: s.optional,
                               seconds: s.seconds,
+                              stage: colonyStage(s.snapshot),
                             ),
                           ),
                           const SizedBox(height: 6),

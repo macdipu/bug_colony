@@ -46,6 +46,22 @@ void main() {
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
   });
 
+  testWidgets('the nest stage shows under the title', (t) async {
+    await t.pumpWidget(
+      _wrap(
+        ObjectivesPanel(
+          level: _level,
+          primary: const [ObjectiveProgress(4, 10)],
+          optional: const [ObjectiveProgress(0, 30)],
+          seconds: 1,
+          stage: ColonyStage.growing,
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('colony_stage')), findsOneWidget);
+    expect(find.text('Growing colony'), findsOneWidget);
+  });
+
   testWidgets('without a time limit the clock counts up', (t) async {
     final open = LevelDefinition.fromJson({
       'id': 'y',
