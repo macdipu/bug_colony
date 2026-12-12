@@ -1,3 +1,4 @@
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Colony Pulse button with its cooldown and boost timer (M4.8). Shows
@@ -27,7 +28,10 @@ class PulseButton extends StatelessWidget {
     return FilledButton.icon(
       key: const Key('pulse_button'),
       onPressed: ready ? onPressed : null,
-      icon: Icon(boostSeconds > 0 ? Icons.bolt : Icons.radar),
+      icon: HudIcon(
+        boostSeconds > 0 ? HudGlyph.boost : HudGlyph.pulse,
+        size: 22,
+      ),
       label: Text(label),
     );
   }

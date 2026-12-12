@@ -237,7 +237,7 @@ Budgets (check in M1.7, tune in M7.2):
 ## A5: 2D art and audio (weeks 9-12, needed by M5, M6)
 **TODO**
 - [x] A5.1 App icon, splash art (rendered from 3D models in a headless scene or drawn in code). App icon done: tool/branding/render_icon.py (scripts/gen_branding.sh) renders the worker ant into legacy, adaptive and 1024 store icons; launch splash done (icon ant on icon colours)
-- [ ] A5.2 HUD icons: 4 resources, 6 task categories, Colony Pulse, pause, build items. Rendered portraits for resources (ResourceBar), room build tools and gather/nursery priorities (defend keeps the shield: dark soldier unreadable on the panel), Material fallback; dig/look/construct/pulse/pause stay Material icons
+- [ ] A5.2 HUD icons: 4 resources, 6 task categories, Colony Pulse, pause, build items. Rendered portraits for resources (ResourceBar), room build tools and gather/nursery priorities (defend keeps the shield: dark soldier unreadable on the panel), Material fallback; Painted icons (HudIcon, lib/app/ui/hud_icon.dart, 2026-12-12, seen on the emulator, contact sheet test/goldens/hud_icons.png) now cover look, dig, seal, build, defend, explore and pulse/boost. Left: pause, resource icons for amber, a pupa and the final art pass; Material fallbacks stay for those
 - [x] A5.3 Insect/structure portraits for Colony Collection and briefing (render-to-image). tool/branding/render_portraits.py writes assets/portraits/*.png (13 ids, rooms on a floor tile); used in Collection cards; briefing has no insect art slot yet
 - [x] A5.4 Audio generator: sfx (dig, deliver, build done, pulse, alarm, win, lose, UI tap), 2 music loops
 

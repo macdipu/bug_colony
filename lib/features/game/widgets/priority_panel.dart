@@ -1,4 +1,5 @@
 import 'package:bug_colony/app/ui/game_colors.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,6 +44,13 @@ class PriorityPanel extends StatelessWidget {
     TaskCategory.nursery: 'brood',
   };
 
+  /// Painted icons (A5.2); the others use a rendered portrait.
+  static const Map<TaskCategory, HudGlyph> glyphs = {
+    TaskCategory.construct: HudGlyph.build,
+    TaskCategory.defend: HudGlyph.defend,
+    TaskCategory.explore: HudGlyph.explore,
+  };
+
   static const Map<TaskCategory, IconData> icons = {
     TaskCategory.gather: Icons.bakery_dining,
     TaskCategory.construct: Icons.construction,
@@ -73,6 +81,8 @@ class PriorityPanel extends StatelessWidget {
                   children: [
                     if (portraits[c] case final id?)
                       Portrait(id: id, fallback: icons[c]!, size: 20)
+                    else if (glyphs[c] case final g?)
+                      HudIcon(g, size: 20)
                     else
                       Icon(icons[c], size: 18, color: Colors.white),
                     const SizedBox(width: 4),

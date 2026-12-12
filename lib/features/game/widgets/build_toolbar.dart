@@ -1,4 +1,5 @@
 import 'package:bug_colony/app/ui/game_colors.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/game/cubit/build_cubit.dart';
 import 'package:bug_colony/features/game/cubit/build_tool.dart';
@@ -28,6 +29,13 @@ class BuildToolbar extends StatelessWidget {
 
   /// Price of one seal order, shown on the Seal tool (flood levels).
   final Inventory? sealCost;
+
+  /// Painted icons for the tools that are not rooms (A5.2).
+  static const Map<BuildTool, HudGlyph> glyphs = {
+    BuildTool.inspect: HudGlyph.look,
+    BuildTool.dig: HudGlyph.dig,
+    BuildTool.seal: HudGlyph.seal,
+  };
 
   static const Map<BuildTool, IconData> icons = {
     BuildTool.inspect: Icons.touch_app,
@@ -116,7 +124,7 @@ class BuildToolbar extends StatelessWidget {
                           key: Key('tool_${t.name}'),
                           // Rooms show their rendered portrait (A5.2).
                           avatar: t.structure == null
-                              ? Icon(icons[t], size: 18)
+                              ? HudIcon(glyphs[t]!, size: 20)
                               : Portrait(
                                   id: t.structure!.name,
                                   fallback: icons[t]!,
