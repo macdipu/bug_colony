@@ -41,3 +41,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-12 08:41 · machine: chowdhury · branch: main@c938be9
 - **Summary:** M9.4 engine: defenders guard the entrance the next spider will use; guardEntrance in snapshot; 5 tests
 - **Next:** Show the guard post on screen; a level where entrance placement matters; then M9.5
+
+### 2026-12-12 10:14 · machine: chowdhury · branch: main@f64e190
+- **Summary:** M9.4 done (2-4 hint), M9.5 congestion, M9.6 emergency reaction, M9.8 stages and mounds, M9.9 level plan, M9.11 local analytics, M9.7 fog (engine, layer, Explore slider, 2-1 cache)
+- **Next:** Emulator look for fog, amber and red tiles and mounds when the emulator is free; M9.9b map changes; owner decisions M9.12 and the 1-3 spider (M9.10)

@@ -46,3 +46,5 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Store drafts (docs/store/) need developer name, contact email and a hosting URL for the privacy policy.
 - Entrance risk (M9.4): a spider enters through the first non-surface cell of its shortest route to the queen. Defend ants guard that cell from `guardLeadTicks` (300 = 30 s) before it spawns. Extra surface tunnels near the spawn change the route, so they are also attack paths.
 - Congestion (M9.5): slows, never blocks (half speed on every other tick) so head-on traffic cannot deadlock. Only one-wide tunnel cells count; a side opening makes a cell wide.
+- Fog (M9.7): opt-in per level (`fog` in JSON). Idle ants explore when nothing else is free, so fog never blocks a level for good. Hidden nodes cannot be gathered until revealed.
+- Emulator sharing: another project's session uses the same adb emulators (it can change `wm size` and take the top app). Check `dumpsys activity activities | grep topResumedActivity` and `wm size` before a run; do not reset its settings.
