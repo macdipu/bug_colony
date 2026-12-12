@@ -113,6 +113,8 @@ void main() {
     await pumpUntil(t, find.byKey(const Key('menu_shop')));
     await t.tap(find.byKey(const Key('menu_shop')));
     await pumpUntil(t, find.byKey(const Key('buy_busyHands')));
+    // Let the page finish sliding in: mid-slide the button is off-screen.
+    await t.pump(const Duration(milliseconds: 600));
     await t.tap(find.byKey(const Key('buy_busyHands')));
     await t.pump(const Duration(milliseconds: 300));
     expect(t.widget<Text>(find.byKey(const Key('shop_amber'))).data, '2');
