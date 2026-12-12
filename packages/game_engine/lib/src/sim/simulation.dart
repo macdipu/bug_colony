@@ -857,6 +857,22 @@ class Simulation {
 
   /// True when [cell] is a tunnel one-wide and already holding [config.tunnelCapacity]
   /// ants other than [mover] (M9.5).
+  /// One-wide tunnel cells that hold [SimConfig.tunnelCapacity] ants or more,
+  /// row by row (the bottlenecks the player sees).
+  List<GridPos> get crowdedCells {
+    final counts = <GridPos, int>{};
+    for (final w in _workers) {
+      counts[w.cell] = (counts[w.cell] ?? 0) + 1;
+    }
+    return [
+      for (final e in counts.entries)
+        if (e.value >= config.tunnelCapacity &&
+            grid[e.key] == CellType.tunnel &&
+            grid.walkableNeighbours(e.key).length <= 2)
+          e.key,
+    ]..sort((a, b) => a.y != b.y ? a.y.compareTo(b.y) : a.x.compareTo(b.x));
+  }
+
   bool _crowded(GridPos cell, Worker mover) {
     if (grid[cell] != CellType.tunnel) return false;
     // A cell with a side opening (two lanes, a junction) is wide enough.
@@ -1196,6 +1212,7 @@ class Simulation {
     sealOrders: List.unmodifiable(_sealOrders),
     floodPhase: floodPhase,
     guardEntrance: guardEntrance,
+    crowded: crowdedCells,
     structures: [
       for (final s in _structures)
         StructureView(

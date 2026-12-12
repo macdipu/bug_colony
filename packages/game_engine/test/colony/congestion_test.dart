@@ -38,6 +38,7 @@ int foodAfter(Simulation sim, int ticks) {
 }
 
 void main() {
+  bottleneckTests();
   test('a crowded one-wide shaft slows the colony', () {
     final free = foodAfter(shaft(capacity: 99), 900);
     final jammed = foodAfter(shaft(capacity: 2), 900);
@@ -57,5 +58,20 @@ void main() {
       foodAfter(shaft(capacity: 1), 900),
     );
     expect(foodAfter(shaft(capacity: 1), 900), greaterThan(0));
+  });
+}
+
+void bottleneckTests() {
+  test('the snapshot lists the packed shaft cells', () {
+    final sim = shaft(capacity: 2);
+    for (var i = 0; i < 300; i++) {
+      sim.step();
+    }
+    expect(sim.snapshot().crowded, isNotEmpty);
+    final wide = shaft(capacity: 2, wide: true);
+    for (var i = 0; i < 300; i++) {
+      wide.step();
+    }
+    expect(wide.snapshot().crowded, isEmpty);
   });
 }

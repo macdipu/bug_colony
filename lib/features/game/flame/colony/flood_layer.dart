@@ -13,7 +13,8 @@ import 'package:game_engine/game_engine.dart';
 
 /// Flood hazard look (M9.1/M9.2): water over flooded cells, a plug on
 /// sealed tunnels and a marker on seal orders. M9.4 adds a red
-/// marker on the entrance a spider will use. Each kind is one merged
+/// marker on the entrance a spider will use, M9.5 an amber one on packed
+/// one-wide tunnel cells. Each kind is one merged
 /// mesh, rebuilt only when its cells change (every few seconds while it
 /// rains), so a flood costs at most three draws.
 class FloodLayer extends Component3D {
@@ -29,17 +30,20 @@ class FloodLayer extends Component3D {
   List<GridPos> _sealShown = const [];
   List<GridPos> _orderShown = const [];
   List<GridPos> _guardShown = const [];
+  List<GridPos> _crowdShown = const [];
   MeshComponent? _water;
   MeshComponent? _seals;
   MeshComponent? _orders;
   MeshComponent? _guard;
+  MeshComponent? _crowd;
   double _time = 0;
 
   /// Drops everything so the next frame rebuilds (after a restart).
   void rebuild() {
     removeAll(children);
-    _water = _seals = _orders = _guard = null;
-    _floodShown = _sealShown = _orderShown = _guardShown = const [];
+    _water = _seals = _orders = _guard = _crowd = null;
+    _floodShown = _sealShown = _orderShown = const [];
+    _guardShown = _crowdShown = const [];
   }
 
   @override
@@ -69,6 +73,10 @@ class FloodLayer extends Component3D {
     if (!listEquals(guard, _guardShown)) {
       _guardShown = guard;
       _guard = _replace(_guard, guard, ColonyPalette.guard, 0.03, 0.05);
+    }
+    if (!listEquals(snap.crowded, _crowdShown)) {
+      _crowdShown = snap.crowded;
+      _crowd = _replace(_crowd, snap.crowded, ColonyPalette.crowd, 0.02, 0.2);
     }
     // Gentle bob so still water reads as water, not a blue floor.
     _time += dt;

@@ -90,6 +90,9 @@ class ColonyPalette {
 
   /// Marks the entrance a spider will use, where defenders wait (M9.4).
   static const Color guard = Color(0xA0E8503A);
+
+  /// One-wide tunnel cells packed with ants: traffic slows here (M9.5).
+  static const Color crowd = Color(0x90F0B030);
   static const Color spider = Color(0xFF24202A);
   static const Color spiderMark = Color(0xFFB8432E);
 
