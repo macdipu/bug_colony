@@ -15,6 +15,11 @@ Set<Sfx> soundCues(SimSnapshot prev, SimSnapshot next) {
   final nextIds = {for (final w in next.workers) w.id};
   if (nextIds.difference(prevIds).isNotEmpty) cues.add(Sfx.hatch);
   if (prevIds.difference(nextIds).isNotEmpty) cues.add(Sfx.bite);
+  // The guard post opens 30 s before a spider: a ping tells the player the
+  // ants are rallying (M9.6).
+  if (prev.guardEntrance == null && next.guardEntrance != null) {
+    cues.add(Sfx.pulse);
+  }
   final seen = {for (final p in prev.predators) p.id};
   if (next.predators.any((p) => !seen.contains(p.id))) cues.add(Sfx.spider);
   if (prev.workers.length == next.workers.length) {

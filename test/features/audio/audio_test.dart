@@ -24,6 +24,7 @@ SimSnapshot _snap({
   List<GridPos> digs = const [],
   List<StructureView> structures = const [],
   List<PredatorView> predators = const [],
+  GridPos? guard,
 }) => SimSnapshot(
   tick: tick,
   inventory: inventory,
@@ -32,6 +33,7 @@ SimSnapshot _snap({
   digOrders: digs,
   structures: structures,
   predators: predators,
+  guardEntrance: guard,
 );
 
 void main() {
@@ -82,6 +84,12 @@ void main() {
       Sfx.buildDone,
       Sfx.spider,
     });
+  });
+
+  test('a ping when the guard post opens, once', () {
+    const door = GridPos(4, 2);
+    expect(soundCues(_snap(), _snap(tick: 2, guard: door)), {Sfx.pulse});
+    expect(soundCues(_snap(guard: door), _snap(tick: 2, guard: door)), isEmpty);
   });
 
   test('pickups, hatches and bites', () {
