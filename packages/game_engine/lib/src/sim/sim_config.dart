@@ -21,6 +21,7 @@ class SimConfig {
     this.biteTicks = 25,
     this.fightTicks = 5,
     this.guardLeadTicks = 300,
+    this.tunnelCapacity = 3,
     this.defenderDamage = 1,
     this.barracksDamage = 1,
     this.retreatHealthPercent = 30,
@@ -90,6 +91,11 @@ class SimConfig {
   /// ticks before it appears (M9.4).
   final int guardLeadTicks;
 
+  /// Ants a one-wide tunnel cell takes at full speed; a cell holding this
+  /// many already makes the next ant crawl at half speed (M9.5). Rooms are
+  /// wide and never slow anyone.
+  final int tunnelCapacity;
+
   /// Damage per defender hit, plus [barracksDamage] per finished barracks.
   final int defenderDamage;
   final int barracksDamage;
@@ -130,6 +136,7 @@ class SimConfig {
     int? biteTicks,
     int? fightTicks,
     int? guardLeadTicks,
+    int? tunnelCapacity,
     int? defenderDamage,
     int? barracksDamage,
     int? retreatHealthPercent,
@@ -159,6 +166,7 @@ class SimConfig {
     biteTicks: biteTicks ?? this.biteTicks,
     fightTicks: fightTicks ?? this.fightTicks,
     guardLeadTicks: guardLeadTicks ?? this.guardLeadTicks,
+    tunnelCapacity: tunnelCapacity ?? this.tunnelCapacity,
     defenderDamage: defenderDamage ?? this.defenderDamage,
     barracksDamage: barracksDamage ?? this.barracksDamage,
     retreatHealthPercent: retreatHealthPercent ?? this.retreatHealthPercent,

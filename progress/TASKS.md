@@ -145,8 +145,9 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [x] M9.4 Entrance risk (tunnel strategy): predators come in through the nearest surface entrance; soldiers guard entrances; extra entrances shorten trips but add attack paths
   - Done when: engine tests for entrance choice and guarding; one level where entrance placement matters
   - Done so far (2026-12-12): engine guard post. Defend ants wait at the entrance the next spider will use (30 s lead, `guardLeadTicks`), `Simulation.guardEntrance` and `SimSnapshot.guardEntrance`; a new surface tunnel nearer the spawn becomes the way in. 5 tests in `entrance_test.dart`. The advice line names the side (left, middle, right tunnel). A red marker shows the guarded entrance (spider flow passes on the emulator). Level 2-4 hint: a tunnel by the wood shortens trips but becomes the spider door (test). M9.4 done
-- [ ] M9.5 Tunnel congestion (tunnel strategy): too many ants on a one-wide cell slow down, so wide halls and parallel tunnels pay off
+- [~] M9.5 Tunnel congestion (tunnel strategy): too many ants on a one-wide cell slow down, so wide halls and parallel tunnels pay off
   - Done when: engine tests; stays deterministic; Pulse marks bottlenecks
+  - Done so far (2026-12-12): engine rule. A one-wide tunnel cell (two walkable neighbours at most) holding `tunnelCapacity` (3) ants makes the next ant crawl at half speed; rooms, junctions and two-lane tunnels never slow anyone; no blocking, so no deadlock. 3 tests in `congestion_test.dart`; all 15 level bots still win. Left: show bottlenecks (Pulse), a level that needs a hall or a second tunnel
 - [ ] M9.6 Emergency reaction (living colony): when a threat starts, nearby workers drop low-priority work, defenders rush, all return to their tasks afterwards, and animations show it
   - Done when: engine test for drop and return; visible on the emulator
 - [ ] M9.7 Exploration (discovery): unknown cells hidden until explorers reach them; hidden food caches and chambers; Explore share

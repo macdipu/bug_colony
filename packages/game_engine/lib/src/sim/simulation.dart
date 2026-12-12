@@ -855,6 +855,21 @@ class Simulation {
     _workers.add(Worker(id: _nextWorkerId++, cell: b.cell));
   }
 
+  /// True when [cell] is a tunnel one-wide and already holding [config.tunnelCapacity]
+  /// ants other than [mover] (M9.5).
+  bool _crowded(GridPos cell, Worker mover) {
+    if (grid[cell] != CellType.tunnel) return false;
+    // A cell with a side opening (two lanes, a junction) is wide enough.
+    if (grid.walkableNeighbours(cell).length > 2) return false;
+    var n = 0;
+    for (final o in _workers) {
+      if (o != mover && o.cell == cell && ++n >= config.tunnelCapacity) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /// Moves one tick along the path; true when the path is finished.
   bool _move(Worker w) {
     if (!w.moving) return true;
@@ -864,7 +879,13 @@ class Simulation {
       _abandon(w);
       return false;
     }
-    w.moveTicks += _extraStep ? 2 : 1;
+    if (_crowded(next, w)) {
+      // Half speed, on every other tick: no blocking, so head-on traffic
+      // can never deadlock.
+      if (_tick.isEven) w.moveTicks += _extraStep ? 2 : 1;
+    } else {
+      w.moveTicks += _extraStep ? 2 : 1;
+    }
     if (w.moveTicks >= config.ticksPerCell) {
       w
         ..cell = next
