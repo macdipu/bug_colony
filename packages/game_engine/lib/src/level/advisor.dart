@@ -67,9 +67,18 @@ Advice? adviceFor(LevelSession session) {
   for (final p in level.predators) {
     final until = p.atSeconds - now;
     if (until > 0 && until <= adviceLeadSeconds) {
+      final door = sim.guardEntrance;
+      final where = door == null
+          ? ''
+          : door.x * 3 < sim.grid.width
+          ? ' by the left tunnel'
+          : door.x * 3 >= sim.grid.width * 2
+          ? ' by the right tunnel'
+          : ' by the middle tunnel';
       return Advice(
         AdviceKind.warning,
-        'A spider comes in ${until.ceil()}s. Raise the Defend slider now.',
+        'A spider comes in ${until.ceil()}s$where. Raise the Defend slider '
+        'so ants guard it.',
       );
     }
   }

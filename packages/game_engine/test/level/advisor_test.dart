@@ -100,6 +100,7 @@ void main() {
     final warn = adviceFor(s)!;
     expect(warn.kind, AdviceKind.warning);
     expect(warn.text, contains('A spider comes in 25s'));
+    expect(warn.text, contains('tunnel'));
     runTo(s, 41);
     final danger = adviceFor(s)!;
     expect(danger.kind, AdviceKind.danger);
