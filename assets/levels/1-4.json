@@ -32,7 +32,7 @@
     {"kind": "collect", "resource": "food", "amount": 30}
   ],
   "starveSeconds": 60,
-  "parSeconds": 420,
+  "parSeconds": 300,
   "rewardAmber": 1,
   "hints": [
     "The queen lays eggs in a nursery. Each egg costs 3 food.",

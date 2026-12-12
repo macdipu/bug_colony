@@ -124,7 +124,7 @@ What each level teaches. "New" is the one mechanic a player meets there for the 
 |---|---|---|
 | 1-1 First Crumbs | Gathering, Food slider | Ants fetch food on their own |
 | 1-2 A Room for the Brood | Building a nursery | Build tool, Build slider |
-| 1-3 Twigs Before Dusk | Several resources | Collect leaves and wood together |
+| 1-3 Twigs Before Dusk | Several resources, a first small spider | Collect leaves and wood; a weak spider at 120 s, raiding food only |
 | 1-4 Long Live the Queen | Population | Queen lays eggs, food feeds them |
 | 1-5 Eight Legs at the Door | Spider, soldiers | Barracks, Defend slider |
 | 2-1 Under the Caps | Storage rooms | Central storage shortens trips |

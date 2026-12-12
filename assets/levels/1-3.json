@@ -27,12 +27,14 @@
     {"kind": "collect", "resource": "food", "amount": 30},
     {"kind": "collect", "resource": "wood", "amount": 10}
   ],
+  "predators": [{"spawn": [19, 0], "atSeconds": 120, "health": 12}],
   "optional": [{"kind": "collect", "resource": "leaves", "amount": 8}],
   "timeLimitSeconds": 360,
   "parSeconds": 240,
   "rewardAmber": 1,
   "hints": [
     "The sun sets when the clock runs out. Balance food and wood.",
-    "Stuck? Tap Pulse: it shows what your colony can reach and speeds workers up."
+    "Stuck? Tap Pulse: it shows what your colony can reach and speeds workers up.",
+    "A small spider may wander in near the end. Keep a few ants on Defend."
   ]
 }
