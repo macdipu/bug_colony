@@ -157,8 +157,9 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [x] M9.9 Level plan review (§15.3): map each of the 15 levels to the mechanic it introduces; fix any level that adds nothing new; slot flooding and entrance levels in
   - Done when: table in GAME_DESIGN §9; each chapter adds at least one mechanic
   - Done (2026-12-12): table in GAME_DESIGN §9.
-- [ ] M9.9b Chapter 3 levels use the new rules: 3-1 one-wide maze that rewards a second lane (congestion), 3-3 several entrances to guard; re-run the bots and stars
+- [~] M9.9b Chapter 3 levels use the new rules: 3-1 one-wide maze that rewards a second lane (congestion), 3-3 several entrances to guard; re-run the bots and stars
   - Done when: level tests pass, bot solutions still win, each level says what to do in its hint
+  - Done so far: hints in 3-1 (second lane) and 3-3 (red guard tile). Left: reshape the maps so the lessons are needed, re-run bots
 - [ ] M9.10 First-session pacing (§15.4): time levels 1-1 to 1-5 with the integration flows; first threat within about 5-7 min of total play
   - Done when: timings logged in TASKS; tuned levels pass their integration flows
 - [ ] M9.11 On-device playtest metrics (§15.5): `AnalyticsService` with a local-only implementation (level start, win, fail, retry, duration) and a fake; export from a debug-only settings entry. No network

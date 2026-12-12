@@ -39,7 +39,8 @@
   "parSeconds": 320,
   "rewardAmber": 2,
   "hints": [
-    "Three spiders before dawn. Keep defenders near the queen."
+    "Three spiders before dawn. Keep defenders near the queen.",
+    "A spider takes the nearest tunnel to the surface. The red tile shows where; defenders wait there."
   ],
   "solution": [{"place": "barracks", "at": [8, 5]}]
 }

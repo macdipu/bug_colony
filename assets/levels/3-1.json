@@ -82,7 +82,8 @@
   "parSeconds": 200,
   "rewardAmber": 1,
   "hints": [
-    "Rock cannot be dug. Find the soil path through the stone."
+    "Rock cannot be dug. Find the soil path through the stone.",
+    "A one-wide tunnel jams when ants crowd it (amber tiles). Dig a second lane beside it."
   ],
   "solution": [
     {
