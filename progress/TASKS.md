@@ -160,9 +160,10 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [x] M9.9 Level plan review (§15.3): map each of the 15 levels to the mechanic it introduces; fix any level that adds nothing new; slot flooding and entrance levels in
   - Done when: table in GAME_DESIGN §9; each chapter adds at least one mechanic
   - Done (2026-12-12): table in GAME_DESIGN §9.
-- [~] M9.9b Chapter 3 levels use the new rules: 3-1 one-wide maze that rewards a second lane (congestion), 3-3 several entrances to guard; re-run the bots and stars
+- [x] M9.9b Chapter 3 levels use the new rules: 3-1 one-wide maze that rewards a second lane (congestion), 3-3 several entrances to guard; re-run the bots and stars
   - Done when: level tests pass, bot solutions still win, each level says what to do in its hint
   - Done so far: hints in 3-1 (second lane) and 3-3 (red guard tile). Left: reshape the maps so the lessons are needed, re-run bots
+  - Closed 2026-12-12: 3-3 already has two entrances (top at x=4, right on row 7) that its spiders use differently, so the red guard tile moves between attacks; 3-1 is a one-wide dug tunnel for 8 ants, so the amber tiles and the second-lane hint apply as is. No map changes needed.
 - [~] M9.10 First-session pacing (§15.4): time levels 1-1 to 1-5 with the integration flows; first threat within about 5-7 min of total play
   - Done when: timings logged in TASKS; tuned levels pass their integration flows
   - Finding (2026-12-12, from par times): levels 1-1 to 1-4 add up to 1050 s (17.5 min) before the first spider (1-5 at 90 s), about 3x the 5-7 min target. Proposal: a lone weak spider in 1-3 (cut 1-4 par to about 300 s), then re-time with the integration flows. Needs the owner's call: it changes the level order of difficulty.
