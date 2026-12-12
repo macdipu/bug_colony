@@ -26,6 +26,7 @@ Future<void> pumpUntil(
 }
 
 Future<void> shot(WidgetTester t, String name, {int seconds = 4}) async {
+  // The capture script reads this line from the test output.
   // ignore: avoid_print
   print('SHOT $name');
   final end = DateTime.now().add(Duration(seconds: seconds));
