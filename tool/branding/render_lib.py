@@ -3,6 +3,7 @@
 import math
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 
@@ -79,3 +80,38 @@ def render(glb, path, size, fill, azimuth=-35, elevation=0.6, floor=None):
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
+
+
+def outline(path, radius, color):
+    """Adds a solid rim of `radius` px around the opaque part of a PNG.
+
+    A6.1: dark insects vanish on the dark HUD panel at 24 px; a pale rim
+    keeps their silhouette (and so their role) readable at any size.
+    color is sRGB 0-1, like the PNG's own pixels.
+    """
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    bpy.data.images.remove(img)
+    alpha = px[..., 3]
+    pad = np.pad(alpha, radius)
+    rim = np.zeros_like(alpha)
+    # Max of the alpha over a disc: a dilation that keeps soft edges.
+    for dy in range(-radius, radius + 1):
+        for dx in range(-radius, radius + 1):
+            if dx * dx + dy * dy <= radius * radius:
+                rim = np.maximum(
+                    rim, pad[radius + dy:radius + dy + h, radius + dx:radius + dx + w])
+    out_a = alpha + rim * (1 - alpha)
+    out = np.empty_like(px)
+    safe = np.where(out_a > 0, out_a, 1)
+    for c in range(3):
+        out[..., c] = (px[..., c] * alpha + color[c] * rim * (1 - alpha)) / safe
+    out[..., 3] = out_a
+    img = bpy.data.images.new("outlined", w, h, alpha=True)
+    img.colorspace_settings.name = "sRGB"
+    img.pixels[:] = np.clip(out, 0, 1).ravel()
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+    bpy.data.images.remove(img)

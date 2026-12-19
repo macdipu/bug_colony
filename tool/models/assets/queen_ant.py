@@ -1,11 +1,14 @@
 """Queen ant (asset task A1.4).
 
-Same rig as the worker so the gait code is shared, with a long gold-banded
-abdomen and wing stubs: she reads as "the important one" at phone size.
+Same rig as the worker so the gait code is shared, with a lighter shell,
+an extra-long gold-banded abdomen, big swept wing stubs and a gold crown:
+she reads as "the important one" at phone size (A6.1).
 Faces +X, feet on z = 0. The game shows her at 1.6x the worker's scale.
 """
 
 import math
+
+from mathutils import Quaternion
 
 from assets import worker_ant as worker
 from lib import kit
@@ -18,20 +21,34 @@ BUDGET = {
     "nodes": [],
 }
 
-ABDOMEN = 1.75
+ABDOMEN = 2.0
+HEAD = 1.08
 
 
 def build_mesh(material):
+    # A6.1: a lighter "wood" shell sets her apart from the dark worker and
+    # soldier even in greyscale; the extra-long abdomen, big wings and crown
+    # do it by shape.
     p = worker.build_parts(
-        accent="queen_accent", head_scale=1.08, mandible_scale=0.8,
-        abdomen_scale=ABDOMEN)
-    # Second accent band further back so the long abdomen does not read
-    # as one blob.
-    p.sphere("queen_accent", "abdomen", (-0.36, 0, 0.17), (0.03, 0.084, 0.087), 9, 4)
-    # Wing stubs: flat pale ovals on the thorax.
+        accent="queen_accent", head_scale=HEAD, mandible_scale=0.8,
+        abdomen_scale=ABDOMEN, shell="wood")
+    # More accent bands further back so the long abdomen does not read as
+    # one blob; they shrink as the abdomen tapers.
+    cx = -0.18 * ABDOMEN
+    for x, k in ((cx - 0.03, 0.97), (cx - 0.13, 0.86)):
+        p.sphere("queen_accent", "abdomen", (x, 0, 0.167),
+                 (0.026, 0.084 * k, 0.087 * k), 9, 4)
+    # Wing stubs: big pale ovals swept back and out over the abdomen, so her
+    # outline is wider than any worker's; tipped up at the back to clear it.
     for s in (1, -1):
-        p.sphere("brood_white", "thorax", (-0.05, 0.05 * s, 0.19),
-                 (0.07, 0.03, 0.008), 6, 3)
+        turn = Quaternion((0, 0, 1), -0.3 * s) @ Quaternion((0, 1, 0), 0.24)
+        p.sphere("brood_white", "thorax", (-0.125, 0.065 * s, 0.225),
+                 (0.13, 0.045, 0.009), 7, 3, rotation=turn)
+    # Crown: three gold points on top of the head.
+    top = 0.16 + 0.066 * HEAD
+    for y in (-0.03, 0, 0.03):
+        p.limb("queen_accent", "head", (0.12, y, top - 0.01),
+               (0.12, y, top + 0.045 - abs(y) * 0.5), 0.014, 0.003, 4)
     return p.to_object(NAME, material)
 
 

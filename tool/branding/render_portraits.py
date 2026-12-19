@@ -24,9 +24,9 @@ SIZE = 256
 # their floor tile so the props read as a room; not too steep, so the
 # tall identifying props show their silhouettes (A6.1).
 PORTRAITS = {
-    "worker": ("worker_ant", 0.95, 0.6, None),
-    "soldier": ("soldier_ant", 0.95, 0.6, None),
-    "queen": ("queen_ant", 0.95, 0.6, None),
+    "worker": ("worker_ant", 0.9, 0.6, None),
+    "soldier": ("soldier_ant", 0.9, 0.6, None),
+    "queen": ("queen_ant", 0.9, 0.6, None),
     "brood": ("larva", 0.9, 0.8, None),
     "spider": ("spider", 0.95, 0.6, None),
     "storage": ("room_storage", 1.1, 0.7, (3, 3)),
@@ -43,12 +43,19 @@ argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 # EEVEE output differs by a few bits between runs, so re-render only the
 # portraits whose models changed.
 only = set(argv[argv.index("--only") + 1].split(",")) if "--only" in argv else None
+# A6.1: ants get a pale rim (brood_white) so the dark shells keep their
+# outline on dark panels at 24 px; the smaller fill above leaves it room.
+OUTLINED = {"worker", "soldier", "queen"}
+RIM = 8
+RIM_COLOR = (0.945, 0.918, 0.847)
 
 os.makedirs(OUT, exist_ok=True)
 for pid, (model, fill, elevation, floor) in PORTRAITS.items():
     if only and pid not in only:
         continue
-    render_lib.render(os.path.join(MODELS, f"{model}.glb"),
-                      os.path.join(OUT, f"{pid}.png"), SIZE, fill,
+    path = os.path.join(OUT, f"{pid}.png")
+    render_lib.render(os.path.join(MODELS, f"{model}.glb"), path, SIZE, fill,
                       elevation=elevation, floor=floor)
+    if pid in OUTLINED:
+        render_lib.outline(path, RIM, RIM_COLOR)
 print("[portraits] done")

@@ -223,7 +223,7 @@
       "thorax"
     ],
     "primitives": 1,
-    "tris": 820
+    "tris": 918
   },
   "room_barracks": {
     "animations": [],
@@ -327,7 +327,7 @@
       "thorax"
     ],
     "primitives": 1,
-    "tris": 742
+    "tris": 770
   },
   "spider": {
     "animations": [

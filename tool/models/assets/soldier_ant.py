@@ -1,7 +1,8 @@
 """Soldier ant (asset task A1.3).
 
-Worker rig and gait with a bigger head, long mandibles and a red accent
-band, so defenders read apart from workers by shape and colour. Faces +X,
+Worker rig and gait with a much bigger head, long red mandibles, a red
+brow plate, thorax spines and a red accent band, so defenders read apart
+from workers by shape and colour (A6.1). Faces +X,
 feet on z = 0; the game shows it at the worker's scale.
 """
 
@@ -21,11 +22,24 @@ BUDGET = {
 }
 
 
+HEAD = 1.6
+
+
 def build_mesh(material):
+    # A6.1: at 24 px the soldier must not read as a worker, so the head is
+    # clearly the widest part and the jaws are red, long and open.
     p = worker.build_parts(
-        accent="soldier_accent", head_scale=1.3, mandible_scale=1.9)
-    # Brow ridge: a dark shell plate makes the big head read as armoured.
-    p.sphere("ant_shell_light", "head", (0.14, 0, 0.21), (0.05, 0.06, 0.016), 6, 3)
+        accent="soldier_accent", head_scale=HEAD, mandible_scale=2.3,
+        mandible="soldier_accent", mandible_spread=0.04)
+    # Red brow plate on top of the head: armour, and a light patch that
+    # keeps the head's outline readable on dark panels.
+    top = 0.16 + 0.066 * HEAD
+    p.sphere("soldier_accent", "head", (0.135, 0, top - 0.016),
+             (0.085, 0.1, 0.026), 7, 3)
+    # Thorax spines break the smooth worker back line.
+    for s in (1, -1):
+        p.limb("ant_shell_light", "thorax", (-0.01, 0.02 * s, 0.17),
+               (-0.04, 0.045 * s, 0.235), 0.013, 0.003, 4)
     return p.to_object(NAME, material)
 
 

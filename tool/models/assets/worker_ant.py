@@ -58,18 +58,23 @@ def build_mesh(material, **variant):
 
 
 def build_parts(accent=ACCENT, head_scale=1.0, mandible_scale=1.0,
-                abdomen_scale=1.0):
-    """Worker body parts; soldier and queen reuse it with other scales."""
+                abdomen_scale=1.0, shell="ant_shell", mandible="ant_shell_light",
+                mandible_spread=0.008):
+    """Worker body parts; soldier and queen reuse it with other scales.
+
+    shell and mandible are palette swatches: a role can change its body or
+    jaw colour while the worker (and the app icon made from it) stays as is.
+    """
     p = kit.PartBuilder()
     hs = head_scale
     # Abdomen with an accent band, petiole, thorax.
     ab = abdomen_scale
-    p.sphere("ant_shell", "abdomen", (-0.18 * ab, 0, 0.165), (0.11 * ab, 0.082, 0.085), 9, 6)
+    p.sphere(shell, "abdomen", (-0.18 * ab, 0, 0.165), (0.11 * ab, 0.082, 0.085), 9, 6)
     p.sphere(accent, "abdomen", (-0.14 * ab, 0, 0.167), (0.03, 0.087, 0.09), 9, 4)
     p.sphere("ant_shell_light", "thorax", (-0.065, 0, 0.14), (0.028, 0.025, 0.025), 6, 4)
-    p.sphere("ant_shell", "thorax", (0, 0, 0.135), (0.065, 0.042, 0.047), 8, 6)
+    p.sphere(shell, "thorax", (0, 0, 0.135), (0.065, 0.042, 0.047), 8, 6)
     # Head, eyes, mandibles, antennae.
-    p.sphere("ant_shell", "head", (0.125, 0, 0.16), (0.07 * hs, 0.074 * hs, 0.066 * hs), 9, 6)
+    p.sphere(shell, "head", (0.125, 0, 0.16), (0.07 * hs, 0.074 * hs, 0.066 * hs), 9, 6)
     # Face features sit on the head's surface, so they move out with hs.
     hx, hz = 0.125, 0.16
     for s in (1, -1):
@@ -81,8 +86,8 @@ def build_parts(accent=ACCENT, head_scale=1.0, mandible_scale=1.0,
                  (0.007, 0.007, 0.007), 4, 3)
         ms = mandible_scale
         mx, mz = hx + 0.045 * hs, hz - 0.03 * hs
-        p.limb("ant_shell_light", "head", (mx, 0.03 * s, mz),
-               (mx + 0.055 * ms, 0.008 * s, mz - 0.012), 0.013 * ms, 0.004, 4)
+        p.limb(mandible, "head", (mx, 0.03 * s, mz),
+               (mx + 0.055 * ms, mandible_spread * s, mz - 0.012), 0.013 * ms, 0.004, 4)
         base = (hx + 0.025 * hs, 0.035 * s, hz + 0.05 * hs)
         elbow = (base[0] + 0.02, 0.075 * s, base[2] + 0.09)
         p.limb("ant_leg", "head", base, elbow, 0.01, 0.008, 4)
