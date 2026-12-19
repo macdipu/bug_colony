@@ -238,6 +238,19 @@ void briefingTests() {
     expect(art({'kind': 'population', 'count': 8}), 'worker');
     expect(art({'kind': 'repel', 'count': 1}), 'spider');
     expect(art({'kind': 'survive', 'seconds': 60}), isNull);
+    expect(
+      BriefingLine.goal(
+        Objective.fromJson(const {'kind': 'survive', 'seconds': 60}),
+      ).glyph,
+      HudGlyph.clock,
+    );
+  });
+
+  testWidgets('a briefing line without a portrait paints its glyph', (t) async {
+    await t.pumpWidget(
+      _wrap(const BriefingLine('Rain', glyph: HudGlyph.seal).art()),
+    );
+    expect(findGlyph(HudGlyph.seal), findsOneWidget);
   });
 
   test('every briefing portrait id has an asset', () {
@@ -261,6 +274,14 @@ void briefingTests() {
       );
       await t.pumpAndSettle();
       expect(find.text('Do ${kind.name}'), findsOneWidget);
+      expect(
+        findGlyph(switch (kind) {
+          AdviceKind.danger => HudGlyph.warning,
+          AdviceKind.warning => HudGlyph.clock,
+          AdviceKind.goal => HudGlyph.flag,
+        }),
+        findsOneWidget,
+      );
     }
   });
 }

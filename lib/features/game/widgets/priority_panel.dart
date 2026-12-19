@@ -46,19 +46,14 @@ class PriorityPanel extends StatelessWidget {
     TaskCategory.nursery: 'brood',
   };
 
-  /// Painted icons (A5.2); the others use a rendered portrait.
+  /// Painted icons (A5.2); a category with a portrait uses its glyph only
+  /// as the fallback.
   static const Map<TaskCategory, HudGlyph> glyphs = {
+    TaskCategory.gather: HudGlyph.food,
     TaskCategory.construct: HudGlyph.build,
     TaskCategory.defend: HudGlyph.defend,
     TaskCategory.explore: HudGlyph.explore,
-  };
-
-  static const Map<TaskCategory, IconData> icons = {
-    TaskCategory.gather: Icons.bakery_dining,
-    TaskCategory.construct: Icons.construction,
-    TaskCategory.defend: Icons.shield,
-    TaskCategory.nursery: Icons.egg,
-    TaskCategory.explore: Icons.explore,
+    TaskCategory.nursery: HudGlyph.pupa,
   };
 
   final Priorities priorities;
@@ -80,18 +75,9 @@ class PriorityPanel extends StatelessWidget {
               Row(
                 children: [
                   if (portraits[c] case final id?)
-                    Portrait(
-                      id: id,
-                      fallback: icons[c]!,
-                      fallbackGlyph: c == TaskCategory.nursery
-                          ? HudGlyph.pupa
-                          : null,
-                      size: 20,
-                    )
-                  else if (glyphs[c] case final g?)
-                    HudIcon(g, size: 20)
+                    Portrait(id: id, fallback: glyphs[c]!, size: 20)
                   else
-                    Icon(icons[c], size: 18, color: GameColors.cream),
+                    HudIcon(glyphs[c]!, size: 20),
                   const SizedBox(width: 4),
                   SizedBox(
                     width: 56,

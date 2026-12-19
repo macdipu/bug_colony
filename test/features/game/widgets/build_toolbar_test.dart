@@ -1,8 +1,11 @@
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/game/cubit/build_tool.dart';
 import 'package:bug_colony/features/game/widgets/build_toolbar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/find_glyph.dart';
 
 void main() {
   testWidgets('shows every tool and reports picks', (tester) async {
@@ -23,7 +26,7 @@ void main() {
       expect(find.byKey(Key('tool_${t.name}')), findsOneWidget);
     }
     expect(find.text("Can't dig: only soil can be dug"), findsOneWidget);
-    expect(find.byIcon(Icons.block), findsOneWidget);
+    expect(findGlyph(HudGlyph.blocked), findsOneWidget);
     await tester.tap(find.byKey(const Key('tool_dig')));
     expect(picked, BuildTool.dig);
   });
@@ -51,6 +54,28 @@ void main() {
     expect(find.byKey(const Key('tool_nursery')), findsOneWidget);
     expect(find.byKey(const Key('tool_barracks')), findsNothing);
     expect(BuildToolbar.label(BuildTool.queenChamber), 'Queen chamber');
+  });
+
+  testWidgets('a good build message shows a tick, not the block sign', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BuildToolbar(
+            tool: BuildTool.dig,
+            onTool: (_) {},
+            message: 'Dig order placed',
+          ),
+        ),
+      ),
+    );
+    expect(findGlyph(HudGlyph.check), findsOneWidget);
+    expect(findGlyph(HudGlyph.blocked), findsNothing);
+  });
+
+  test('every tool has a painted icon for its portrait fallback', () {
+    expect(BuildToolbar.glyphs.keys.toSet(), BuildTool.values.toSet());
   });
 }
 

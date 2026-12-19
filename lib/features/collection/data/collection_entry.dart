@@ -1,5 +1,5 @@
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:game_engine/game_engine.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// One card in the Colony Collection (M5.5).
 class CollectionEntry {
@@ -7,13 +7,15 @@ class CollectionEntry {
     required this.id,
     required this.title,
     required this.description,
-    required this.icon,
+    required this.glyph,
   });
 
   final String id;
   final String title;
   final String description;
-  final IconData icon;
+
+  /// Painted fallback when the portrait is missing.
+  final HudGlyph glyph;
 }
 
 /// Every card, in display order.
@@ -22,49 +24,49 @@ const List<CollectionEntry> collectionEntries = [
     id: 'worker',
     title: 'Worker Ant',
     description: 'Gathers, digs, builds, feeds larvae and defends.',
-    icon: Icons.pest_control,
+    glyph: HudGlyph.ant,
   ),
   CollectionEntry(
     id: 'queen',
     title: 'Queen',
     description: 'Lays eggs in nurseries. Lose her and the colony falls.',
-    icon: Icons.workspace_premium,
+    glyph: HudGlyph.crown,
   ),
   CollectionEntry(
     id: 'brood',
     title: 'Brood',
     description: 'Eggs become larvae; fed larvae pupate into new workers.',
-    icon: Icons.egg,
+    glyph: HudGlyph.pupa,
   ),
   CollectionEntry(
     id: 'spider',
     title: 'Garden Spider',
     description: 'Hunts the queen. Defenders drive it off.',
-    icon: Icons.bug_report,
+    glyph: HudGlyph.spider,
   ),
   CollectionEntry(
     id: 'storage',
     title: 'Storage',
     description: 'Where food and building stuff are kept.',
-    icon: Icons.inventory_2,
+    glyph: HudGlyph.crate,
   ),
   CollectionEntry(
     id: 'nursery',
     title: 'Nursery',
     description: 'Holds one egg, larva or pupa per cell.',
-    icon: Icons.child_care,
+    glyph: HudGlyph.egg,
   ),
   CollectionEntry(
     id: 'barracks',
     title: 'Barracks',
     description: 'Every barracks makes defenders bite harder.',
-    icon: Icons.shield,
+    glyph: HudGlyph.defend,
   ),
   CollectionEntry(
     id: 'queenChamber',
     title: 'Queen Chamber',
     description: 'A royal room: the queen lays eggs faster.',
-    icon: Icons.castle,
+    glyph: HudGlyph.chamber,
   ),
 ];
 

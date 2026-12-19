@@ -1,6 +1,8 @@
+import 'package:bug_colony/app/ui/game_back_button.dart';
 import 'package:bug_colony/app/ui/game_button.dart';
 import 'package:bug_colony/app/ui/game_chip.dart';
 import 'package:bug_colony/app/ui/game_icon_button.dart';
+import 'package:bug_colony/app/ui/game_scaffold.dart';
 import 'package:bug_colony/app/ui/game_slider.dart';
 import 'package:bug_colony/app/ui/game_switch.dart';
 import 'package:bug_colony/app/ui/hud_icon.dart';
@@ -9,6 +11,8 @@ import 'package:bug_colony/features/shop/view/shop_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../helpers/find_glyph.dart';
 
 Widget _wrap(Widget w) => MaterialApp(
   home: Scaffold(body: Center(child: w)),
@@ -199,5 +203,49 @@ void main() {
     expect(ShopPage.icons.keys.toSet(), Upgrade.values.toSet());
     expect(ShopPage.icons.values.toSet(), hasLength(Upgrade.values.length));
     expect(ShopPage.icons.values, isNot(contains(HudGlyph.defend)));
+  });
+
+  testWidgets('game scaffold shows a painted back button only when it can '
+      'pop', (t) async {
+    await t.pumpWidget(
+      const MaterialApp(
+        home: GameScaffold(title: 'Home', body: SizedBox()),
+      ),
+    );
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.byType(GameBackButton), findsNothing);
+
+    t
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => const GameScaffold(
+              title: 'Inner',
+              actions: [Text('3', key: Key('action'))],
+              body: SizedBox(),
+            ),
+          ),
+        );
+    await t.pumpAndSettle();
+    expect(findGlyph(HudGlyph.back), findsOneWidget);
+    expect(find.byKey(const Key('action')), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
+
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Inner'), findsNothing);
+  });
+
+  testWidgets('game back button runs its own callback when given', (t) async {
+    var backs = 0;
+    await t.pumpWidget(_wrap(GameBackButton(onPressed: () => backs++)));
+    await t.tap(find.byType(GameBackButton));
+    expect(backs, 1);
+  });
+
+  testWidgets('game scaffold without a title has no app bar', (t) async {
+    await t.pumpWidget(const MaterialApp(home: GameScaffold(body: SizedBox())));
+    expect(find.byType(AppBar), findsNothing);
   });
 }

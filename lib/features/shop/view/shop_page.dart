@@ -26,24 +26,22 @@ class ShopPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ProgressCubit, PlayerProgress>(
       builder: (context, p) => GameScaffold(
-        appBar: AppBar(
-          title: const Text('Upgrades'),
-          actions: [
-            const HudIcon(HudGlyph.amber, size: 24),
-            Padding(
-              padding: const EdgeInsets.only(left: 4, right: 16),
-              child: Text(
-                '${p.amber}',
-                key: const Key('shop_amber'),
-                style: const TextStyle(
-                  color: GameColors.cream,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 18,
-                ),
+        title: 'Upgrades',
+        actions: [
+          const HudIcon(HudGlyph.amber, size: 24),
+          Padding(
+            padding: const EdgeInsets.only(left: 4, right: 16),
+            child: Text(
+              '${p.amber}',
+              key: const Key('shop_amber'),
+              style: const TextStyle(
+                color: GameColors.cream,
+                fontWeight: FontWeight.w900,
+                fontSize: 18,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [

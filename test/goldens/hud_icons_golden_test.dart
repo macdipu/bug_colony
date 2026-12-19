@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   testWidgets('hud icons', (t) async {
     t.view
-      ..physicalSize = const Size(1400, 240)
+      ..physicalSize = const Size(2700, 240)
       ..devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(

@@ -102,16 +102,18 @@ ThemeData gameTheme() {
             : GameColors.soilDeep,
       ),
     ),
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
       foregroundColor: GameColors.cream,
       elevation: 0,
       centerTitle: true,
-      titleTextStyle: TextStyle(
+      // Built on the text theme so the title gets its font family: a bare
+      // TextStyle has none, which rendered as blocks in the goldens.
+      titleTextStyle: text.titleLarge?.copyWith(
         color: GameColors.cream,
         fontSize: 24,
         fontWeight: FontWeight.w900,
-        shadows: [Shadow(blurRadius: 4)],
+        shadows: const [Shadow(blurRadius: 4)],
       ),
     ),
     dialogTheme: const DialogThemeData(

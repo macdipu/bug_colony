@@ -1,7 +1,10 @@
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/ads/ads_service.dart';
 import 'package:bug_colony/features/ads/widgets/supply_drop_button.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../helpers/find_glyph.dart';
 
 void main() {
   test('no ads service never offers or rewards', () async {
@@ -31,6 +34,7 @@ void main() {
 
     await t.pumpWidget(button(busy: false));
     expect(find.text('Watch ad: +15 food'), findsOneWidget);
+    expect(findGlyph(HudGlyph.video), findsOneWidget);
     await t.tap(find.byKey(const Key('supply_drop_button')));
     expect(pressed, 1);
 

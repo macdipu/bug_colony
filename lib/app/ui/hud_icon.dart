@@ -41,6 +41,47 @@ enum HudGlyph {
   hurry,
   colony,
   mandibles,
+
+  /// App-bar back arrow (GameBackButton).
+  back,
+
+  /// Play and Start buttons.
+  play,
+
+  /// How to play.
+  help,
+
+  /// Upgrades (shop) button.
+  upgrade,
+
+  /// Colony Collection button.
+  book,
+
+  /// Settings button.
+  gear,
+
+  /// Advice banners: danger, a threat coming soon, the next goal.
+  warning,
+  clock,
+  flag,
+
+  /// Build refused (a built room shows [check]).
+  blocked,
+
+  /// Opt-in rewarded ad (supply drop).
+  video,
+
+  /// Fallbacks for missing portraits and briefing rows.
+  ant,
+  crown,
+  spider,
+  crate,
+  egg,
+  chamber,
+  food,
+  wood,
+  leaf,
+  rock,
 }
 
 /// One [HudGlyph] at [size] logical pixels.
@@ -159,6 +200,48 @@ class HudIconPainter extends CustomPainter {
         _colony(canvas);
       case HudGlyph.mandibles:
         _mandibles(canvas);
+      case HudGlyph.back:
+        _back(canvas);
+      case HudGlyph.play:
+        _play(canvas);
+      case HudGlyph.help:
+        _help(canvas);
+      case HudGlyph.upgrade:
+        _upgrade(canvas);
+      case HudGlyph.book:
+        _book(canvas);
+      case HudGlyph.gear:
+        _gear(canvas);
+      case HudGlyph.warning:
+        _warning(canvas);
+      case HudGlyph.clock:
+        _clock(canvas);
+      case HudGlyph.flag:
+        _flag(canvas);
+      case HudGlyph.blocked:
+        _blocked(canvas);
+      case HudGlyph.video:
+        _video(canvas);
+      case HudGlyph.ant:
+        _ant(canvas);
+      case HudGlyph.crown:
+        _crown(canvas);
+      case HudGlyph.spider:
+        _spider(canvas);
+      case HudGlyph.crate:
+        _crate(canvas);
+      case HudGlyph.egg:
+        _egg(canvas);
+      case HudGlyph.chamber:
+        _chamber(canvas);
+      case HudGlyph.food:
+        _food(canvas);
+      case HudGlyph.wood:
+        _log(canvas);
+      case HudGlyph.leaf:
+        _leaf(canvas);
+      case HudGlyph.rock:
+        _rock(canvas);
     }
     canvas.restore();
   }
@@ -687,6 +770,521 @@ class HudIconPainter extends CustomPainter {
         ..strokeWidth = 1.1,
     );
     _head(c, const Color(0xFF6B3A24));
+  }
+
+  static const Color _leafGreen = Color(0xFF6FB36B);
+  static const Color _red = Color(0xFFE2563B);
+  static const Color _stone = Color(0xFF9AA4AE);
+
+  // A solid arrow, not a thin chevron: it has to read on a small wooden
+  // button.
+  void _back(Canvas c) {
+    _shape(
+      c,
+      Path()
+        ..moveTo(3, 12)
+        ..lineTo(11.5, 3.8)
+        ..lineTo(11.5, 8.6)
+        ..lineTo(20.5, 8.6)
+        ..lineTo(20.5, 15.4)
+        ..lineTo(11.5, 15.4)
+        ..lineTo(11.5, 20.2)
+        ..close(),
+      _cream,
+    );
+  }
+
+  void _play(Canvas c) {
+    _shape(
+      c,
+      Path()
+        ..moveTo(7, 3.5)
+        ..lineTo(20.5, 12)
+        ..lineTo(7, 20.5)
+        ..close(),
+      _cream,
+    );
+  }
+
+  void _help(Canvas c) {
+    _shape(
+      c,
+      Path()
+        ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 9.5)),
+      _cream,
+    );
+    c
+      ..drawPath(
+        Path()
+          ..moveTo(8.8, 9.2)
+          ..cubicTo(8.8, 5.2, 15.2, 5.2, 15.2, 9.2)
+          ..cubicTo(15.2, 11.8, 12, 11.6, 12, 14.4),
+        _linePaint
+          ..color = _ink
+          ..strokeWidth = 2.6,
+      )
+      ..drawCircle(const Offset(12, 17.8), 1.6, _fillPaint..color = _ink);
+  }
+
+  void _upgrade(Canvas c) {
+    _shape(
+      c,
+      Path()
+        ..moveTo(12, 2.5)
+        ..lineTo(21, 12)
+        ..lineTo(15.5, 12)
+        ..lineTo(15.5, 21)
+        ..lineTo(8.5, 21)
+        ..lineTo(8.5, 12)
+        ..lineTo(3, 12)
+        ..close(),
+      _leafGreen,
+    );
+  }
+
+  void _book(Canvas c) {
+    _shape(
+      c,
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(4, 3, 15.5, 18),
+          const Radius.circular(2),
+        ),
+      ),
+      const Color(0xFFC8553D),
+    );
+    _shape(
+      c,
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(6.5, 16.5, 13, 3.5),
+          const Radius.circular(1),
+        ),
+      ),
+      _cream,
+    );
+    c
+      ..drawLine(
+        const Offset(7.2, 4),
+        const Offset(7.2, 16),
+        _linePaint
+          ..color = _ink
+          ..strokeWidth = 1.2,
+      )
+      ..drawPath(
+        Path()
+          ..moveTo(13.5, 3.5)
+          ..lineTo(17, 3.5)
+          ..lineTo(17, 10)
+          ..lineTo(15.25, 8.4)
+          ..lineTo(13.5, 10)
+          ..close(),
+        _fillPaint..color = fill,
+      );
+  }
+
+  // Built once: eight square teeth around a hub.
+  static final Path _gearPath = () {
+    final p = Path();
+    for (var t = 0; t < 8; t++) {
+      final a = t * math.pi / 4;
+      for (final (r, da) in [
+        (7.4, -0.36),
+        (10.2, -0.2),
+        (10.2, 0.2),
+        (7.4, 0.36),
+      ]) {
+        final x = 12 + r * math.cos(a + da);
+        final y = 12 + r * math.sin(a + da);
+        if (t == 0 && da < -0.3) {
+          p.moveTo(x, y);
+        } else {
+          p.lineTo(x, y);
+        }
+      }
+    }
+    return p..close();
+  }();
+
+  void _gear(Canvas c) {
+    _shape(c, _gearPath, _steel);
+    c
+      ..drawCircle(const Offset(12, 12), 3.4, _fillPaint..color = _ink)
+      ..drawCircle(const Offset(12, 12), 1.8, _fillPaint..color = fill);
+  }
+
+  void _warning(Canvas c) {
+    _shape(
+      c,
+      Path()
+        ..moveTo(12, 2.5)
+        ..lineTo(22, 20.5)
+        ..lineTo(2, 20.5)
+        ..close(),
+      const Color(0xFFFFC93C),
+    );
+    c
+      ..drawLine(
+        const Offset(12, 8.5),
+        const Offset(12, 13.8),
+        _linePaint
+          ..color = _ink
+          ..strokeWidth = 2.6,
+      )
+      ..drawCircle(const Offset(12, 17.2), 1.5, _fillPaint..color = _ink);
+  }
+
+  void _clock(Canvas c) {
+    _shape(
+      c,
+      Path()
+        ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 9.5)),
+      _cream,
+    );
+    c
+      ..drawPath(
+        Path()
+          ..moveTo(12, 6)
+          ..lineTo(12, 12)
+          ..lineTo(16, 14),
+        _linePaint
+          ..color = _ink
+          ..strokeWidth = 2.2,
+      )
+      ..drawCircle(const Offset(12, 12), 1.4, _fillPaint..color = _red);
+  }
+
+  void _flag(Canvas c) {
+    _stroke(
+      c,
+      Path()
+        ..moveTo(6, 21.5)
+        ..lineTo(6, 3),
+      _wood,
+      2,
+    );
+    _shape(
+      c,
+      Path()
+        ..moveTo(7, 3.5)
+        ..quadraticBezierTo(13, 2, 20, 6)
+        ..lineTo(20, 6.4)
+        ..quadraticBezierTo(14, 10, 7, 12.5)
+        ..close(),
+      _red,
+    );
+  }
+
+  // Ring and slash in [fill]: pass a light colour on the red message panel.
+  void _blocked(Canvas c) {
+    _stroke(
+      c,
+      Path()
+        ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 8))
+        ..moveTo(6.4, 6.4)
+        ..lineTo(17.6, 17.6),
+      fill,
+      2.6,
+    );
+  }
+
+  void _video(Canvas c) {
+    _shape(
+      c,
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(2.5, 4.5, 19, 15),
+          const Radius.circular(3),
+        ),
+      ),
+      const Color(0xFF5DA9E9),
+    );
+    _shape(
+      c,
+      Path()
+        ..moveTo(9.5, 8.5)
+        ..lineTo(16, 12)
+        ..lineTo(9.5, 15.5)
+        ..close(),
+      _cream,
+    );
+  }
+
+  static const Color _antBrown = Color(0xFFB0683A);
+
+  // Side view: three segments and six legs, unlike the round colony heads.
+  void _ant(Canvas c) {
+    c.drawPath(
+      Path()
+        ..moveTo(9.5, 13)
+        ..lineTo(6.5, 19.5)
+        ..moveTo(11, 13.5)
+        ..lineTo(11, 20.5)
+        ..moveTo(12.5, 13)
+        ..lineTo(15.5, 19.5)
+        ..moveTo(5, 8)
+        ..quadraticBezierTo(4.5, 5, 2.5, 3.5),
+      _linePaint
+        ..color = _ink
+        ..strokeWidth = 1.7,
+    );
+    _shape(
+      c,
+      Path()..addOval(
+        Rect.fromCenter(
+          center: const Offset(17.2, 12.5),
+          width: 9,
+          height: 7.5,
+        ),
+      ),
+      _antBrown,
+    );
+    _shape(
+      c,
+      Path()..addOval(
+        Rect.fromCenter(center: const Offset(11, 12), width: 5, height: 4),
+      ),
+      _antBrown,
+    );
+    _shape(
+      c,
+      Path()
+        ..addOval(Rect.fromCircle(center: const Offset(5.8, 10.5), radius: 3)),
+      _antBrown,
+    );
+    c.drawCircle(const Offset(5, 9.8), 0.9, _fillPaint..color = _cream);
+  }
+
+  void _crown(Canvas c) {
+    _shape(
+      c,
+      Path()
+        ..moveTo(3, 19)
+        ..lineTo(3, 7)
+        ..lineTo(8, 12)
+        ..lineTo(12, 4.5)
+        ..lineTo(16, 12)
+        ..lineTo(21, 7)
+        ..lineTo(21, 19)
+        ..close(),
+      fill,
+    );
+    c
+      ..drawRect(
+        const Rect.fromLTWH(4.2, 15.5, 15.6, 2.6),
+        _fillPaint..color = _amberDeep,
+      )
+      ..drawCircle(const Offset(12, 11.8), 1.7, _fillPaint..color = _red);
+  }
+
+  // Eight legs bent at the knee around a round body, so it reads as a
+  // spider and not as an ant.
+  void _spider(Canvas c) {
+    final legs = Path();
+    for (final side in [-1.0, 1.0]) {
+      for (var i = 0; i < 4; i++) {
+        final y = 10.5 + i * 1.6;
+        legs
+          ..moveTo(12 + side * 2, y)
+          ..lineTo(12 + side * 7, 4.5 + i * 3.2)
+          ..lineTo(12 + side * 10.5, 9 + i * 4);
+      }
+    }
+    _stroke(c, legs, const Color(0xFF8A6A50), 1.1);
+    _shape(
+      c,
+      Path()..addOval(Rect.fromCircle(center: const Offset(12, 15), radius: 5)),
+      const Color(0xFF9B6BB5),
+    );
+    _shape(
+      c,
+      Path()
+        ..addOval(Rect.fromCircle(center: const Offset(12, 8.6), radius: 3)),
+      const Color(0xFF6B4A80),
+    );
+    c.drawCircle(const Offset(12, 15), 1.6, _fillPaint..color = _cream);
+  }
+
+  void _crate(Canvas c) {
+    _shape(
+      c,
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(3, 5, 18, 15),
+          const Radius.circular(2),
+        ),
+      ),
+      _wood,
+    );
+    c.drawPath(
+      Path()
+        ..moveTo(3.6, 10)
+        ..lineTo(20.4, 10)
+        ..moveTo(3.6, 15)
+        ..lineTo(20.4, 15)
+        ..moveTo(5.5, 10)
+        ..lineTo(18.5, 15),
+      _linePaint
+        ..color = _ink
+        ..strokeWidth = 1.3,
+    );
+  }
+
+  void _egg(Canvas c) {
+    _shape(
+      c,
+      Path()..addOval(
+        Rect.fromCenter(
+          center: const Offset(12, 12.8),
+          width: 12.5,
+          height: 17,
+        ),
+      ),
+      _cream,
+    );
+    c.drawCircle(
+      const Offset(9.6, 8.8),
+      1.6,
+      _fillPaint..color = const Color(0xFFFFFFFF),
+    );
+  }
+
+  // An arched room with a crown over the doorway: the Queen Chamber.
+  void _chamber(Canvas c) {
+    _shape(
+      c,
+      Path()
+        ..moveTo(2.5, 21)
+        ..lineTo(2.5, 12)
+        ..arcToPoint(const Offset(21.5, 12), radius: const Radius.circular(9.5))
+        ..lineTo(21.5, 21)
+        ..close(),
+      const Color(0xFF8A5A34),
+    );
+    c.drawPath(
+      Path()
+        ..moveTo(8, 21)
+        ..lineTo(8, 15.5)
+        ..arcToPoint(const Offset(16, 15.5), radius: const Radius.circular(4))
+        ..lineTo(16, 21)
+        ..close(),
+      _fillPaint..color = _ink,
+    );
+    _shape(
+      c,
+      Path()
+        ..moveTo(8.5, 10)
+        ..lineTo(8.5, 5.5)
+        ..lineTo(10.3, 7.4)
+        ..lineTo(12, 4.5)
+        ..lineTo(13.7, 7.4)
+        ..lineTo(15.5, 5.5)
+        ..lineTo(15.5, 10)
+        ..close(),
+      fill,
+    );
+  }
+
+  // A loaf with scored crust, so food is not one more round blob.
+  void _food(Canvas c) {
+    _shape(
+      c,
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(2.5, 7.5, 19, 11.5),
+          const Radius.circular(5.5),
+        ),
+      ),
+      const Color(0xFFE0A85A),
+    );
+    for (final x in [7.0, 11.5, 16.0]) {
+      c.drawLine(
+        Offset(x, 10.5),
+        Offset(x + 2, 15.5),
+        _linePaint
+          ..color = const Color(0xFFF6D59A)
+          ..strokeWidth = 1.5,
+      );
+    }
+  }
+
+  void _log(Canvas c) {
+    _shape(
+      c,
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(2.5, 7.5, 16, 10),
+          const Radius.circular(3),
+        ),
+      ),
+      const Color(0xFF9A6438),
+    );
+    _shape(
+      c,
+      Path()..addOval(
+        Rect.fromCenter(center: const Offset(18.5, 12.5), width: 7, height: 10),
+      ),
+      const Color(0xFFE9C79A),
+    );
+    c.drawOval(
+      Rect.fromCenter(center: const Offset(18.5, 12.5), width: 3, height: 4.6),
+      _linePaint
+        ..color = _ink
+        ..strokeWidth = 0.9,
+    );
+  }
+
+  void _leaf(Canvas c) {
+    _shape(
+      c,
+      Path()
+        ..moveTo(3.5, 20.5)
+        ..quadraticBezierTo(3.5, 3.5, 20.5, 3.5)
+        ..quadraticBezierTo(20.5, 20.5, 3.5, 20.5)
+        ..close(),
+      _leafGreen,
+    );
+    c.drawLine(
+      const Offset(4.5, 19.5),
+      const Offset(15.5, 8.5),
+      _linePaint
+        ..color = const Color(0xFF3E7A3A)
+        ..strokeWidth = 1.4,
+    );
+  }
+
+  // A rock pile with a stone still falling: tunnels may cave in.
+  void _rock(Canvas c) {
+    _shape(
+      c,
+      Path()
+        ..moveTo(2.5, 21)
+        ..lineTo(5, 13)
+        ..lineTo(11, 9.5)
+        ..lineTo(17.5, 12)
+        ..lineTo(21.5, 21)
+        ..close(),
+      _stone,
+    );
+    _shape(
+      c,
+      Path()
+        ..moveTo(13.5, 2)
+        ..lineTo(18, 2.8)
+        ..lineTo(17.4, 6.8)
+        ..lineTo(13, 6.2)
+        ..close(),
+      const Color(0xFFC3CBD2),
+    );
+    c.drawPath(
+      Path()
+        ..moveTo(9, 13)
+        ..lineTo(11, 16)
+        ..lineTo(9.5, 19),
+      _linePaint
+        ..color = _ink
+        ..strokeWidth = 1.1,
+    );
   }
 
   @override

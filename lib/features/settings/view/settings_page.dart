@@ -21,7 +21,7 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GameScaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      title: 'Settings',
       body: BlocBuilder<SettingsCubit, GameSettings>(
         builder: (context, s) {
           void set(GameSettings next) =>

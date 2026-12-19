@@ -1,3 +1,4 @@
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,9 +15,9 @@ class AdviceBanner extends StatelessWidget {
     final a = advice;
     if (a == null) return const SizedBox.shrink();
     final (color, icon) = switch (a.kind) {
-      AdviceKind.danger => (const Color(0xE0B3261E), Icons.warning_rounded),
-      AdviceKind.warning => (const Color(0xE0C77C02), Icons.schedule),
-      AdviceKind.goal => (const Color(0xE02E6B30), Icons.flag_rounded),
+      AdviceKind.danger => (const Color(0xE0B3261E), HudGlyph.warning),
+      AdviceKind.warning => (const Color(0xE0C77C02), HudGlyph.clock),
+      AdviceKind.goal => (const Color(0xE02E6B30), HudGlyph.flag),
     };
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 300),
@@ -34,7 +35,7 @@ class AdviceBanner extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 16, color: Colors.white),
+                HudIcon(icon, size: 18),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(

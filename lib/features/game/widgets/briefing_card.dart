@@ -1,5 +1,6 @@
 import 'package:bug_colony/app/ui/game_button.dart';
 import 'package:bug_colony/app/ui/game_panel.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/game/widgets/briefing_line.dart';
 import 'package:bug_colony/features/levels/data/chapters.dart';
@@ -23,31 +24,31 @@ class BriefingCard extends StatelessWidget {
         'A spider attacks after ${level.predators.first.atSeconds}s: '
         'use Defend.',
         portrait: 'spider',
-        icon: Icons.bug_report,
+        glyph: HudGlyph.spider,
       )
     else if (level.predators.length > 1)
       BriefingLine(
         '${level.predators.length} spiders attack: use Defend.',
         portrait: 'spider',
-        icon: Icons.bug_report,
+        glyph: HudGlyph.spider,
       ),
     if (level.flood != null)
       BriefingLine(
         'Rain after ${level.flood!.atSeconds}s: '
         'Seal the tunnels to the surface.',
-        icon: Icons.water_drop,
+        glyph: HudGlyph.seal,
       ),
     if (level.caveIns.isNotEmpty)
       const BriefingLine(
         'Tunnels may cave in: Dig around them.',
-        icon: Icons.landslide,
+        glyph: HudGlyph.rock,
       ),
     if (level.starveSeconds != null)
       BriefingLine(
         'Keep food in store: empty for ${level.starveSeconds}s means '
         'starving.',
         portrait: 'food',
-        icon: Icons.restaurant,
+        glyph: HudGlyph.food,
       ),
   ];
 
@@ -88,7 +89,7 @@ class BriefingCard extends StatelessWidget {
                           children: [
                             const Portrait(
                               id: 'queen',
-                              fallback: Icons.workspace_premium,
+                              fallback: HudGlyph.crown,
                               size: 96,
                             ),
                             Text(queenName, style: theme.labelMedium),
@@ -102,7 +103,9 @@ class BriefingCard extends StatelessWidget {
                                   children: [
                                     Portrait(
                                       id: id,
-                                      fallback: Icons.bug_report,
+                                      fallback: id == 'spider'
+                                          ? HudGlyph.spider
+                                          : HudGlyph.ant,
                                       size: 40,
                                       backed: true,
                                     ),
@@ -186,7 +189,7 @@ class BriefingCard extends StatelessWidget {
                       GameButton(
                         key: const Key('briefing_start'),
                         onPressed: onStart,
-                        icon: Icons.play_arrow_rounded,
+                        leading: const HudIcon(HudGlyph.play, size: 20),
                         label: 'Start',
                       ),
                     ],

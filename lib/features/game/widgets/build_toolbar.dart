@@ -32,21 +32,16 @@ class BuildToolbar extends StatelessWidget {
   /// Price of one seal order, shown on the Seal tool (flood levels).
   final Inventory? sealCost;
 
-  /// Painted icons for the tools that are not rooms (A5.2).
+  /// Painted icons: shown for the tools that are not rooms (A5.2), and as
+  /// the fallback of a room's portrait.
   static const Map<BuildTool, HudGlyph> glyphs = {
     BuildTool.inspect: HudGlyph.look,
     BuildTool.dig: HudGlyph.dig,
     BuildTool.seal: HudGlyph.seal,
-  };
-
-  static const Map<BuildTool, IconData> icons = {
-    BuildTool.inspect: Icons.touch_app,
-    BuildTool.dig: Icons.hardware,
-    BuildTool.seal: Icons.water_drop,
-    BuildTool.storage: Icons.inventory_2,
-    BuildTool.nursery: Icons.egg,
-    BuildTool.barracks: Icons.shield,
-    BuildTool.queenChamber: Icons.workspace_premium,
+    BuildTool.storage: HudGlyph.crate,
+    BuildTool.nursery: HudGlyph.pupa,
+    BuildTool.barracks: HudGlyph.defend,
+    BuildTool.queenChamber: HudGlyph.chamber,
   };
 
   static String label(BuildTool t) => switch (t) {
@@ -78,8 +73,8 @@ class BuildToolbar extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    messageIsError ? Icons.block : Icons.check_circle,
+                  HudIcon(
+                    messageIsError ? HudGlyph.blocked : HudGlyph.check,
                     size: 18,
                     color: messageIsError ? GameColors.cream : GameColors.leaf,
                   ),
@@ -125,10 +120,7 @@ class BuildToolbar extends StatelessWidget {
                               ? HudIcon(glyphs[t]!, size: 22)
                               : Portrait(
                                   id: t.structure!.name,
-                                  fallback: icons[t]!,
-                                  fallbackGlyph: t == BuildTool.nursery
-                                      ? HudGlyph.pupa
-                                      : null,
+                                  fallback: glyphs[t]!,
                                   size: 26,
                                   backed: true,
                                 ),

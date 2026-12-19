@@ -1,3 +1,4 @@
+import 'package:bug_colony/app/ui/game_back_button.dart';
 import 'package:bug_colony/app/ui/game_button.dart';
 import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/app/ui/game_panel.dart';
@@ -121,12 +122,7 @@ class _TopBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 4, 16, 4),
       child: Row(
         children: [
-          IconButton.filled(
-            tooltip: 'Back',
-            style: IconButton.styleFrom(backgroundColor: GameColors.wood),
-            onPressed: onBack,
-            icon: const Icon(Icons.arrow_back, color: GameColors.cream),
-          ),
+          GameBackButton(onPressed: onBack),
           const SizedBox(width: 12),
           const Expanded(
             child: Text(

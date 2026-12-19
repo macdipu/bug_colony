@@ -2,20 +2,21 @@ import 'package:bug_colony/app/ui/game_button.dart';
 import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/app/ui/game_panel.dart';
 import 'package:bug_colony/app/ui/game_scaffold.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/levels/data/chapters.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One page of How to play.
 class HowToStep {
-  const HowToStep(this.title, this.text, this.portrait, this.icon);
+  const HowToStep(this.title, this.text, this.portrait, this.glyph);
 
   final String title;
   final String text;
 
-  /// Portrait id (assets/portraits) and its fallback icon.
+  /// Portrait id (assets/portraits) and its painted fallback.
   final String portrait;
-  final IconData icon;
+  final HudGlyph glyph;
 }
 
 /// How to play (M9.0): the goal, the controls, and that ants act on their
@@ -33,7 +34,7 @@ class HowToPlayPage extends StatefulWidget {
           'storm; help her build a new one. Your ants work on their own: '
           'they fetch food, dig and build. You decide what matters most.',
       'queen',
-      Icons.workspace_premium,
+      HudGlyph.crown,
     ),
     HowToStep(
       'Send ants to work',
@@ -41,7 +42,7 @@ class HowToPlayPage extends StatefulWidget {
           'to that job. More on Food brings food home faster; more on '
           'Defend makes ants fight spiders.',
       'worker',
-      Icons.tune,
+      HudGlyph.colony,
     ),
     HowToStep(
       'Dig and build',
@@ -49,7 +50,7 @@ class HowToPlayPage extends StatefulWidget {
           'goes, then tap again to build it. Rooms cost food, wood or '
           'leaves; storage takes deliveries, a nursery raises new ants.',
       'nursery',
-      Icons.construction,
+      HudGlyph.build,
     ),
     HowToStep(
       'Survive',
@@ -57,14 +58,14 @@ class HowToPlayPage extends StatefulWidget {
           'line under the goals always tells you what to do next. Pulse '
           'shows which tunnels connect and speeds your ants up for a while.',
       'spider',
-      Icons.warning_rounded,
+      HudGlyph.warning,
     ),
     HowToStep(
       'Look around',
       'Drag to move the camera, pinch to zoom. Finish the goals to win; '
           'bonus goals and a fast finish earn up to three stars.',
       'storage',
-      Icons.pan_tool,
+      HudGlyph.look,
     ),
   ];
 
@@ -102,7 +103,11 @@ class _HowToPlayPageState extends State<HowToPlayPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 32),
                       child: Row(
                         children: [
-                          Portrait(id: s.portrait, fallback: s.icon, size: 140),
+                          Portrait(
+                            id: s.portrait,
+                            fallback: s.glyph,
+                            size: 140,
+                          ),
                           const SizedBox(width: 24),
                           Expanded(
                             child: Center(

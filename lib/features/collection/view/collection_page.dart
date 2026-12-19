@@ -1,7 +1,6 @@
 import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/app/ui/game_panel.dart';
 import 'package:bug_colony/app/ui/game_scaffold.dart';
-import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/collection/data/collection_entry.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/levels/data/level_repository.dart';
@@ -28,7 +27,7 @@ class _CollectionPageState extends State<CollectionPage> {
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressCubit>().state;
     return GameScaffold(
-      appBar: AppBar(title: const Text('Colony Collection')),
+      title: 'Colony Collection',
       body: FutureBuilder<List<LevelDefinition>>(
         future: _levels,
         builder: (context, snap) {
@@ -78,8 +77,7 @@ class _Card extends StatelessWidget {
               if (met)
                 Portrait(
                   id: entry.id,
-                  fallback: entry.icon,
-                  fallbackGlyph: entry.id == 'brood' ? HudGlyph.pupa : null,
+                  fallback: entry.glyph,
                   size: _art,
                   backed: true,
                 )

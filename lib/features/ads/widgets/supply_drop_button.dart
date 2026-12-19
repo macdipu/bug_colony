@@ -1,4 +1,5 @@
 import 'package:bug_colony/app/ui/game_button.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opt-in rewarded-ad offer (M8.1). The label says up front that it plays
@@ -22,7 +23,7 @@ class SupplyDropButton extends StatelessWidget {
       small: true,
       style: GameButtonStyle.wood,
       onPressed: onPressed,
-      icon: Icons.ondemand_video,
+      leading: const HudIcon(HudGlyph.video, size: 18),
       label: 'Watch ad: +$food food',
     );
   }

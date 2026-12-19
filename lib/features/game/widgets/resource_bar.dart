@@ -2,7 +2,6 @@ import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/app/ui/hud_panel.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
-import 'package:bug_colony/features/game/flame/resources/resource_meshes.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,15 +13,11 @@ class ResourceBar extends StatelessWidget {
 
   final Inventory inventory;
 
-  static const Map<ResourceType, IconData> icons = {
-    ResourceType.food: Icons.bakery_dining,
-    ResourceType.wood: Icons.carpenter,
-    ResourceType.leaves: Icons.eco,
-    ResourceType.amber: Icons.diamond,
-  };
-
-  /// Painted fallbacks (A5.2), used before [icons].
+  /// Painted fallbacks (A5.2, M6.6) for missing portraits.
   static const Map<ResourceType, HudGlyph> glyphs = {
+    ResourceType.food: HudGlyph.food,
+    ResourceType.wood: HudGlyph.wood,
+    ResourceType.leaves: HudGlyph.leaf,
     ResourceType.amber: HudGlyph.amber,
   };
 
@@ -45,13 +40,7 @@ class ResourceBar extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Portrait(
-                  id: type.name,
-                  fallback: icons[type]!,
-                  fallbackGlyph: glyphs[type],
-                  size: 22,
-                  color: ResourceMeshes.colors[type],
-                ),
+                Portrait(id: type.name, fallback: glyphs[type]!, size: 22),
                 const SizedBox(width: 4),
                 Text('${inventory[type]}', style: _count),
               ],

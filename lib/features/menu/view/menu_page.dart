@@ -4,6 +4,7 @@ import 'package:bug_colony/app/ui/game_button.dart';
 import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/app/ui/game_title.dart';
 import 'package:bug_colony/app/ui/garden_background.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/analytics/analytics_event.dart';
 import 'package:bug_colony/features/analytics/analytics_log.dart';
 import 'package:bug_colony/features/analytics/analytics_service.dart';
@@ -52,7 +53,7 @@ class MenuPage extends StatelessWidget {
                     GameButton(
                       key: const Key('menu_play'),
                       label: 'PLAY',
-                      icon: Icons.play_arrow_rounded,
+                      leading: const HudIcon(HudGlyph.play, size: 30),
                       big: true,
                       onPressed: () => _play(context),
                     ),
@@ -66,7 +67,7 @@ class MenuPage extends StatelessWidget {
                         GameButton(
                           key: const Key('menu_howto'),
                           label: 'How to play',
-                          icon: Icons.help_outline,
+                          leading: const HudIcon(HudGlyph.help, size: 22),
                           style: GameButtonStyle.gold,
                           onPressed: () => open(
                             HowToPlayPage(
@@ -77,21 +78,21 @@ class MenuPage extends StatelessWidget {
                         GameButton(
                           key: const Key('menu_shop'),
                           label: 'Upgrades',
-                          icon: Icons.upgrade,
+                          leading: const HudIcon(HudGlyph.upgrade, size: 22),
                           style: GameButtonStyle.wood,
                           onPressed: () => open(const ShopPage()),
                         ),
                         GameButton(
                           key: const Key('menu_collection'),
                           label: 'Collection',
-                          icon: Icons.collections_bookmark,
+                          leading: const HudIcon(HudGlyph.book, size: 22),
                           style: GameButtonStyle.wood,
                           onPressed: () => open(const CollectionPage()),
                         ),
                         GameButton(
                           key: const Key('menu_settings'),
                           label: 'Settings',
-                          icon: Icons.settings,
+                          leading: const HudIcon(HudGlyph.gear, size: 22),
                           style: GameButtonStyle.wood,
                           onPressed: () => open(const SettingsPage()),
                         ),
@@ -106,22 +107,18 @@ class MenuPage extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Portrait(
-                      id: 'queen',
-                      fallback: Icons.workspace_premium,
-                      size: 150,
-                    ),
+                    Portrait(id: 'queen', fallback: HudGlyph.crown, size: 150),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Portrait(
                           id: 'worker',
-                          fallback: Icons.bug_report,
+                          fallback: HudGlyph.ant,
                           size: 90,
                         ),
                         Portrait(
                           id: 'soldier',
-                          fallback: Icons.shield,
+                          fallback: HudGlyph.mandibles,
                           size: 100,
                         ),
                       ],
