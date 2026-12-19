@@ -77,7 +77,9 @@ class TunnelTile extends Equatable {
   /// True when the tunnel climbs out onto the surface here.
   bool get isRamp => rampMask != 0;
 
-  bool isOpen(int side) => mask & (1 << side) != 0;
+  /// Whether [side] is open; [side] is one of [east], [south], [west],
+  /// [north] (bit values, like [mask]).
+  bool isOpen(int side) => mask & side != 0;
 
   /// Turns side bits [bits] by [quarterTurns] clockwise.
   static int rotate(int bits, int quarterTurns) {

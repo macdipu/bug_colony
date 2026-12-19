@@ -64,11 +64,13 @@ class SimConfig {
   final int eggTicks;
 
   /// Minimum ticks as a larva before pupating (also needs feeding).
-  /// Larva plus pupa time is the old 150-tick larva time split in two,
-  /// so the pupa stage did not slow colony growth.
+  /// Larva plus pupa time is the old 150-tick larva time split in two.
+  /// Both stages count on one clock, so a larva fed late gets a shorter
+  /// pupa stage instead of a later hatch.
   final int larvaTicks;
 
-  /// Ticks a pupa spends in its cocoon before it hatches as a worker.
+  /// Ticks a pupa spends in its cocoon before it hatches as a worker, when
+  /// it was fed on time; shorter when feeding finished late.
   final int pupaTicks;
 
   /// Feeding visits a larva needs before it can pupate.

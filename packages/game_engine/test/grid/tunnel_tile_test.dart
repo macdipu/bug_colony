@@ -63,8 +63,9 @@ void main() {
       final wn = tileAt(['#t#', 'tt#', '###'], 1, 1);
       expect(wn.shape, TunnelShape.corner);
       expect(wn.rotation, 2);
-      expect(wn.isOpen(2), isTrue);
-      expect(wn.isOpen(0), isFalse);
+      expect(wn.isOpen(TunnelTile.west), isTrue);
+      expect(wn.isOpen(TunnelTile.east), isFalse);
+      expect(wn.isOpen(TunnelTile.north), isTrue);
 
       final tee = tileAt(['#t#', 'ttt', '###'], 1, 1);
       expect(tee.shape, TunnelShape.tee);

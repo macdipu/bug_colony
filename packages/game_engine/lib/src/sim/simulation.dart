@@ -871,12 +871,13 @@ class Simulation {
           b
             ..stage = BroodStage.larva
             ..age = 0;
+        // Larva and pupa share one clock, so a larva fed late spends less
+        // time in its cocoon and hatches when the old 150-tick larva did (at
+        // most one tick later, so it is seen as a pupa): no slower growth.
         case BroodStage.larva
             when b.age >= config.larvaTicks && b.fed >= config.feedsPerLarva:
-          b
-            ..stage = BroodStage.pupa
-            ..age = 0;
-        case BroodStage.pupa when b.age >= config.pupaTicks:
+          b.stage = BroodStage.pupa;
+        case BroodStage.pupa when b.age >= config.larvaTicks + config.pupaTicks:
           _hatch(b);
         case _:
           break;

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:game_engine/game_engine.dart';
 import 'package:test/test.dart';
 
@@ -62,35 +64,42 @@ void main() {
     expect(sim.workerCount, greaterThan(4));
   });
 
-  test('brood goes egg, larva, pupa, then hatches after pupaTicks', () {
+  test('brood goes egg, larva, pupa; feeding late never delays the hatch', () {
     final sim = withNursery(colony());
+    final c = sim.config;
     final stages = <int, List<BroodStage>>{};
+    final larvaTicks = <int, int>{};
     final pupaTicks = <int, int>{};
     var seen = <int>{};
-    final hatchedAfter = <int, int>{};
+    final hatched = <int>{};
     run(sim, 4000, () {
       final brood = sim.snapshot().brood;
       for (final b in brood) {
         final list = stages.putIfAbsent(b.id, () => []);
         if (list.isEmpty || list.last != b.stage) list.add(b.stage);
+        if (b.stage == BroodStage.larva) {
+          larvaTicks[b.id] = (larvaTicks[b.id] ?? 0) + 1;
+        }
         if (b.stage == BroodStage.pupa) {
           pupaTicks[b.id] = (pupaTicks[b.id] ?? 0) + 1;
           // Fed fully as a larva, and nobody feeds a pupa.
-          expect(b.fed, sim.config.feedsPerLarva);
+          expect(b.fed, c.feedsPerLarva);
         }
       }
       final ids = {for (final b in brood) b.id};
-      for (final gone in seen.difference(ids)) {
-        hatchedAfter[gone] = pupaTicks[gone] ?? 0;
-      }
+      hatched.addAll(seen.difference(ids));
       seen = ids;
     });
-    expect(hatchedAfter, isNotEmpty);
-    for (final id in hatchedAfter.keys) {
+    expect(hatched, isNotEmpty);
+    for (final id in hatched) {
       expect(stages[id], [BroodStage.egg, BroodStage.larva, BroodStage.pupa]);
-      // Seen as a pupa from age 0 until the tick its age reaches
-      // pupaTicks, when it hatches.
-      expect(hatchedAfter[id], sim.config.pupaTicks);
+      final larva = larvaTicks[id]!;
+      final pupa = pupaTicks[id]!;
+      expect(larva, greaterThanOrEqualTo(c.larvaTicks));
+      expect(pupa, inInclusiveRange(1, c.pupaTicks));
+      // Larva and pupa share one clock: the hatch comes at the old
+      // larva time, or one tick after a late last feeding.
+      expect(larva + pupa, math.max(c.larvaTicks + c.pupaTicks, larva + 1));
     }
   });
 
