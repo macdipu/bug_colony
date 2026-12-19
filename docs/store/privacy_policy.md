@@ -6,7 +6,7 @@ online analytics or crash reporting.
 
 _Last updated: 19 December 2026_
 
-Bug Colony ("the game") is made by Chowdhury Elab. This policy explains
+Bug Colony ("the game") is made by Chowdhury eLab. This policy explains
 what data the game handles.
 
 ## Data the game collects

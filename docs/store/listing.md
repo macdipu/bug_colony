@@ -43,7 +43,7 @@ No account, no internet needed. Every level can be finished without
 paying. The game has no ads.
 
 ## Store contact
-- Developer name: Chowdhury Elab
+- Developer name: Chowdhury eLab
 - Contact email: c.dipu0@gmail.com (public on the store page)
 - Privacy policy: https://macdipu.github.io/bug_colony/privacy.html
   (GitHub Pages from `/docs` on `main`; source text in

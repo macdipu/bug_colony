@@ -46,7 +46,7 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Model AO (A0.3, 2026-12-19): flame_3d 0.3.2's shader ignores vertex colours, so AO is baked by moving occluded faces' UVs to a darker existing swatch (`palette.DARKER`). Rooms skip AO (blotchy). Kit tests (tool/models/test_kit.py) run before each model build.
 - Owner decisions (2026-12-19): ship all 15 levels (not the 10 in concept v2); no Workshop; no storage cap; MVP hazards are spider, flooding, cave-in and starvation (no food source loss); no ads in MVP (`NoAdsService` ships, the `AdsService` seam stays).
 - Test devices (2026-12-19): AVD `Pixel_10_Pro_XL` (Android 16, large) and `BugColony_LowEnd_API30` (Nexus 5 profile, Android 11, 3 GB, launch with `-feature -Vulkan` so Impeller uses GLES; landscape app area 592x360 dp because the 3-button bar sits beside the app). Both use the PC GPU, so their fps is not a phone's. Integration helpers wait for hit-testable targets and scroll to lazily built level cards.
-- Store (M8.3, 2026-12-19): developer name Chowdhury Elab; the owner chose the git email as the public store contact; privacy policy hosted by GitHub Pages from /docs (docs/privacy.html, source docs/store/privacy_policy.md). The policy mentions the on-device play log, so update it if analytics ever leaves the device.
+- Store (M8.3, 2026-12-19): developer name Chowdhury eLab; the owner chose the git email as the public store contact; privacy policy hosted by GitHub Pages from /docs (docs/privacy.html, source docs/store/privacy_policy.md). The policy mentions the on-device play log, so update it if analytics ever leaves the device.
 
 ## Open questions
 - Which Blender LTS version to pin (decide when installing, A0.2).
