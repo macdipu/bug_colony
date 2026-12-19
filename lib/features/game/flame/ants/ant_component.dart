@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:bug_colony/features/game/flame/ants/ant_meshes.dart';
 import 'package:bug_colony/features/game/flame/ants/ant_model_component.dart';
+import 'package:bug_colony/features/game/flame/model/socket_anchor.dart';
 import 'package:bug_colony/features/game/flame/model/visibility_group.dart';
 import 'package:bug_colony/features/game/flame/resources/resource_meshes.dart';
 import 'package:flame_3d/components.dart';
@@ -39,6 +40,10 @@ class AntComponent extends Component3D {
        _soldier = soldier,
        _modelGroup = VisibilityGroup(children: [?model]),
        _soldierGroup = VisibilityGroup(visible: false, children: [?soldier]),
+       // Built here, not in onLoad: the layer calls show() right away.
+       _carryAnchor = SocketAnchor(fallback: carryOffset)
+         ..source = model
+         ..active = false,
        _body = body,
        _legsA = legsA,
        _legsB = legsB,
@@ -71,6 +76,13 @@ class AntComponent extends Component3D {
   /// One carried item per resource type, hidden unless carrying.
   final Map<ResourceType, VisibilityGroup> _carried = {};
 
+  /// Where carried items sit when the model has no mandible socket (the
+  /// primitive ant, or a GLB exported without one).
+  static final Vector3 carryOffset = Vector3(0.27, 0.12, 0);
+
+  /// Moves the carried items with the active model's mandible socket.
+  final SocketAnchor _carryAnchor;
+
   static final Vector3 _up = Vector3(0, 1, 0);
 
   double _heading = 0;
@@ -85,21 +97,19 @@ class AntComponent extends Component3D {
   Future<void> onLoad() async {
     for (final type in ResourceType.values) {
       final model = _carriedModels[type];
-      final position = Vector3(0.27, 0.12, 0);
       _carried[type] = VisibilityGroup(
         visible: false,
         children: [
           if (model != null)
-            ModelComponent(model: model, position: position)
+            ModelComponent(model: model)
           else
-            MeshComponent(
-              mesh: ResourceMeshes.carried(type),
-              position: position,
-            ),
+            MeshComponent(mesh: ResourceMeshes.carried(type)),
         ],
       );
     }
-    await addAll([_modelGroup, _soldierGroup, ..._carried.values]);
+    await _carryAnchor.addAll(_carried.values);
+    // After the models: it reads their clocks once they have advanced.
+    await addAll([_modelGroup, _soldierGroup, _carryAnchor]);
   }
 
   /// Places the ant at world ([x], [z]), facing its movement.
@@ -123,6 +133,7 @@ class AntComponent extends Component3D {
       _carried[_carrying]?.visible = false;
       _carried[carrying]?.visible = true;
       _carrying = carrying;
+      _carryAnchor.active = carrying != null;
     }
     _animate(dt);
   }
@@ -134,6 +145,7 @@ class AntComponent extends Component3D {
     _soldierShown = soldier;
     _modelGroup.visible = !soldier;
     _soldierGroup.visible = soldier;
+    _carryAnchor.source = soldier ? alt : model;
   }
 
   void _turnTowards(double angle, double dt) {
