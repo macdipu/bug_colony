@@ -45,6 +45,7 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Game screens (2026-12-19): `GameScaffold(title:, actions:)` with `GameBackButton`, no Material AppBar or BackButton. Portrait fallbacks are HudGlyphs only. When adding glyphs, widen the hud_icons and readability golden sheets.
 - Model AO (A0.3, 2026-12-19): flame_3d 0.3.2's shader ignores vertex colours, so AO is baked by moving occluded faces' UVs to a darker existing swatch (`palette.DARKER`). Rooms skip AO (blotchy). Kit tests (tool/models/test_kit.py) run before each model build.
 - Owner decisions (2026-12-19): ship all 15 levels (not the 10 in concept v2); no Workshop; no storage cap; MVP hazards are spider, flooding, cave-in and starvation (no food source loss); no ads in MVP (`NoAdsService` ships, the `AdsService` seam stays).
+- Test devices (2026-12-19): AVD `Pixel_10_Pro_XL` (Android 16, large) and `BugColony_LowEnd_API30` (Nexus 5 profile, Android 11, 3 GB, launch with `-feature -Vulkan` so Impeller uses GLES; landscape app area 592x360 dp because the 3-button bar sits beside the app). Both use the PC GPU, so their fps is not a phone's. Integration helpers wait for hit-testable targets and scroll to lazily built level cards.
 
 ## Open questions
 - Which Blender LTS version to pin (decide when installing, A0.2).
