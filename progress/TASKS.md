@@ -41,7 +41,7 @@ Status: all code tasks done and unit-tested; **no Android device was connected**
 - [ ] M1.8 Device test. 2026-12-05 emulator run (Pixel_10_Pro_XL AVD, Android 16, host GPU): release APK installs, menu, level select and level 1-1 render in 3D with GLB ants, carried items, decor and HUD portraits. Fixed from it: unreadable hint banner, hint under the resource bar, black backdrop, tiny decor, bare starting storage, thick pulse ring, snackbar over the tools. Checked: pulse, nursery placement and dig, win screen, Next. Second run: chapter 2 (2-4) with spiders; fixed the scene going blank mid-level (flame_3d animation sampler throw, AnimatedModelComponent) and audio timeouts (player pools). Real phones still needed;: one low-end (Android 10-11, ~3 GB RAM, Vulkan-less if possible) and one mid-range phone
   - Record fps (avg/1% low), memory, APK/AAB size, cold start time, GLES fallback behaviour
   - Done when: results table added to ADR-0002, go/no-go recorded (fallback: 2.5D sprites)
-- [ ] M1.9 `flutter build appbundle --release` passes (done, 42.8 MB); app runs from the AAB on device (open)
+- [ ] M1.9 `flutter build appbundle --release` passes (done, 42.8 MB; 50.3 MB on 2026-12-19 after the art pass, dev config); app runs from the AAB on device (open)
 
 ---
 

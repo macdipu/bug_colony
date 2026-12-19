@@ -49,3 +49,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-12 15:13 · machine: chowdhury · branch: main@3f307dd
 - **Summary:** M9.2 rain streaks, M9.6 alert ping, M9.8 sandbox stage, M9.10 small spider in 1-3, M7.3 bot re-run (all 15 won, 2-1 bonus 12), M9.9b closed
 - **Next:** Needs owner or device: M9.12 decisions, real phone M1.8 and M7.1, store and ads M8.x; art track
+
+### 2026-12-19 09:12 · machine: chowdhury · branch: main@a2d056b
+- **Summary:** Three parallel agent rounds: M9.0b HUD restyle, M6.6 done (no Material icons on game screens), M5.3 map art, A2.1/A2.2/M3.6 code-built tunnel kit and cliff rim (ADR-0005), A2.3 room banks and taller props, A1.5 pupa stage, A1.6 socket follow, A0.3 bevel and AO, A5.2/A5.3 icons and briefing portraits, A6.1 role rims, M7.2 room dressing baked to one mesh. Integration flows and store shots pass on the emulator; release AAB 50.3 MB
+- **Next:** Only device and owner items left: real phones (M1.1, M1.8, M1.9, M7.1, M7.4, A6.1, A6.2), owner decisions (M9.12, M2.4, M4.7, M8.1), playtest times for M7.3
