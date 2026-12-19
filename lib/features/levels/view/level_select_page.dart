@@ -6,6 +6,7 @@ import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/game/view/game_page.dart';
 import 'package:bug_colony/features/levels/data/chapters.dart';
 import 'package:bug_colony/features/levels/data/level_repository.dart';
+import 'package:bug_colony/features/levels/widgets/chapter_map.dart';
 import 'package:bug_colony/features/progress/cubit/progress_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:game_engine/game_engine.dart';
@@ -243,6 +244,7 @@ class _ChapterPath extends StatelessWidget {
                 ),
             ],
           ),
+          const SizedBox(height: 8),
           SizedBox(
             height: _height,
             child: LayoutBuilder(
@@ -251,7 +253,16 @@ class _ChapterPath extends StatelessWidget {
                 return Stack(
                   children: [
                     Positioned.fill(
-                      child: CustomPaint(painter: _TunnelPainter(points)),
+                      child: ChapterMap(
+                        key: Key('chapter_map_$number'),
+                        chapter: number,
+                        points: points,
+                        keepOut: [
+                          for (final p in points) ..._LevelNode.area(p),
+                        ],
+                        // Nothing to play here yet: the art fades to grey.
+                        locked: nodes.every((n) => n.locked),
+                      ),
                     ),
                     for (final (i, node) in nodes.indexed)
                       Positioned(
@@ -286,44 +297,6 @@ class _ChapterPath extends StatelessWidget {
   ];
 }
 
-class _TunnelPainter extends CustomPainter {
-  _TunnelPainter(this.points);
-
-  final List<Offset> points;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (points.length < 2) return;
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
-    for (var i = 1; i < points.length; i++) {
-      final a = points[i - 1];
-      final b = points[i];
-      final mid = (a.dx + b.dx) / 2;
-      path.cubicTo(mid, a.dy, mid, b.dy, b.dx, b.dy);
-    }
-    canvas
-      ..drawPath(
-        path,
-        Paint()
-          ..color = GameColors.soilTop
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 30
-          ..strokeCap = StrokeCap.round,
-      )
-      ..drawPath(
-        path,
-        Paint()
-          ..color = GameColors.tunnel
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 22
-          ..strokeCap = StrokeCap.round,
-      );
-  }
-
-  @override
-  bool shouldRepaint(_TunnelPainter old) => old.points != points;
-}
-
 /// A level chamber on the map: number, name, best stars or a lock.
 class _LevelNode extends StatelessWidget {
   const _LevelNode({
@@ -345,6 +318,13 @@ class _LevelNode extends StatelessWidget {
 
   static const double size = 66;
   static const double width = 130;
+
+  /// Map areas a node at [centre] covers (chamber, then stars and name),
+  /// kept free of map props.
+  static List<Rect> area(Offset centre) => [
+    Rect.fromCircle(center: centre, radius: size / 2 + 6),
+    Rect.fromLTWH(centre.dx - 48, centre.dy + size / 2, 96, 52),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -403,27 +383,47 @@ class _LevelNode extends StatelessWidget {
                       ),
               ),
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < 3; i++)
-                  Icon(
-                    i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                    size: 18,
-                    color: i < stars ? GameColors.amber : GameColors.creamDim,
-                  ),
-              ],
-            ),
-            Text(
-              level.name,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: locked ? GameColors.creamDim : GameColors.cream,
-                fontWeight: FontWeight.w800,
-                fontSize: 12,
-                shadows: const [Shadow(blurRadius: 3)],
+            const SizedBox(height: 2),
+            // Dark plate: stars and name stay readable on bright map art.
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xB82A1A0E),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(6, 1, 6, 2),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < 3; i++)
+                          Icon(
+                            i < stars
+                                ? Icons.star_rounded
+                                : Icons.star_outline_rounded,
+                            size: 16,
+                            color: i < stars
+                                ? GameColors.amber
+                                : GameColors.creamDim,
+                          ),
+                      ],
+                    ),
+                    Text(
+                      level.name,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: locked ? GameColors.creamDim : GameColors.cream,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                        shadows: const [Shadow(blurRadius: 3)],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
