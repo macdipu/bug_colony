@@ -1,22 +1,31 @@
 import 'dart:async';
 
 import 'package:bug_colony/features/game/cubit/simulation_cubit.dart';
+import 'package:bug_colony/features/game/flame/build/room_dressing_baker.dart';
+import 'package:bug_colony/features/game/flame/mesh/geometry.dart';
 import 'package:flame_3d/components.dart';
-import 'package:flame_3d/game.dart';
-import 'package:flame_3d/model.dart';
+import 'package:flame_3d/resources.dart';
 import 'package:game_engine/game_engine.dart';
 
 /// Dressing for finished rooms (asset task A2.3): corner banks that round
 /// the dug-out chamber, plus props, so each room type reads
-/// by shape, not only by its floor. Types whose GLB failed to load show
+/// by shape, not only by its floor. Types whose GLB failed to read show
 /// the plain floor.
+///
+/// Every room's dressing is baked into one mesh (RoomDressingBaker),
+/// rebuilt only when a room finishes, so rooms cost one draw in total
+/// instead of one skinned draw each (M7.2).
 class RoomsLayer extends Component3D {
   RoomsLayer({required this.cubit});
 
   final SimulationCubit cubit;
 
-  /// Loaded room models; the GLB is `models/room_<type>.glb`.
-  final Map<StructureType, Model> models = {};
+  /// Room dressing triangles by type, read with parseStaticGlb from
+  /// `models/room_<type>.glb`.
+  final Map<StructureType, Geometry> shapes = {};
+
+  /// The shared palette material of the room GLBs; no dressing without it.
+  Material? material;
 
   /// Model file name for [type].
   static String modelName(StructureType type) => switch (type) {
@@ -48,67 +57,72 @@ class RoomsLayer extends Component3D {
     return (GridPos(x0, y0), w, h);
   }
 
+  /// Dressing spots: the level's pre-built storage (stretched over its
+  /// rectangle, seen bare on the emulator otherwise), then every finished
+  /// room in [structures] order.
+  static List<RoomPlacement> placements(
+    List<StructureView> structures,
+    Set<GridPos> startingStorage,
+  ) {
+    final rect = startingStorageRect(startingStorage);
+    return [
+      if (rect != null)
+        RoomPlacement(
+          type: StructureType.storage,
+          x: rect.$1.x + rect.$2 / 2,
+          z: rect.$1.y + rect.$3 / 2,
+          scaleX: rect.$2 / StructureType.storage.width,
+          scaleZ: rect.$3 / StructureType.storage.height,
+        ),
+      for (final s in structures)
+        if (s.complete)
+          RoomPlacement(
+            type: s.type,
+            x: s.origin.x + s.type.width / 2,
+            z: s.origin.y + s.type.height / 2,
+          ),
+    ];
+  }
+
+  static const _baker = RoomDressingBaker();
+
   List<StructureView>? _seen;
-  final Set<int> _shown = {};
-  bool _startShown = false;
+
+  /// Finished rooms in the current mesh; -1 forces a rebuild.
+  int _completeShown = -1;
 
   /// Forces a rebuild next frame (after a restart).
   void rebuild() {
     _seen = null;
-    _shown.clear();
-    _startShown = false;
-    removeAll(children);
+    _completeShown = -1;
   }
 
   @override
   void update(double dt) {
     super.update(dt);
-    if (!_startShown) _showStartingStorage();
     final structures = cubit.state.snapshot.structures;
     if (identical(structures, _seen)) return;
     _seen = structures;
-    // Progress changes every tick; only newly finished rooms add props.
-    final added = <Component3D>[];
-    for (final s in structures) {
-      if (!s.complete || _shown.contains(s.id)) continue;
-      _shown.add(s.id);
-      final model = models[s.type];
-      if (model == null) continue;
-      added.add(
-        ModelComponent(
-          model: model,
-          position: Vector3(
-            s.origin.x + s.type.width / 2,
-            0,
-            s.origin.y + s.type.height / 2,
-          ),
-        ),
-      );
+    // Progress changes every tick; only a newly finished room (rooms are
+    // never removed) changes the dressing. Index loop: no iterator per tick.
+    var complete = 0;
+    for (var i = 0; i < structures.length; i++) {
+      if (structures[i].complete) complete++;
     }
-    if (added.isNotEmpty) unawaited(addAll(added));
+    if (complete == _completeShown) return;
+    _completeShown = complete;
+    _rebuildMesh(structures);
   }
 
-  /// Levels start with a storage area that is not a built structure;
-  /// dress it too (corner banks and goods heaps), stretched over its
-  /// rectangle (seen bare on the emulator).
-  void _showStartingStorage() {
-    _startShown = true;
-    final model = models[StructureType.storage];
-    final rect = startingStorageRect(cubit.level.storage);
-    if (model == null || rect == null) return;
-    final (GridPos(x: x0, y: y0), w, h) = rect;
-    unawaited(
-      addAll([
-        ModelComponent(
-          model: model,
-          position: Vector3(x0 + w / 2, 0, y0 + h / 2),
-          scale: Vector3(
-            w / StructureType.storage.width,
-            1,
-            h / StructureType.storage.height,
-          ),
-        ),
-      ]),
-    );
+  void _rebuildMesh(List<StructureView> structures) {
+    removeAll(children);
+    final material = this.material;
+    if (material == null || shapes.isEmpty) return;
+    final mesh = Mesh();
+    final spots = placements(structures, cubit.level.storage);
+    for (final g in _baker.bake(spots, shapes)) {
+      mesh.addSurface(g.toSurface(material));
+    }
+    if (mesh.surfaceCount > 0) unawaited(addAll([MeshComponent(mesh: mesh)]));
   }
 }

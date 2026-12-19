@@ -33,6 +33,7 @@ import 'package:flame_3d/components.dart';
 import 'package:flame_3d/game.dart';
 import 'package:flame_3d/model.dart';
 import 'package:flame_3d/parser.dart';
+import 'package:flame_3d/resources.dart';
 import 'package:flutter/foundation.dart';
 import 'package:game_engine/game_engine.dart';
 
@@ -130,6 +131,17 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     }
   }
 
+  /// Material of a GLB's first surface: the shared palette material of the
+  /// generated props, rooms and decor. Null if the GLB fails to load.
+  static Future<Material?> _loadMaterial(String name) async =>
+      (await _loadModel(name))?.nodes.values
+          .map((n) => n.mesh)
+          .nonNulls
+          .firstOrNull
+          ?.surfaces
+          .firstOrNull
+          ?.material;
+
   @override
   Future<void> onLoad() async {
     _antModel = await _loadModel('worker_ant');
@@ -149,21 +161,19 @@ class ColonyGame extends FlameGame3D<World3D, ColonyCamera> {
     }
     _orders.scaffoldModel = await _loadModel('scaffold');
     for (final type in StructureType.values) {
-      final model = await _loadModel(RoomsLayer.modelName(type));
-      if (model != null) _rooms.models[type] = model;
+      final name = RoomsLayer.modelName(type);
+      final shape = await _loadShape(name);
+      if (shape == null) continue;
+      _rooms.shapes[type] = shape;
+      // Room GLBs share one palette material, like decor; take it once.
+      _rooms.material ??= await _loadMaterial(name);
     }
     for (final kind in DecorKind.values) {
       final shape = await _loadShape(kind.model);
       if (shape == null) continue;
       _decor.shapes[kind] = shape;
       // Every decor GLB carries the same palette material; take it once.
-      _decor.material ??= (await _loadModel(kind.model))?.nodes.values
-          .map((n) => n.mesh)
-          .nonNulls
-          .firstOrNull
-          ?.surfaces
-          .firstOrNull
-          ?.material;
+      _decor.material ??= await _loadMaterial(kind.model);
     }
     final cx = cubit.grid.width / 2;
     final cz = cubit.grid.height / 2;
