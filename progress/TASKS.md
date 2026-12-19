@@ -52,7 +52,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [x] M2.1 Core types: `GridPos`, `Cell` (soil, rock, tunnel, room, surface, blocked), `ColonyGrid` with bounds and neighbours
 - [x] M2.2 Fixed-tick `Simulation` (e.g. 10 ticks/s), seeded `Rng`, `SimSnapshot` for rendering; same seed + inputs gives same snapshot (test)
 - [x] M2.3 A* pathfinding over walkable cells (+ nearest-goal BFS). Path cache skipped: 98 us/tick with 80 workers (packages/game_engine/tool/bench.dart, desktop JIT); re-check in M7.1 device profiling
-- [ ] M2.4 Resources: `ResourceType`, `ResourceNode`, `Inventory` (done); storage capacity (open: not in GAME_DESIGN, owner decides if wanted)
+- [x] M2.4 Resources: `ResourceType`, `ResourceNode`, `Inventory` (done); storage capacity (open: not in GAME_DESIGN, owner decides if wanted). Owner 2026-12-19: no cap, storage stays unlimited
 - [x] M2.5 Tasks (categories; gather is the only task kind until M3/M4; node `maxGatherers` is the reservation): `TaskCategory` (gather, transport, construct, nursery, defend, explore), `Task` with location, eligibility, reservation
 - [x] M2.6 Assignment: workforce share per category (priority sliders), fair pick by distance + priority; no task taken twice
 - [x] M2.7 Worker state machine (idle, toTask, working, toStorage; blocked path drops job, keeps load): idle, seekTask, travel, work, carry, deliver (lifecycle §7.1); stuck handling when path breaks
@@ -83,7 +83,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [x] M4.4 Star scoring from objectives (pure function, tested)
 - [x] M4.5 Queen growth: lays eggs when nursery + food conditions met; egg, larva, adult timings (larvae need nursery-worker feeding; cap `maxPopulation`; primitive queen/egg/larva render; level 1-4 teaches it)
 - [x] M4.6 Soldiers + one predator (A3): spawn, approach, fight, retreat/death; defend task category (defend-share workers act as soldiers, barracks add damage, `repel` objective, primitive spider until A3.3, level 1-5)
-- [ ] M4.7 Hazards for MVP levels: blocked tunnel, food shortage (confirm list with owner). Built: `caveIns` (blocked tunnel) and `starveSeconds` (food shortage); waiting on owner to confirm the list
+- [x] M4.7 Hazards for MVP levels: blocked tunnel, food shortage (confirm list with owner). Built: `caveIns` (blocked tunnel) and `starveSeconds` (food shortage); waiting on owner to confirm the list. Owner 2026-12-19: ship spider, flooding, cave-in and starvation; no food source loss
 - [x] M4.8 Colony Pulse: cost/cooldown in data, connectivity overlay, disconnected rooms, blocked tasks, efficiency boost, HUD timer
 - [x] M4.9 Pause menu, level briefing, level result screen (+ hint banner)
 - Done when: 3 test levels playable start to win/fail with stars
@@ -126,7 +126,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 
 ## M8: Release prep (weeks 15-16)
 **TODO**
-- [ ] M8.1 Ads (if kept): `AdsService` + fake, test ids only, rewarded opt-in, reward on completion callback. Interface, `NoAdsService` default, `FakeAdsService` and the supply-drop placement done; ad SDK integration waits on owner decision (MEMORY.md)
+- [x] M8.1 Ads (if kept): `AdsService` + fake, test ids only, rewarded opt-in, reward on completion callback. Interface, `NoAdsService` default, `FakeAdsService` and the supply-drop placement done; ad SDK integration waits on owner decision (MEMORY.md). Owner 2026-12-19: no ads in MVP; NoAdsService ships, so the supply drop stays hidden. The seam stays for a later version
 - [x] M8.2 Signing from key.properties (not committed, debug-key fallback), R8 via Flutter defaults (no custom keep rules needed yet), versioning; steps in docs/release.md. Release APK 49.4 MB
 - [ ] M8.3 Privacy policy page, store listing text, screenshots, feature graphic. Drafts in docs/store/ (privacy_policy.md, listing.md) with owner placeholders; feature graphic rendered (assets/branding/feature_graphic.png); screenshots taken from the emulator 2026-12-12, retaken 2026-12-19 after the art pass, in docs/store/screenshots (retake on a real phone)
 - [ ] M8.4 Closed testing track, crash-free check, final fixes
@@ -171,7 +171,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
   - Done (2026-12-12): lone weak spider in 1-3 (120 s, health 12, no queen so it only raids food), 1-4 par 420 to 300 s. Bot times stay far under par (1-3 at 61 s, 1-4 at 100 s), so real play needs timing with the integration flows on a device.- [x] M9.11 On-device playtest metrics (§15.5): `AnalyticsService` with a local-only implementation (level start, win, fail, retry, duration) and a fake; export from a debug-only settings entry. No network
   - Done when: service tests; nothing leaves the device
   - Done (2026-12-12): `AnalyticsService` (+ `FakeAnalyticsService`), `LocalAnalyticsService` on the BlobStore (newest 1000 events, damaged file starts fresh, no network code). Logged: tutorialDone, levelStart, levelWin (seconds, stars), levelFail, levelRetry. Debug-only settings entry "Playtest data" shows the JSON.
-- [ ] M9.12 Owner decisions: level count (10 vs the 15 built), Workshop function, food source loss in MVP (MEMORY.md). Recommendations written 2026-12-12 in docs/owner_decisions.md. Answered 2026-12-19: keep 15 levels, no Workshop. Food source loss still open (with M4.7)
+- [x] M9.12 Owner decisions: level count (10 vs the 15 built), Workshop function, food source loss in MVP (MEMORY.md). Recommendations written 2026-12-12 in docs/owner_decisions.md. Answered 2026-12-19: keep 15 levels, no Workshop. No food source loss (2026-12-19)
 
 ---
 

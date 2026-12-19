@@ -44,15 +44,12 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Briefing (2026-12-19): art comes from the level definition through `BriefingLine` (presentation only); Start and the time limit stay pinned outside the scroll.
 - Game screens (2026-12-19): `GameScaffold(title:, actions:)` with `GameBackButton`, no Material AppBar or BackButton. Portrait fallbacks are HudGlyphs only. When adding glyphs, widen the hud_icons and readability golden sheets.
 - Model AO (A0.3, 2026-12-19): flame_3d 0.3.2's shader ignores vertex colours, so AO is baked by moving occluded faces' UVs to a darker existing swatch (`palette.DARKER`). Rooms skip AO (blotchy). Kit tests (tool/models/test_kit.py) run before each model build.
-- Owner decisions (M9.12, 2026-12-19): ship all 15 levels (not the 10 in concept v2); no Workshop structure in MVP.
+- Owner decisions (2026-12-19): ship all 15 levels (not the 10 in concept v2); no Workshop; no storage cap; MVP hazards are spider, flooding, cave-in and starvation (no food source loss); no ads in MVP (`NoAdsService` ships, the `AdsService` seam stays).
 
 ## Open questions
 - Which Blender LTS version to pin (decide when installing, A0.2).
 - FR-009 to FR-013 are missing from the BRD copy received.
-- Hazard list for MVP: concept v2 answers predator + flooding (cave-in and starvation already built). Food source loss still open.
-- Rewarded ads in MVP or deferred? Code side is ready behind `AdsService`; the owner decides on shipping an ad SDK.
 - Target low-end test device.
-- Storage capacity (M2.4): GAME_DESIGN does not mention a cap. Add one, or drop the item?
 - Store drafts (docs/store/) need developer name, contact email and a hosting URL for the privacy policy.
 - Entrance risk (M9.4): a spider enters through the first non-surface cell of its shortest route to the queen. Defend ants guard that cell from `guardLeadTicks` (300 = 30 s) before it spawns. Extra surface tunnels near the spawn change the route, so they are also attack paths.
 - Congestion (M9.5): slows, never blocks (half speed on every other tick) so head-on traffic cannot deadlock. Only one-wide tunnel cells count; a side opening makes a cell wide.

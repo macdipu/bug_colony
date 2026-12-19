@@ -5,7 +5,7 @@ and what it costs, so the answer can be one word. Nothing here is decided
 until the owner says so.
 
 **Answers (owner, 2026-12-19):** 1. keep 15 levels. 2. no Workshop in MVP.
-3. still open.
+3. no food source loss in MVP.
 
 ## 1. Level count: keep 15 or cut to 10 (decided: keep 15)
 
@@ -37,7 +37,7 @@ repeat an idea that another level also teaches.
 - A Workshop that gates upgrades would tie the shop to level play, which
   conflicts with the rule that every goal is reachable without extras.
 
-## 3. Food source loss as an MVP hazard
+## 3. Food source loss as an MVP hazard (decided: not in MVP)
 
 **Recommend: not in the MVP.**
 

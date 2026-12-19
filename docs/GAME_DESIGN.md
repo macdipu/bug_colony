@@ -104,7 +104,7 @@ The player sets a share of the workforce per category, not orders for single ant
 - Lives entirely in `packages/game_engine`; Flame only renders state and sends player intents.
 
 ## 8. Hazards
-Only hazards a level design needs are built. MVP (concept v2): predator attack and flooding, introduced gradually. Built: predator (spider), tunnel collapse (cave-in), food shortage (starvation), flooding (rain through the entrances; seal tunnels to stop it; first used in 2-3). Candidate: loss of a food source.
+Only hazards a level design needs are built. MVP (concept v2): predator attack and flooding, introduced gradually. Built: predator (spider), tunnel collapse (cave-in), food shortage (starvation), flooding (rain through the entrances; seal tunnels to stop it; first used in 2-3). Loss of a food source is not in the MVP (owner, 2026-12-19).
 Future: more predators and events.
 
 ## 9. Levels and progression
