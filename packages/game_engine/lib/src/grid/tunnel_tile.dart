@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:game_engine/src/grid/cell_type.dart';
 import 'package:game_engine/src/grid/colony_grid.dart';
 import 'package:game_engine/src/grid/grid_pos.dart';
@@ -28,7 +29,7 @@ enum TunnelShape {
 ///
 /// Side bits follow [GridPos.directions]: east 1, south 2, west 4, north 8.
 /// A quarter turn moves east to south (clockwise as the map is drawn).
-class TunnelTile {
+class TunnelTile extends Equatable {
   const TunnelTile._(this.shape, this.rotation, this.mask, this.rampMask);
 
   /// Picks the piece for open sides [mask]. [rampMask] marks the open sides
@@ -101,15 +102,7 @@ class TunnelTile {
   }
 
   @override
-  bool operator ==(Object other) =>
-      other is TunnelTile &&
-      other.shape == shape &&
-      other.rotation == rotation &&
-      other.mask == mask &&
-      other.rampMask == rampMask;
-
-  @override
-  int get hashCode => Object.hash(shape, rotation, mask, rampMask);
+  List<Object?> get props => [shape, rotation, mask, rampMask];
 
   @override
   String toString() =>
