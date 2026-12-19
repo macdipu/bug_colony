@@ -1,3 +1,4 @@
+import 'package:bug_colony/features/game/flame/mesh/geometry.dart';
 import 'package:bug_colony/features/game/flame/world/grid_material.dart';
 import 'package:bug_colony/features/game/flame/world/grid_mesh_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +6,16 @@ import 'package:game_engine/game_engine.dart';
 
 void main() {
   const builder = GridMeshBuilder();
+
+  // Flat up-facing quads; the rim grass lip leans outwards so is skipped.
+  int upQuads(Geometry? g) {
+    if (g == null) return 0;
+    var n = 0;
+    for (var i = 0; i < g.vertexCount; i++) {
+      if (g.normals[i * 3 + 1] == 1) n++;
+    }
+    return n ~/ 4;
+  }
 
   test('every cell gets exactly one top face', () {
     final grid = ColonyGrid.fromRows(['.t#', 'oR#']);
@@ -23,7 +34,7 @@ void main() {
       GridMaterial.soilTopDeep,
       GridMaterial.soilTopDeepAlt,
       GridMaterial.rockTop,
-    ].fold<int>(0, (sum, m) => sum + (parts[m]?.triangleCount ?? 0) ~/ 2);
+    ].fold<int>(0, (sum, m) => sum + upQuads(parts[m]));
     expect(tops, 6);
   });
 
@@ -82,5 +93,55 @@ void main() {
     expect(GridMeshBuilder.heightOf(null), 0);
     expect(GridMeshBuilder.heightOf(CellType.rock), GridMeshBuilder.rockHeight);
     expect(GridMeshBuilder.heightOf(CellType.room), 0);
+  });
+
+  test('tunnel cells get their auto-tiled kit piece', () {
+    final grid = ColonyGrid.fromRows(['###', 'ttt', '#t#']);
+    final parts = builder.build(grid);
+    // Dead end + tee + dead end + dead end: 10 + 4 + 10 + 10 trail tris.
+    expect(parts[GridMaterial.tunnelTrail]!.triangleCount, 34);
+    expect(
+      builder.build(ColonyGrid.fromRows(['.#']))[GridMaterial.tunnelTrail],
+      isNull,
+    );
+  });
+
+  test('the map rim gets a two-band cliff and surface a grass lip', () {
+    final lone = builder.build(ColonyGrid.fromRows(['.']));
+    // 4 sides x 2 segments, one quad per band.
+    expect(lone[GridMaterial.cliffUpper]!.triangleCount, 16);
+    expect(lone[GridMaterial.cliffLower]!.triangleCount, 16);
+    // Top plus four lips.
+    expect(lone[GridMaterial.grass]!.triangleCount, 10);
+    final soil = builder.build(ColonyGrid.fromRows(['#']));
+    expect(soil[GridMaterial.grass], isNull);
+    expect(soil[GridMaterial.cliffUpper]!.triangleCount, 16);
+
+    final lower = lone[GridMaterial.cliffLower]!;
+    for (var i = 1; i < lower.positions.length; i += 3) {
+      expect(
+        lower.positions[i],
+        inInclusiveRange(
+          -GridMeshBuilder.cliffDepth - GridMeshBuilder.cliffJitter,
+          -GridMeshBuilder.cliffSeam + GridMeshBuilder.cliffJitter,
+        ),
+      );
+    }
+
+    // Inner cells of a 3x3 map add no rim.
+    final big = builder.build(ColonyGrid(3, 3), x0: 1, y0: 1, x1: 2, y1: 2);
+    expect(big[GridMaterial.cliffUpper], isNull);
+  });
+
+  test('rim noise is deterministic and in 0..1', () {
+    for (var i = -20; i < 20; i++) {
+      final v = GridMeshBuilder.rimNoise(i, i * 3, 1);
+      expect(v, inInclusiveRange(0, 1));
+      expect(GridMeshBuilder.rimNoise(i, i * 3, 1), v);
+    }
+    expect(
+      GridMeshBuilder.rimNoise(4, 0, 1),
+      isNot(GridMeshBuilder.rimNoise(4, 0, 2)),
+    );
   });
 }

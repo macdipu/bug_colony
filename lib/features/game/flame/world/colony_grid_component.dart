@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bug_colony/features/game/flame/world/colony_palette.dart';
+import 'package:bug_colony/features/game/flame/world/grid_chunk_tracker.dart';
 import 'package:bug_colony/features/game/flame/world/grid_material.dart';
 import 'package:bug_colony/features/game/flame/world/grid_mesh_builder.dart';
 import 'package:flame_3d/components.dart';
@@ -9,6 +10,10 @@ import 'package:game_engine/game_engine.dart';
 
 /// Renders a [ColonyGrid] as chunked meshes, one surface per material per
 /// chunk, so draw calls stay at (chunks x materials) however big the map is.
+///
+/// Digging and building rebuild only the chunks the change touched (M3.6):
+/// the tunnel kit piece of a cell depends on its neighbours, so their
+/// chunks are rebuilt too. Frames without a change cost one int compare.
 class ColonyGridComponent extends Component3D {
   ColonyGridComponent({
     required this.grid,
@@ -35,38 +40,45 @@ class ColonyGridComponent extends Component3D {
     },
   );
 
-  int _builtRevision = -1;
+  late final GridChunkTracker _tracker = GridChunkTracker(
+    grid,
+    chunkSize: chunkSize,
+  );
+
+  late final List<MeshComponent?> _chunks = List.filled(
+    _tracker.chunkCount,
+    null,
+  );
 
   @override
   void update(double dt) {
     super.update(dt);
-    if (grid.revision != _builtRevision) unawaited(_rebuild());
+    if (_tracker.stale) unawaited(_refresh());
   }
 
   @override
-  Future<void> onLoad() => _rebuild();
+  Future<void> onLoad() => _refresh();
 
-  Future<void> _rebuild() {
-    _builtRevision = grid.revision;
-    removeAll(children);
-    final chunks = <MeshComponent>[];
-    for (var cy = 0; cy < grid.height; cy += chunkSize) {
-      for (var cx = 0; cx < grid.width; cx += chunkSize) {
-        final parts = _builder.build(
-          grid,
-          x0: cx,
-          y0: cy,
-          x1: (cx + chunkSize).clamp(0, grid.width),
-          y1: (cy + chunkSize).clamp(0, grid.height),
-        );
-        final mesh = Mesh();
-        for (final e in parts.entries) {
-          if (e.value.isEmpty) continue;
-          mesh.addSurface(e.value.toSurface(_materials[e.key]!));
-        }
-        if (mesh.surfaceCount > 0) chunks.add(MeshComponent(mesh: mesh));
-      }
+  Future<void> _refresh() {
+    final added = <MeshComponent>[];
+    for (final chunk in _tracker.takeDirty()) {
+      final old = _chunks[chunk];
+      if (old != null) remove(old);
+      final next = _buildChunk(chunk);
+      _chunks[chunk] = next;
+      if (next != null) added.add(next);
     }
-    return addAll(chunks);
+    return addAll(added);
+  }
+
+  MeshComponent? _buildChunk(int chunk) {
+    final (x0, y0, x1, y1) = _tracker.bounds(chunk);
+    final parts = _builder.build(grid, x0: x0, y0: y0, x1: x1, y1: y1);
+    final mesh = Mesh();
+    for (final e in parts.entries) {
+      if (e.value.isEmpty) continue;
+      mesh.addSurface(e.value.toSurface(_materials[e.key]!));
+    }
+    return mesh.surfaceCount > 0 ? MeshComponent(mesh: mesh) : null;
   }
 }

@@ -56,9 +56,9 @@ class ColonyPalette {
     _ => const Color(0xFF26301F),
   };
 
-  /// Terrain colours for [chapter]. Deeper soil bands are mixed from the
-  /// chapter's soil top towards its side colour, so every palette gets
-  /// them without listing them.
+  /// Terrain colours for [chapter]. Deeper soil bands, the tunnel trail and
+  /// the cliff strata are mixed from the chapter's own colours, so every
+  /// palette gets them without listing them.
   static Map<GridMaterial, Color> gridColorsFor(int chapter) {
     final c = {...gridColors, ...?chapterGridColors[chapter]};
     Color mix(GridMaterial top, double t) =>
@@ -69,6 +69,21 @@ class ColonyPalette {
       GridMaterial.soilTopMidAlt: mix(GridMaterial.soilTopAlt, 0.3),
       GridMaterial.soilTopDeep: mix(GridMaterial.soilTop, 0.6),
       GridMaterial.soilTopDeepAlt: mix(GridMaterial.soilTopAlt, 0.6),
+      GridMaterial.tunnelTrail: Color.lerp(
+        c[GridMaterial.tunnel],
+        c[GridMaterial.soilTop],
+        0.3,
+      )!,
+      GridMaterial.cliffUpper: Color.lerp(
+        c[GridMaterial.soilSide],
+        const Color(0xFF000000),
+        0.12,
+      )!,
+      GridMaterial.cliffLower: Color.lerp(
+        c[GridMaterial.soilSide],
+        c[GridMaterial.rockSide],
+        0.55,
+      )!,
     };
   }
 

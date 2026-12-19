@@ -19,4 +19,11 @@ enum GridMaterial {
   soilTopMidAlt,
   soilTopDeep,
   soilTopDeepAlt,
+
+  /// Worn path on tunnel floors, shaped by the auto-tiled kit piece (A2.2).
+  tunnelTrail,
+
+  /// Cliff skirt round the map rim (A2.1): upper and lower strata.
+  cliffUpper,
+  cliffLower,
 }
