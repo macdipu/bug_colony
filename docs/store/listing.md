@@ -1,6 +1,7 @@
 # Play Store listing (draft)
 
-Status: draft for owner review (task M8.3). Limits: title 30 characters,
+Status: ready for the Play Console except the real-phone screenshots
+(task M8.3). Limits: title 30 characters,
 short description 80, full description 4000.
 
 ## Title
@@ -21,8 +22,9 @@ You set the priorities: gather, build, raise brood or defend. The ants
 decide who does what. Organize the colony, don't micromanage it.
 
 GROW THE COLONY
-Food feeds the queen, eggs become larvae, and fed larvae become new
-workers. Balance food, wood, leaves and amber to keep growth going.
+Food feeds the queen, eggs become larvae, and fed larvae spin cocoons
+and hatch as new workers. Balance food, wood, leaves and amber to keep
+growth going.
 
 COLONY PULSE
 Send a pulse through the nest to boost your workers and see which rooms
@@ -38,7 +40,16 @@ Underground. Earn stars, collect amber and spend it on colony upgrades.
 
 PLAY ANYWHERE
 No account, no internet needed. Every level can be finished without
-paying or watching ads.
+paying. The game has no ads.
+
+## Store contact
+- Developer name: Chowdhury Elab
+- Contact email: c.dipu0@gmail.com (public on the store page)
+- Privacy policy: https://macdipu.github.io/bug_colony/privacy.html
+  (GitHub Pages from `/docs` on `main`; source text in
+  `docs/store/privacy_policy.md`). Live only after the repo is pushed and
+  Pages is turned on: repo Settings, Pages, Deploy from a branch, `main`,
+  `/docs`. Free Pages needs a public repo.
 
 ## Category and tags
 Category: Strategy (alternative: Simulation). Tags: colony, ants, casual
@@ -55,4 +66,4 @@ No data collected, no data shared. Progress is stored only on the device.
 ## Graphics checklist
 - [x] App icon 512 x 512: scale `assets/branding/icon_1024.png`
 - [x] Feature graphic 1024 x 500: `assets/branding/feature_graphic.png` (tool/branding/render_feature.py)
-- [x] Phone screenshots, landscape, 5 taken from the emulator 2026-12-12 (docs/store/screenshots, `bash scripts/store_shots.sh`); retake on a real phone before release
+- [x] Phone screenshots, landscape, 5 taken from the emulator 2026-12-12, retaken 2026-12-19 (docs/store/screenshots, `bash scripts/store_shots.sh`); retake on a real phone before release
