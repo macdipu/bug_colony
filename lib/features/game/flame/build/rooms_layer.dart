@@ -6,7 +6,8 @@ import 'package:flame_3d/game.dart';
 import 'package:flame_3d/model.dart';
 import 'package:game_engine/game_engine.dart';
 
-/// Dressing for finished rooms (asset task A2.3), so each room type reads
+/// Dressing for finished rooms (asset task A2.3): corner banks that round
+/// the dug-out chamber, plus props, so each room type reads
 /// by shape, not only by its floor. Types whose GLB failed to load show
 /// the plain floor.
 class RoomsLayer extends Component3D {
@@ -24,6 +25,28 @@ class RoomsLayer extends Component3D {
     StructureType.barracks => 'room_barracks',
     StructureType.queenChamber => 'room_queen_chamber',
   };
+
+  /// Rectangle (origin, width, height in cells) to dress as a level's
+  /// pre-built storage, or null when it gets no dressing: under 2x2 the
+  /// goods heaps do not fit, and a storage that does not fill its bounding
+  /// box would put banks and heaps on soil or tunnel cells.
+  static (GridPos, int, int)? startingStorageRect(Set<GridPos> cells) {
+    if (cells.isEmpty) return null;
+    var x0 = cells.first.x;
+    var x1 = x0;
+    var y0 = cells.first.y;
+    var y1 = y0;
+    for (final c in cells) {
+      if (c.x < x0) x0 = c.x;
+      if (c.x > x1) x1 = c.x;
+      if (c.y < y0) y0 = c.y;
+      if (c.y > y1) y1 = c.y;
+    }
+    final w = x1 - x0 + 1;
+    final h = y1 - y0 + 1;
+    if (w < 2 || h < 2 || w * h != cells.length) return null;
+    return (GridPos(x0, y0), w, h);
+  }
 
   List<StructureView>? _seen;
   final Set<int> _shown = {};
@@ -66,27 +89,14 @@ class RoomsLayer extends Component3D {
   }
 
   /// Levels start with a storage area that is not a built structure;
-  /// dress it too, stretched over its bounding box (seen bare on the
-  /// emulator).
+  /// dress it too (corner banks and goods heaps), stretched over its
+  /// rectangle (seen bare on the emulator).
   void _showStartingStorage() {
     _startShown = true;
-    final cells = cubit.level.storage;
     final model = models[StructureType.storage];
-    if (cells.isEmpty || model == null) return;
-    var x0 = cells.first.x;
-    var x1 = x0;
-    var y0 = cells.first.y;
-    var y1 = y0;
-    for (final c in cells) {
-      if (c.x < x0) x0 = c.x;
-      if (c.x > x1) x1 = c.x;
-      if (c.y < y0) y0 = c.y;
-      if (c.y > y1) y1 = c.y;
-    }
-    final w = x1 - x0 + 1;
-    final h = y1 - y0 + 1;
-    // Too small for the goods heaps to fit without spilling outside.
-    if (w < 2 || h < 2) return;
+    final rect = startingStorageRect(cubit.level.storage);
+    if (model == null || rect == null) return;
+    final (GridPos(x: x0, y: y0), w, h) = rect;
     unawaited(
       addAll([
         ModelComponent(
