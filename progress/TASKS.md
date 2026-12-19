@@ -129,7 +129,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [x] M8.1 Ads (if kept): `AdsService` + fake, test ids only, rewarded opt-in, reward on completion callback. Interface, `NoAdsService` default, `FakeAdsService` and the supply-drop placement done; ad SDK integration waits on owner decision (MEMORY.md). Owner 2026-12-19: no ads in MVP; NoAdsService ships, so the supply drop stays hidden. The seam stays for a later version
 - [x] M8.2 Signing from key.properties (not committed, debug-key fallback), R8 via Flutter defaults (no custom keep rules needed yet), versioning; steps in docs/release.md. Release APK 49.4 MB
 - [ ] M8.3 Privacy policy page, store listing text, screenshots, feature graphic. docs/store/ (privacy_policy.md, listing.md) filled 2026-12-19: developer Chowdhury eLab, contact email from the owner, privacy page docs/privacy.html for GitHub Pages (https://macdipu.github.io/bug_colony/privacy.html once the owner pushes and turns Pages on, /docs on main); feature graphic rendered (assets/branding/feature_graphic.png); screenshots taken from the emulator 2026-12-12, retaken 2026-12-19 after the art pass, in docs/store/screenshots (retake on a real phone)
-- [ ] M8.4 Closed testing track, crash-free check, final fixes
+- [ ] M8.4 (2026-12-19: Play Console app created, all App content forms done except privacy policy; store listing ready; production release 1 (1.0.0) drafted for 178 countries with the signed AAB. Blocked on the privacy URL: GitHub Pages is off. Then save Data safety and send for review) Closed testing track, crash-free check, final fixes
 
 ---
 
