@@ -66,4 +66,4 @@ No data collected, no data shared. Progress is stored only on the device.
 ## Graphics checklist
 - [x] App icon 512 x 512: scale `assets/branding/icon_1024.png`
 - [x] Feature graphic 1024 x 500: `assets/branding/feature_graphic.png` (tool/branding/render_feature.py)
-- [x] Phone screenshots, landscape, 5 taken from the emulator 2026-12-12, retaken 2026-12-19 (docs/store/screenshots, `bash scripts/store_shots.sh`); retake on a real phone before release
+- [x] Phone screenshots, landscape, 5 taken from the emulator 2026-12-12, retaken 2026-12-19 at 1920x1080 (16:9, as Play requires; the Pixel AVD gave 2992x1344, over 2:1) on the low-end AVD with gesture navigation (docs/store/screenshots, `bash scripts/store_shots.sh`); retake on a real phone before release
