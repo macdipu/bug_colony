@@ -106,5 +106,8 @@ def build(material):
     mesh = build_mesh(material)
     rig = kit.build_armature(NAME, worker.bones())
     kit.bind(mesh, rig)
+    # Same socket as the worker, pushed out with the bigger head so carried
+    # items sit at the jaw tips instead of inside the head (A1.6).
+    kit.add_socket(rig, "socket_mandible", "head", (0, 0.06 * HEAD, -0.03))
     add_actions(rig)
     return rig

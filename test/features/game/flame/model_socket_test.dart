@@ -304,13 +304,15 @@ void main() {
     });
   });
 
-  test('worker GLB exports the mandible socket on the head bone', () {
-    // The asset side of the contract (tool/models/assets/worker_ant.py).
-    expect(
-      _glbParents('assets/models/worker_ant.glb')[AntSockets.mandible],
-      'head',
-    );
-  });
+  for (final ant in ['worker_ant', 'soldier_ant']) {
+    test('$ant GLB exports the mandible socket on the head bone', () {
+      // The asset side of the contract (tool/models/assets/$ant.py).
+      expect(
+        _glbParents('assets/models/$ant.glb')[AntSockets.mandible],
+        'head',
+      );
+    });
+  }
 
   group('SocketAnchor', () {
     final fallback = Vector3(0.27, 0.12, 0);
