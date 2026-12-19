@@ -65,3 +65,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-19 16:24 · machine: chowdhury · branch: main@b3306bc
 - **Summary:** M8.3 store docs filled: Chowdhury eLab, contact email, privacy page docs/privacy.html for GitHub Pages; policy now mentions the on-device play log; APK confirmed to request no permissions
 - **Next:** Owner: push, turn on GitHub Pages (main, /docs); real phone for M1.x, M7.1, M7.4, A6.1, A6.2 and store screenshots
+
+### 2026-12-19 22:54 · machine: chowdhury · branch: main@37841c8
+- **Summary:** Play Console: release 1.0.0 in Google review (production)
+- **Next:** Watch review result; push main so privacy page shows Chowdhury eLab
