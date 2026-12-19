@@ -873,6 +873,10 @@ class Simulation {
             ..age = 0;
         case BroodStage.larva
             when b.age >= config.larvaTicks && b.fed >= config.feedsPerLarva:
+          b
+            ..stage = BroodStage.pupa
+            ..age = 0;
+        case BroodStage.pupa when b.age >= config.pupaTicks:
           _hatch(b);
         case _:
           break;

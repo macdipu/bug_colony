@@ -105,7 +105,7 @@ class PredatorView extends Equatable {
   List<Object?> get props => [id, x, y, nextX, nextY, state, health];
 }
 
-/// Read-only egg or larva for rendering.
+/// Read-only egg, larva or pupa for rendering.
 class BroodView extends Equatable {
   const BroodView({
     required this.id,

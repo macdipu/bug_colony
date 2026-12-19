@@ -62,6 +62,38 @@ void main() {
     expect(sim.workerCount, greaterThan(4));
   });
 
+  test('brood goes egg, larva, pupa, then hatches after pupaTicks', () {
+    final sim = withNursery(colony());
+    final stages = <int, List<BroodStage>>{};
+    final pupaTicks = <int, int>{};
+    var seen = <int>{};
+    final hatchedAfter = <int, int>{};
+    run(sim, 4000, () {
+      final brood = sim.snapshot().brood;
+      for (final b in brood) {
+        final list = stages.putIfAbsent(b.id, () => []);
+        if (list.isEmpty || list.last != b.stage) list.add(b.stage);
+        if (b.stage == BroodStage.pupa) {
+          pupaTicks[b.id] = (pupaTicks[b.id] ?? 0) + 1;
+          // Fed fully as a larva, and nobody feeds a pupa.
+          expect(b.fed, sim.config.feedsPerLarva);
+        }
+      }
+      final ids = {for (final b in brood) b.id};
+      for (final gone in seen.difference(ids)) {
+        hatchedAfter[gone] = pupaTicks[gone] ?? 0;
+      }
+      seen = ids;
+    });
+    expect(hatchedAfter, isNotEmpty);
+    for (final id in hatchedAfter.keys) {
+      expect(stages[id], [BroodStage.egg, BroodStage.larva, BroodStage.pupa]);
+      // Seen as a pupa from age 0 until the tick its age reaches
+      // pupaTicks, when it hatches.
+      expect(hatchedAfter[id], sim.config.pupaTicks);
+    }
+  });
+
   test('each egg costs food from storage', () {
     final sim = withNursery(colony(food: 4 + 3, nodeFood: 1));
     // Nursery took 4 food; 3 left buys exactly one egg.

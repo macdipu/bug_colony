@@ -12,7 +12,8 @@ class SimConfig {
     this.layTicks = 250,
     this.eggFood = 3,
     this.eggTicks = 100,
-    this.larvaTicks = 150,
+    this.larvaTicks = 90,
+    this.pupaTicks = 60,
     this.feedsPerLarva = 2,
     this.feedTicks = 15,
     this.maxPopulation = 80,
@@ -62,10 +63,15 @@ class SimConfig {
   /// Ticks an egg needs to become a larva.
   final int eggTicks;
 
-  /// Minimum ticks as a larva before hatching (also needs feeding).
+  /// Minimum ticks as a larva before pupating (also needs feeding).
+  /// Larva plus pupa time is the old 150-tick larva time split in two,
+  /// so the pupa stage did not slow colony growth.
   final int larvaTicks;
 
-  /// Feeding visits a larva needs before it can hatch.
+  /// Ticks a pupa spends in its cocoon before it hatches as a worker.
+  final int pupaTicks;
+
+  /// Feeding visits a larva needs before it can pupate.
   final int feedsPerLarva;
 
   /// Ticks one feeding visit takes.
@@ -128,6 +134,7 @@ class SimConfig {
     int? eggFood,
     int? eggTicks,
     int? larvaTicks,
+    int? pupaTicks,
     int? feedsPerLarva,
     int? feedTicks,
     int? maxPopulation,
@@ -158,6 +165,7 @@ class SimConfig {
     eggFood: eggFood ?? this.eggFood,
     eggTicks: eggTicks ?? this.eggTicks,
     larvaTicks: larvaTicks ?? this.larvaTicks,
+    pupaTicks: pupaTicks ?? this.pupaTicks,
     feedsPerLarva: feedsPerLarva ?? this.feedsPerLarva,
     feedTicks: feedTicks ?? this.feedTicks,
     maxPopulation: maxPopulation ?? this.maxPopulation,
