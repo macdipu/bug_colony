@@ -11,6 +11,7 @@ import math
 import bmesh
 import bpy
 from mathutils import Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 from . import palette
 
@@ -40,6 +41,30 @@ def palette_material(png_path):
     tex.image.colorspace_settings.name = "Non-Color"
     mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     return mat
+
+
+def hemisphere(samples):
+    """Fixed, cosine-weighted ray directions around +Z (Fibonacci spiral),
+    so a plain hit count is an occlusion estimate and bakes repeat."""
+    golden = math.pi * (3 - math.sqrt(5))
+    dirs = []
+    for i in range(samples):
+        r = math.sqrt((i + 0.5) / samples)
+        a = i * golden
+        dirs.append((r * math.cos(a), r * math.sin(a), math.sqrt(1 - r * r)))
+    return dirs
+
+
+def chamfer_rings(r1, r2, length, width):
+    """Rings (radius, z) of a capped cone along Z, centred on the origin,
+    whose two cap rims are cut back by `width` at 45 degrees.
+
+    Built by hand rather than with bmesh.ops.bevel: the op adds corner
+    patches (twice the triangles), and a plain ring list is easy to test.
+    """
+    half = length / 2
+    w = min(width, r1 * 0.5, r2 * 0.5, length * 0.25)
+    return [(r1 - w, -half), (r1, -half + w), (r2, half - w), (r2 - w, half)]
 
 
 class PartBuilder:
@@ -81,18 +106,83 @@ class PartBuilder:
         m = m @ Matrix.Diagonal((*radii, 1.0))
         self._finish(ret["verts"], swatch, bone, m, smooth)
 
-    def limb(self, swatch, bone, a, b, r1, r2=None, sides=5, smooth=False):
-        """Tapered capped cylinder from point a to point b."""
+    def limb(self, swatch, bone, a, b, r1, r2=None, sides=5, smooth=False,
+             bevel=0.0):
+        """Tapered capped cylinder from point a to point b.
+
+        bevel > 0 chamfers both cap rims by that fraction of the smaller end
+        radius (one 45-degree cut, 4 * sides extra triangles). A cut edge
+        catches the light, so rigid parts like twigs read as solid wood
+        rather than tubes.
+        """
         a, b = Vector(a), Vector(b)
         axis = b - a
         length = axis.length
-        ret = bmesh.ops.create_cone(
-            self.bm, cap_ends=True, segments=sides,
-            radius1=r1, radius2=r1 if r2 is None else r2, depth=length,
-        )
+        r2 = r1 if r2 is None else r2
         rot = Vector((0, 0, 1)).rotation_difference(axis.normalized())
         m = Matrix.Translation((a + b) / 2) @ rot.to_matrix().to_4x4()
-        self._finish(ret["verts"], swatch, bone, m, smooth)
+        if bevel <= 0:
+            ret = bmesh.ops.create_cone(
+                self.bm, cap_ends=True, segments=sides,
+                radius1=r1, radius2=r2, depth=length,
+            )
+            self._finish(ret["verts"], swatch, bone, m, smooth)
+            return
+        rings = []
+        for r, z in chamfer_rings(r1, r2, length, bevel * min(r1, r2)):
+            rings.append([
+                self.bm.verts.new((r * math.cos(i * TAU / sides),
+                                   r * math.sin(i * TAU / sides), z))
+                for i in range(sides)
+            ])
+        for lo, hi in zip(rings, rings[1:]):
+            for i in range(sides):
+                j = (i + 1) % sides
+                self.bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+        self.bm.faces.new(rings[0][::-1])
+        self.bm.faces.new(rings[-1])
+        self._finish([v for r in rings for v in r], swatch, bone, m, smooth)
+
+    def bake_ao(self, ground=0.0, distance=0.25, samples=32, threshold=0.45):
+        """Bakes ambient occlusion into the palette UVs.
+
+        flame_3d's material ignores vertex colours, so a face counts as
+        occluded when at least `threshold` of `samples` fixed hemisphere
+        rays from its centre hit this mesh (or the floor plane z = ground,
+        unless None) within `distance`; such a face moves to the darker
+        partner of its swatch (palette.DARKER). Crevices, contacts and the
+        lower logs of a stack go a shade darker, which reads as depth at
+        phone size and costs no triangles. Directions and the order of
+        work are fixed, so every build gives the same result.
+        Returns the number of darkened faces.
+        """
+        self.bm.normal_update()
+        tree = BVHTree.FromBMesh(self.bm)
+        local = hemisphere(samples)
+        darkened = 0
+        for f in self.bm.faces:
+            first = f.loops[0][self.uv_layer].uv
+            dark = palette.DARKER.get(palette.swatch_at(first.x, first.y))
+            n = f.normal
+            if dark is None or n.length == 0:
+                continue
+            t = n.orthogonal().normalized()
+            bt = n.cross(t)
+            origin = f.calc_center_median() + n * 1e-4
+            hits = 0
+            for x, y, z in local:
+                d = t * x + bt * y + n * z
+                if ground is not None and d.z < 0 and \
+                        (origin.z - ground) / -d.z < distance:
+                    hits += 1
+                elif tree.ray_cast(origin, d, distance)[0] is not None:
+                    hits += 1
+            if hits >= threshold * len(local):
+                u, v = palette.uv(dark)
+                for lp in f.loops:
+                    lp[self.uv_layer].uv = (u, v)
+                darkened += 1
+        return darkened
 
     def to_object(self, name, material):
         mesh = bpy.data.meshes.new(name)

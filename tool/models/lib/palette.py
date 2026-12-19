@@ -55,6 +55,23 @@ SWATCHES = [
 
 _INDEX = {name: i for i, (name, _) in enumerate(SWATCHES)}
 
+# Baked ambient occlusion (kit.PartBuilder.bake_ao) moves a shaded face to
+# a darker swatch of the same hue. flame_3d's material ignores vertex
+# colours, and a new swatch would re-embed the palette in every GLB, so
+# only pairs that already exist are used. Swatches without a partner
+# (ant colours, brood white, amber, crystal) never darken, which keeps the
+# worker model and the role colours unchanged.
+DARKER = {
+    "soil": "soil_dark",
+    "soil_dark": "tunnel",
+    "room_floor": "soil",
+    "grass": "grass_dark",
+    "rock": "rock_dark",
+    "wood": "root",
+    "seed": "wood",
+    "food_crumb": "seed",
+}
+
 
 def srgb_to_linear(c):
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
@@ -72,6 +89,14 @@ def uv(name):
     u = (col + 0.5) / GRID
     v = 1 - (row + 0.5) / GRID
     return (u, v)
+
+
+def swatch_at(u, v):
+    """Name of the swatch under a UV coordinate (inverse of uv())."""
+    col = min(GRID - 1, max(0, int(u * GRID)))
+    row = min(GRID - 1, max(0, int((1 - v) * GRID)))
+    i = row * GRID + col
+    return SWATCHES[i][0] if i < len(SWATCHES) else None
 
 
 def _png(width, height, rows):

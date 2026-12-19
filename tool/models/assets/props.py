@@ -17,7 +17,12 @@ def static_budget(tris):
     return {"tris": tris, "bones": 1, "animations": [], "nodes": []}
 
 
-def finish(p, name, material):
+def finish(p, name, material, ao=0.12):
+    """ao: ray length of the occlusion bake against the parts and the floor
+    (z = 0), about a third of the model's size; None for carried items,
+    which hang in the air and are too small to show it."""
+    if ao is not None:
+        p.bake_ao(distance=ao)
     mesh = p.to_object(name, material)
     rig = kit.build_armature(name, ROOT)
     kit.bind(mesh, rig)
@@ -46,7 +51,7 @@ def wood(material, name):
              ((-0.3, 0.2, 0.04), (0.12, 0.3, 0.04), 0.04),
              ((-0.1, -0.3, 0.16), (0.3, 0.05, 0.17), 0.035)]
     for a, b, r in twigs:
-        p.limb("wood", "root", a, b, r, r * 0.8, 6)
+        p.limb("wood", "root", a, b, r, r * 0.8, 6, bevel=0.35)
         mid = tuple((a[i] + b[i]) / 2 for i in range(3))
         stub = (mid[0] + 0.05, mid[1] + 0.07, mid[2] + 0.08)
         p.limb("wood", "root", mid, stub, r * 0.5, r * 0.3, 4)
@@ -88,25 +93,25 @@ def carried_food(material, name):
     p = kit.PartBuilder()
     p.sphere("food_crumb", "root", (0, 0, 0), (0.06, 0.055, 0.05), 7, 5)
     p.sphere("seed", "root", (0.03, 0.03, 0.03), (0.03, 0.018, 0.018), 5, 3)
-    return finish(p, name, material)
+    return finish(p, name, material, ao=None)
 
 
 def carried_wood(material, name):
     p = kit.PartBuilder()
     p.limb("wood", "root", (0, -0.11, 0), (0, 0.11, 0.01), 0.022, 0.018, 6)
     p.limb("wood", "root", (0, 0.03, 0.005), (0.04, 0.07, 0.04), 0.01, 0.006, 4)
-    return finish(p, name, material)
+    return finish(p, name, material, ao=None)
 
 
 def carried_leaves(material, name):
     p = kit.PartBuilder()
     p.sphere("leaf", "root", (0, 0, 0), (0.1, 0.07, 0.012), 8, 3)
     p.limb("grass_dark", "root", (-0.09, 0, 0.012), (0.09, 0, 0.012), 0.005, 0.003, 3)
-    return finish(p, name, material)
+    return finish(p, name, material, ao=None)
 
 
 def carried_amber(material, name):
     p = kit.PartBuilder()
     p.sphere("amber", "root", (0, 0, 0), (0.05, 0.05, 0.045), 7, 5)
     p.sphere("highlight", "root", (0.015, 0.01, 0.035), (0.015, 0.015, 0.006), 4, 3)
-    return finish(p, name, material)
+    return finish(p, name, material, ao=None)

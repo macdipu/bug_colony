@@ -17,6 +17,10 @@ from mathutils import Matrix, Vector
 from assets.props import finish
 from lib import kit
 
+# No baked occlusion in rooms: with per-face darkening the bank ends and
+# the shield behind its boss turned into dark blotches, not soft shade.
+AO = None
+
 
 def _corners(half):
     return [(sx * half, sy * half) for sx in (1, -1) for sy in (1, -1)]
@@ -97,7 +101,7 @@ def storage(material, name):
     for base, lean, h, r in (((dx, dy), 0.0, 0.8, 0.15), ((dx - 0.26, dy + 0.06), 0.7, 0.5, 0.12),
                              ((dx + 0.05, dy + 0.26), -0.6, 0.45, 0.11)):
         _shard(p, base, lean, h, r)
-    return finish(p, name, material)
+    return finish(p, name, material, ao=AO)
 
 
 def nursery(material, name):
@@ -117,7 +121,7 @@ def nursery(material, name):
                  rotation=(rot.to_matrix().to_4x4() @ yaw).to_quaternion())
         p.limb("grass_dark", "root", (x + sx * 0.14, y + sy * 0.12, 0.02),
                (x + sx * 0.15, y + sy * 0.14, 0.52), 0.03, 0.008, 4)
-    return finish(p, name, material)
+    return finish(p, name, material, ao=AO)
 
 
 def barracks(material, name):
@@ -136,7 +140,7 @@ def barracks(material, name):
     p.sphere("soldier_accent", "root", (0.645, -0.645, 0.36), (0.03, 0.11, 0.11), 6, 3, rotation=face)
     for a, b in (((0.25, -0.8, 0), (0.8, -0.25, 0.68)), ((0.8, -0.8, 0), (0.25, -0.25, 0.68))):
         p.limb("wood", "root", a, b, 0.03, 0.005, 4)
-    return finish(p, name, material)
+    return finish(p, name, material, ao=AO)
 
 
 def queen_chamber(material, name):
@@ -156,7 +160,7 @@ def queen_chamber(material, name):
     for x, y in _corners(1.15):
         p.limb("room_floor", "root", (x, y, 0), (x, y, 1.0), 0.13, 0.11, 6)
         p.sphere("queen_accent", "root", (x, y, 1.1), (0.17, 0.17, 0.14), 7, 4)
-    return finish(p, name, material)
+    return finish(p, name, material, ao=AO)
 
 
 def scaffold(material, name):
@@ -174,4 +178,4 @@ def scaffold(material, name):
         p.limb("wood", "root", (ax, ay, 0.04), (bx, by, h * 0.8), 0.012, 0.012, 4)
     for x, y in corners:
         p.sphere("leaf", "root", (x, y, h), (0.035, 0.035, 0.025), 5, 3)
-    return finish(p, name, material)
+    return finish(p, name, material, ao=AO)

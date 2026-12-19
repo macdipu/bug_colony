@@ -26,6 +26,8 @@ if [ -f tool/models/build_all.py ]; then
   [ -n "$blender" ] || { echo "Blender $(cat tool/models/BLENDER_VERSION) not found; set BLENDER=/path/to/blender" >&2; exit 1; }
   log="$(mktemp)"
   status=0
+  "$blender" --background --factory-startup --python tool/models/test_kit.py >"$log" 2>&1 || status=$?
+  [ "$status" -eq 0 ] || { cat "$log"; rm -f "$log"; echo "model kit tests failed" >&2; exit "$status"; }
   "$blender" --background --factory-startup --python tool/models/build_all.py -- --out assets/models >"$log" 2>&1 || status=$?
   grep -F '[models]' "$log" || cat "$log"
   rm -f "$log"
