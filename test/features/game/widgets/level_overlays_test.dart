@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:bug_colony/app/ui/hud_icon.dart';
+import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/game/widgets/advice_banner.dart';
 import 'package:bug_colony/features/game/widgets/briefing_card.dart';
+import 'package:bug_colony/features/game/widgets/briefing_line.dart';
 import 'package:bug_colony/features/game/widgets/hint_banner.dart';
 import 'package:bug_colony/features/game/widgets/objectives_panel.dart';
 import 'package:bug_colony/features/game/widgets/result_overlay.dart';
@@ -166,8 +170,8 @@ void briefingTests() {
       _wrap(BriefingCard(level: _level, onStart: () => started++)),
     );
     expect(find.text('Level x: Crumbs'), findsOneWidget);
-    expect(find.text('• Collect 10 food'), findsOneWidget);
-    expect(find.text('• Survive 30s'), findsOneWidget);
+    expect(find.text('Collect 10 food'), findsOneWidget);
+    expect(find.text('Survive 30s'), findsOneWidget);
     expect(find.text('Time limit: 2:00'), findsOneWidget);
     await t.tap(find.byKey(const Key('briefing_start')));
     expect(started, 1);
@@ -205,6 +209,13 @@ void briefingTests() {
     expect(BriefingCard.dangers(level), hasLength(3));
     expect(find.byKey(const Key('briefing_danger_2')), findsOneWidget);
     expect(find.textContaining('A spider attacks after 90s'), findsOneWidget);
+    expect(BriefingCard.dangers(level).map((d) => d.portrait), [
+      'spider',
+      null,
+      'food',
+    ]);
+    expect(BriefingCard.cast(level), [('worker', 1), ('spider', 1)]);
+    expect(find.byKey(const Key('briefing_cast_spider')), findsOneWidget);
   });
 
   testWidgets('a mid-chapter level has no intro and no dangers', (t) async {
@@ -212,6 +223,33 @@ void briefingTests() {
     expect(find.byKey(const Key('briefing_intro')), findsNothing);
     expect(find.byKey(const Key('briefing_story')), findsNothing);
     expect(find.text('Watch out'), findsNothing);
+    expect(find.byKey(const Key('briefing_cast_worker')), findsOneWidget);
+    expect(find.byKey(const Key('briefing_cast_spider')), findsNothing);
+  });
+
+  test('briefing goals show the resource, room or insect they name', () {
+    String? art(Map<String, Object?> json) =>
+        BriefingLine.goal(Objective.fromJson(json)).portrait;
+    expect(
+      art({'kind': 'collect', 'resource': 'leaves', 'amount': 5}),
+      'leaves',
+    );
+    expect(art({'kind': 'build', 'structure': 'queenChamber'}), 'queenChamber');
+    expect(art({'kind': 'population', 'count': 8}), 'worker');
+    expect(art({'kind': 'repel', 'count': 1}), 'spider');
+    expect(art({'kind': 'survive', 'seconds': 60}), isNull);
+  });
+
+  test('every briefing portrait id has an asset', () {
+    final ids = {
+      for (final r in ResourceType.values) r.name,
+      for (final s in StructureType.values) s.name,
+      'worker',
+      'spider',
+    };
+    for (final id in ids) {
+      expect(File(Portrait.path(id)).existsSync(), isTrue, reason: id);
+    }
   });
 
   testWidgets('advice banner: hidden without advice, text with it', (t) async {
