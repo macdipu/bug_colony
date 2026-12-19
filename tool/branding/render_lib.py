@@ -6,8 +6,10 @@ import bpy
 from mathutils import Vector
 
 
-# Room floor, darker than the palette swatch: the two suns overexpose it.
-FLOOR = (0.3, 0.17, 0.06, 1)
+# Room floor, darker than the palette swatch: the two suns overexpose it,
+# and the light props (brood lining, gold, crumbs) need the contrast at
+# HUD size (A6.1).
+FLOOR = (0.17, 0.095, 0.035, 1)
 
 
 def render(glb, path, size, fill, azimuth=-35, elevation=0.6, floor=None):

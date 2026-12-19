@@ -235,7 +235,7 @@
       "root"
     ],
     "primitives": 1,
-    "tris": 244
+    "tris": 456
   },
   "room_nursery": {
     "animations": [],
@@ -247,7 +247,7 @@
       "root"
     ],
     "primitives": 1,
-    "tris": 256
+    "tris": 656
   },
   "room_queen_chamber": {
     "animations": [],
@@ -259,7 +259,7 @@
       "root"
     ],
     "primitives": 1,
-    "tris": 420
+    "tris": 714
   },
   "room_storage": {
     "animations": [],
@@ -271,7 +271,7 @@
       "root"
     ],
     "primitives": 1,
-    "tris": 534
+    "tris": 732
   },
   "roots": {
     "animations": [],
