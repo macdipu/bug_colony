@@ -1,4 +1,4 @@
-# ADR-0004: Terrain, tunnel kit and cliff rim are code-built meshes
+# ADR-0005: Terrain, tunnel kit and cliff rim are code-built meshes
 
 - Status: Accepted
 - Date: 2026-12-19
