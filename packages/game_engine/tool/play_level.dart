@@ -2,12 +2,16 @@
 // and prints how each went. Use it to tune balance:
 //   bash scripts/dart.sh run packages/game_engine/tool/play_level.dart \
 //       assets/levels/2-1.json
+// or every level at once: ... play_level.dart assets/levels/*.json
 import 'dart:io';
 
 import 'package:game_engine/game_engine.dart';
 
 void main(List<String> args) {
   for (final path in args) {
+    // A glob over assets/levels also matches index.json, which is the pack
+    // list, not a level.
+    if (path.endsWith('index.json')) continue;
     final level = LevelDefinition.parse(File(path).readAsStringSync());
     final errors = validateLevel(level);
     if (errors.isNotEmpty) {
