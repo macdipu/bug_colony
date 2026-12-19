@@ -38,6 +38,10 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Brood (A1.5, 2026-12-19): egg, larva (90 ticks), pupa (60 ticks), adult. The old 150-tick larva time was split, so balance is unchanged. Only larvae are fed.
 - Art readability (A6.1, 2026-12-19): ant portraits get a pale 8 px rim; soldier and queen differ by shape and existing palette colours; the worker model stays frozen so the app icon does not change. Room dressing stays inside its footprint (test enforced); pre-built storage is dressed only as a full rectangle of at least 2x2. Re-render only changed portraits (`render_portraits.py -- --only a,b`) because EEVEE output is not bit-stable.
 - Palette swatches are append-only: reuse existing swatches where possible, since a new one re-embeds the palette in every GLB.
+- Sockets (A1.6, 2026-12-19): carried items follow `socket_mandible`, sampled in Dart (ModelSocket) along the socket's own bone chain with a twin animation clock, because flame_3d's processNodes allocates and its clock is private. Fixed offset (0.27, 0.12, 0) stays as fallback.
+- Room dressing (M7.2, 2026-12-19): baked into one unskinned mesh like decor (RoomDressingBaker + parseStaticGlb), rebuilt only when a room finishes. Room GLBs must keep one primitive, no node transforms, shared palette material.
+- Portrait rims (A6.1, 2026-12-19): role-coloured rims from existing swatches; a rim near the panel's grey value gets a pale outer edge; thin-legged models get thinner rims. Menu cards are GamePanels; dark portraits sit on a light disc (`backed: true`). Widget tests find painted icons with `findGlyph`.
+- Briefing (2026-12-19): art comes from the level definition through `BriefingLine` (presentation only); Start and the time limit stay pinned outside the scroll.
 
 ## Open questions
 - Concept v2 (2026-12-05) recommends 10 levels; 15 are built and tested. Cut to 10 or keep 15? (Working assumption: keep 15.)
