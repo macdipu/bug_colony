@@ -35,96 +35,120 @@ class MenuPage extends StatelessWidget {
             children: [
               Expanded(
                 flex: 5,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const FittedBox(child: GameTitle('BUG COLONY', size: 64)),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Build. Grow. Explore. Survive.',
-                      style: TextStyle(
-                        color: GameColors.cream,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        shadows: [Shadow(blurRadius: 6)],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    GameButton(
-                      key: const Key('menu_play'),
-                      label: 'PLAY',
-                      leading: const HudIcon(HudGlyph.play, size: 30),
-                      big: true,
-                      onPressed: () => _play(context),
-                    ),
-                    const SizedBox(height: 18),
-                    // One row: a landscape phone has little height.
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 8,
-                      alignment: WrapAlignment.center,
+                // Short landscape phones (360 dp tall) cannot fit the menu
+                // at full size; it scales down as one piece, not overflows.
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        GameButton(
-                          key: const Key('menu_howto'),
-                          label: 'How to play',
-                          leading: const HudIcon(HudGlyph.help, size: 22),
-                          style: GameButtonStyle.gold,
-                          onPressed: () => open(
-                            HowToPlayPage(
-                              onDone: () => Navigator.of(context).pop(),
-                            ),
+                        const FittedBox(
+                          child: GameTitle('BUG COLONY', size: 64),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Build. Grow. Explore. Survive.',
+                          style: TextStyle(
+                            color: GameColors.cream,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            shadows: [Shadow(blurRadius: 6)],
                           ),
                         ),
+                        const SizedBox(height: 24),
                         GameButton(
-                          key: const Key('menu_shop'),
-                          label: 'Upgrades',
-                          leading: const HudIcon(HudGlyph.upgrade, size: 22),
-                          style: GameButtonStyle.wood,
-                          onPressed: () => open(const ShopPage()),
+                          key: const Key('menu_play'),
+                          label: 'PLAY',
+                          leading: const HudIcon(HudGlyph.play, size: 30),
+                          big: true,
+                          onPressed: () => _play(context),
                         ),
-                        GameButton(
-                          key: const Key('menu_collection'),
-                          label: 'Collection',
-                          leading: const HudIcon(HudGlyph.book, size: 22),
-                          style: GameButtonStyle.wood,
-                          onPressed: () => open(const CollectionPage()),
-                        ),
-                        GameButton(
-                          key: const Key('menu_settings'),
-                          label: 'Settings',
-                          leading: const HudIcon(HudGlyph.gear, size: 22),
-                          style: GameButtonStyle.wood,
-                          onPressed: () => open(const SettingsPage()),
+                        const SizedBox(height: 18),
+                        // One row (the FittedBox gives unbounded width): a
+                        // landscape phone has little height.
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            GameButton(
+                              key: const Key('menu_howto'),
+                              label: 'How to play',
+                              leading: const HudIcon(HudGlyph.help, size: 22),
+                              style: GameButtonStyle.gold,
+                              onPressed: () => open(
+                                HowToPlayPage(
+                                  onDone: () => Navigator.of(context).pop(),
+                                ),
+                              ),
+                            ),
+                            GameButton(
+                              key: const Key('menu_shop'),
+                              label: 'Upgrades',
+                              leading: const HudIcon(
+                                HudGlyph.upgrade,
+                                size: 22,
+                              ),
+                              style: GameButtonStyle.wood,
+                              onPressed: () => open(const ShopPage()),
+                            ),
+                            GameButton(
+                              key: const Key('menu_collection'),
+                              label: 'Collection',
+                              leading: const HudIcon(HudGlyph.book, size: 22),
+                              style: GameButtonStyle.wood,
+                              onPressed: () => open(const CollectionPage()),
+                            ),
+                            GameButton(
+                              key: const Key('menu_settings'),
+                              label: 'Settings',
+                              leading: const HudIcon(HudGlyph.gear, size: 22),
+                              style: GameButtonStyle.wood,
+                              onPressed: () => open(const SettingsPage()),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
               // The colony's heroes standing in their nest.
               const Expanded(
                 flex: 3,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Portrait(id: 'queen', fallback: HudGlyph.crown, size: 150),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Portrait(
-                          id: 'worker',
-                          fallback: HudGlyph.ant,
-                          size: 90,
+                          id: 'queen',
+                          fallback: HudGlyph.crown,
+                          size: 150,
                         ),
-                        Portrait(
-                          id: 'soldier',
-                          fallback: HudGlyph.mandibles,
-                          size: 100,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Portrait(
+                              id: 'worker',
+                              fallback: HudGlyph.ant,
+                              size: 90,
+                            ),
+                            Portrait(
+                              id: 'soldier',
+                              fallback: HudGlyph.mandibles,
+                              size: 100,
+                            ),
+                          ],
                         ),
+                        SizedBox(height: 12),
                       ],
                     ),
-                    SizedBox(height: 12),
-                  ],
+                  ),
                 ),
               ),
             ],

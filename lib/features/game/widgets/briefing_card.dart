@@ -69,133 +69,138 @@ class BriefingCard extends StatelessWidget {
     final threats = dangers(level);
     return ColoredBox(
       color: Colors.black54,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 620),
-          child: GamePanel(
-            padding: EdgeInsets.zero,
-            // Start stays pinned under the scrolling text so a long
-            // briefing on a short screen never hides it.
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Column(
-                          children: [
-                            const Portrait(
-                              id: 'queen',
-                              fallback: HudGlyph.crown,
-                              size: 96,
-                            ),
-                            Text(queenName, style: theme.labelMedium),
-                            const SizedBox(height: 10),
-                            for (final (id, count) in cast(level))
-                              Padding(
-                                key: Key('briefing_cast_$id'),
-                                padding: const EdgeInsets.only(top: 4),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Portrait(
-                                      id: id,
-                                      fallback: id == 'spider'
-                                          ? HudGlyph.spider
-                                          : HudGlyph.ant,
-                                      size: 40,
-                                      backed: true,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text('×$count', style: theme.titleMedium),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
+      // Keeps the panel off the status bar on short phones.
+      child: SafeArea(
+        minimum: const EdgeInsets.all(8),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: GamePanel(
+              padding: EdgeInsets.zero,
+              // Start stays pinned under the scrolling text so a long
+              // briefing on a short screen never hides it.
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Column(
                             children: [
-                              if (chapter != null)
-                                Text(
-                                  'Chapter ${chapter.number} · ${chapter.name}',
-                                  style: theme.labelLarge,
-                                ),
-                              Text(
-                                'Level ${level.id}: ${level.name}',
-                                key: const Key('briefing_title'),
-                                style: theme.headlineSmall,
+                              const Portrait(
+                                id: 'queen',
+                                fallback: HudGlyph.crown,
+                                size: 96,
                               ),
-                              if (intro != null) ...[
-                                const SizedBox(height: 8),
-                                Text(
-                                  intro,
-                                  key: const Key('briefing_intro'),
-                                  style: theme.bodyMedium,
-                                ),
-                              ],
-                              if (level.story != null) ...[
-                                const SizedBox(height: 8),
-                                Text(
-                                  '"${level.story}"',
-                                  key: const Key('briefing_story'),
-                                  style: theme.bodyLarge?.copyWith(
-                                    fontStyle: FontStyle.italic,
+                              Text(queenName, style: theme.labelMedium),
+                              const SizedBox(height: 10),
+                              for (final (id, count) in cast(level))
+                                Padding(
+                                  key: Key('briefing_cast_$id'),
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Portrait(
+                                        id: id,
+                                        fallback: id == 'spider'
+                                            ? HudGlyph.spider
+                                            : HudGlyph.ant,
+                                        size: 40,
+                                        backed: true,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text('×$count', style: theme.titleMedium),
+                                    ],
                                   ),
                                 ),
-                              ],
-                              const SizedBox(height: 12),
-                              Text('Goals', style: theme.titleSmall),
-                              for (final o in level.objectives)
-                                _Row(BriefingLine.goal(o)),
-                              if (level.optional.isNotEmpty) ...[
-                                const SizedBox(height: 8),
-                                Text('Bonus star', style: theme.titleSmall),
-                                for (final o in level.optional)
-                                  _Row(BriefingLine.goal(o)),
-                              ],
-                              if (threats.isNotEmpty) ...[
-                                const SizedBox(height: 8),
-                                Text('Watch out', style: theme.titleSmall),
-                                for (final (i, d) in threats.indexed)
-                                  _Row(d, key: Key('briefing_danger_$i')),
-                              ],
                             ],
                           ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (chapter != null)
+                                  Text(
+                                    'Chapter ${chapter.number} · '
+                                    '${chapter.name}',
+                                    style: theme.labelLarge,
+                                  ),
+                                Text(
+                                  'Level ${level.id}: ${level.name}',
+                                  key: const Key('briefing_title'),
+                                  style: theme.headlineSmall,
+                                ),
+                                if (intro != null) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    intro,
+                                    key: const Key('briefing_intro'),
+                                    style: theme.bodyMedium,
+                                  ),
+                                ],
+                                if (level.story != null) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    '"${level.story}"',
+                                    key: const Key('briefing_story'),
+                                    style: theme.bodyLarge?.copyWith(
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 12),
+                                Text('Goals', style: theme.titleSmall),
+                                for (final o in level.objectives)
+                                  _Row(BriefingLine.goal(o)),
+                                if (level.optional.isNotEmpty) ...[
+                                  const SizedBox(height: 8),
+                                  Text('Bonus star', style: theme.titleSmall),
+                                  for (final o in level.optional)
+                                    _Row(BriefingLine.goal(o)),
+                                ],
+                                if (threats.isNotEmpty) ...[
+                                  const SizedBox(height: 8),
+                                  Text('Watch out', style: theme.titleSmall),
+                                  for (final (i, d) in threats.indexed)
+                                    _Row(d, key: Key('briefing_danger_$i')),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                    // The time limit sits by Start: both must stay in view.
+                    child: Row(
+                      children: [
+                        if (limit != null)
+                          Text(
+                            'Time limit: ${limit ~/ 60}:'
+                            '${(limit % 60).toString().padLeft(2, '0')}',
+                            key: const Key('briefing_limit'),
+                            style: theme.titleSmall,
+                          ),
+                        const Spacer(),
+                        GameButton(
+                          key: const Key('briefing_start'),
+                          onPressed: onStart,
+                          leading: const HudIcon(HudGlyph.play, size: 20),
+                          label: 'Start',
                         ),
                       ],
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                  // The time limit sits by Start: both must stay in view.
-                  child: Row(
-                    children: [
-                      if (limit != null)
-                        Text(
-                          'Time limit: ${limit ~/ 60}:'
-                          '${(limit % 60).toString().padLeft(2, '0')}',
-                          key: const Key('briefing_limit'),
-                          style: theme.titleSmall,
-                        ),
-                      const Spacer(),
-                      GameButton(
-                        key: const Key('briefing_start'),
-                        onPressed: onStart,
-                        leading: const HudIcon(HudGlyph.play, size: 20),
-                        label: 'Start',
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

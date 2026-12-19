@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:bug_colony/app/ui/game_button.dart';
 import 'package:bug_colony/app/ui/game_icon_button.dart';
@@ -87,6 +88,10 @@ class GameView extends StatefulWidget {
   @override
   State<GameView> createState() => _GameViewState();
 }
+
+/// Height kept free above the bottom edge for the toolbar row (chips plus
+/// the build message line), so the top-left stack never covers it.
+const double _bottomBar = 104;
 
 class _GameViewState extends State<GameView> {
   // Created once so rebuilds never restart the game.
@@ -258,41 +263,51 @@ class _GameViewState extends State<GameView> {
             child: Stack(
               children: [
                 if (!widget.page.sandbox)
-                  Align(
-                    alignment: Alignment.topLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
-                      // Hints sit under the objectives: centred at the top
-                      // they ran under the resource bar (seen on the
-                      // emulator).
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          BlocBuilder<SimulationCubit, SimulationState>(
-                            buildWhen: (a, b) =>
-                                a.primary != b.primary ||
-                                a.optional != b.optional ||
-                                colonyStage(a.snapshot) !=
-                                    colonyStage(b.snapshot) ||
-                                a.seconds.floor() != b.seconds.floor(),
-                            builder: (context, s) => ObjectivesPanel(
-                              level: widget.page.level,
-                              primary: s.primary,
-                              optional: s.optional,
-                              seconds: s.seconds,
-                              stage: colonyStage(s.snapshot),
+                  LayoutBuilder(
+                    builder: (context, box) => Align(
+                      alignment: Alignment.topLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        // Hints sit under the objectives: centred at the top
+                        // they ran under the resource bar (seen on the
+                        // emulator). The stack stops above the toolbar row
+                        // and scrolls on short phones (seen at 360 dp).
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: math.max(0, box.maxHeight - _bottomBar),
+                          ),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                BlocBuilder<SimulationCubit, SimulationState>(
+                                  buildWhen: (a, b) =>
+                                      a.primary != b.primary ||
+                                      a.optional != b.optional ||
+                                      colonyStage(a.snapshot) !=
+                                          colonyStage(b.snapshot) ||
+                                      a.seconds.floor() != b.seconds.floor(),
+                                  builder: (context, s) => ObjectivesPanel(
+                                    level: widget.page.level,
+                                    primary: s.primary,
+                                    optional: s.optional,
+                                    seconds: s.seconds,
+                                    stage: colonyStage(s.snapshot),
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                BlocBuilder<SimulationCubit, SimulationState>(
+                                  buildWhen: (a, b) => a.advice != b.advice,
+                                  builder: (context, s) =>
+                                      AdviceBanner(advice: s.advice),
+                                ),
+                                const SizedBox(height: 6),
+                                HintBanner(hints: widget.page.level.hints),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 6),
-                          BlocBuilder<SimulationCubit, SimulationState>(
-                            buildWhen: (a, b) => a.advice != b.advice,
-                            builder: (context, s) =>
-                                AdviceBanner(advice: s.advice),
-                          ),
-                          const SizedBox(height: 6),
-                          HintBanner(hints: widget.page.level.hints),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -356,70 +371,84 @@ class _GameViewState extends State<GameView> {
                     ),
                   ),
                 ),
+                // Toolbar and Pulse share one row that stops short of the
+                // priority panel, so on a 640 dp wide phone the toolbar
+                // scrolls instead of sliding under Pulse (seen at 360 dp).
                 Align(
                   alignment: Alignment.bottomLeft,
                   child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: BlocBuilder<BuildCubit, BuildState>(
-                      builder: (context, s) => BuildToolbar(
-                        tools: [
-                          for (final t in BuildTool.values)
-                            if (t == BuildTool.seal
-                                ? widget.page.level.flood != null
-                                : t.structure == null ||
-                                      widget.page.level.structures.contains(
-                                        t.structure,
-                                      ))
-                              t,
-                        ],
-                        sealCost: widget.page.level.flood?.sealCost,
-                        tool: s.tool,
-                        message: s.message,
-                        messageIsError: s.issues.isNotEmpty,
-                        onTool: context.read<BuildCubit>().selectTool,
-                      ),
+                    padding: const EdgeInsets.fromLTRB(
+                      8,
+                      8,
+                      PriorityPanel.outerWidth + 16,
+                      8,
                     ),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: BlocBuilder<SimulationCubit, SimulationState>(
-                      buildWhen: (a, b) =>
-                          _secs(a.snapshot.pulseCooldown) !=
-                              _secs(b.snapshot.pulseCooldown) ||
-                          _secs(a.snapshot.boostTicksLeft) !=
-                              _secs(b.snapshot.boostTicksLeft) ||
-                          a.supplyUsed != b.supplyUsed ||
-                          a.outcome.runtimeType != b.outcome.runtimeType,
-                      builder: (context, s) {
-                        final cubit = context.read<SimulationCubit>();
-                        final offerSupply =
-                            context.read<AdsService>().available &&
-                            !s.supplyUsed &&
-                            s.outcome is LevelRunning;
-                        return Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            PulseButton(
-                              cooldownSeconds: _secs(s.snapshot.pulseCooldown),
-                              boostSeconds: _secs(s.snapshot.boostTicksLeft),
-                              foodCost: cubit.pulseFoodCost,
-                              onPressed: () => _pulse(cubit),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Flexible(
+                          child: BlocBuilder<BuildCubit, BuildState>(
+                            builder: (context, s) => BuildToolbar(
+                              tools: [
+                                for (final t in BuildTool.values)
+                                  if (t == BuildTool.seal
+                                      ? widget.page.level.flood != null
+                                      : t.structure == null ||
+                                            widget.page.level.structures
+                                                .contains(t.structure))
+                                    t,
+                              ],
+                              sealCost: widget.page.level.flood?.sealCost,
+                              tool: s.tool,
+                              message: s.message,
+                              messageIsError: s.issues.isNotEmpty,
+                              onTool: context.read<BuildCubit>().selectTool,
                             ),
-                            if (offerSupply) ...[
-                              const SizedBox(width: 8),
-                              SupplyDropButton(
-                                food: cubit.supplyFood,
-                                onPressed: _adBusy
-                                    ? null
-                                    : () => unawaited(_supply(cubit)),
-                              ),
-                            ],
-                          ],
-                        );
-                      },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        BlocBuilder<SimulationCubit, SimulationState>(
+                          buildWhen: (a, b) =>
+                              _secs(a.snapshot.pulseCooldown) !=
+                                  _secs(b.snapshot.pulseCooldown) ||
+                              _secs(a.snapshot.boostTicksLeft) !=
+                                  _secs(b.snapshot.boostTicksLeft) ||
+                              a.supplyUsed != b.supplyUsed ||
+                              a.outcome.runtimeType != b.outcome.runtimeType,
+                          builder: (context, s) {
+                            final cubit = context.read<SimulationCubit>();
+                            final offerSupply =
+                                context.read<AdsService>().available &&
+                                !s.supplyUsed &&
+                                s.outcome is LevelRunning;
+                            return Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                PulseButton(
+                                  cooldownSeconds: _secs(
+                                    s.snapshot.pulseCooldown,
+                                  ),
+                                  boostSeconds: _secs(
+                                    s.snapshot.boostTicksLeft,
+                                  ),
+                                  foodCost: cubit.pulseFoodCost,
+                                  onPressed: () => _pulse(cubit),
+                                ),
+                                if (offerSupply) ...[
+                                  const SizedBox(width: 8),
+                                  SupplyDropButton(
+                                    food: cubit.supplyFood,
+                                    onPressed: _adBusy
+                                        ? null
+                                        : () => unawaited(_supply(cubit)),
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ),

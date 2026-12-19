@@ -59,6 +59,10 @@ class PriorityPanel extends StatelessWidget {
   final Priorities priorities;
   final void Function(TaskCategory category, int value) onChanged;
 
+  /// Width of the panel with its frame (230 content, 16 padding, 10
+  /// frame), so the bottom HUD row can leave room for it.
+  static const double outerWidth = 256;
+
   /// Shows the Explore slider.
   final bool explore;
 
@@ -67,7 +71,7 @@ class PriorityPanel extends StatelessWidget {
     return HudPanel(
       padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
       child: SizedBox(
-        width: 230,
+        width: outerWidth - 26,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

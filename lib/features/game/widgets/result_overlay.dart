@@ -41,79 +41,83 @@ class ResultOverlay extends StatelessWidget {
     final stars = outcome is LevelWon ? (outcome as LevelWon).stars : 0;
     return ColoredBox(
       color: Colors.black54,
-      child: Center(
-        child: GamePanel(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                switch (outcome) {
-                  LevelWon() => 'Colony thriving!',
-                  LevelLost(reason: LossReason.starved) => 'The colony starved',
-                  LevelLost(reason: LossReason.queenLost) =>
-                    'The queen was lost',
-                  _ => 'Out of time',
-                },
-                key: const Key('result_title'),
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              if (tip(outcome) case final t?) ...[
-                const SizedBox(height: 8),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 380),
-                  child: Text(
-                    t,
-                    key: const Key('result_tip'),
-                    textAlign: TextAlign.center,
-                  ),
+      child: SafeArea(
+        minimum: const EdgeInsets.all(8),
+        child: Center(
+          child: GamePanel(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  switch (outcome) {
+                    LevelWon() => 'Colony thriving!',
+                    LevelLost(reason: LossReason.starved) =>
+                      'The colony starved',
+                    LevelLost(reason: LossReason.queenLost) =>
+                      'The queen was lost',
+                    _ => 'Out of time',
+                  },
+                  key: const Key('result_title'),
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
-              ],
-              const SizedBox(height: 12),
-              if (won)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < 3; i++)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: HudIcon(
-                          i < stars ? HudGlyph.star : HudGlyph.starEmpty,
-                          size: 44,
-                          color: i < stars
-                              ? GameColors.amber
-                              : GameColors.creamDim,
+                if (tip(outcome) case final t?) ...[
+                  const SizedBox(height: 8),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 380),
+                    child: Text(
+                      t,
+                      key: const Key('result_tip'),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                if (won)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < 3; i++)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: HudIcon(
+                            i < stars ? HudGlyph.star : HudGlyph.starEmpty,
+                            size: 44,
+                            color: i < stars
+                                ? GameColors.amber
+                                : GameColors.creamDim,
+                          ),
                         ),
+                    ],
+                  ),
+                if (won)
+                  Text('$stars of 3 stars', key: const Key('result_stars')),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    GameButton(
+                      key: const Key('result_levels'),
+                      style: GameButtonStyle.wood,
+                      onPressed: onLevels,
+                      label: 'Levels',
+                    ),
+                    GameButton(
+                      key: const Key('result_retry'),
+                      style: won ? GameButtonStyle.wood : GameButtonStyle.go,
+                      onPressed: onRetry,
+                      label: 'Retry',
+                    ),
+                    if (won && onNext != null)
+                      GameButton(
+                        key: const Key('result_next'),
+                        onPressed: onNext,
+                        label: 'Next',
                       ),
                   ],
                 ),
-              if (won)
-                Text('$stars of 3 stars', key: const Key('result_stars')),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 8,
-                children: [
-                  GameButton(
-                    key: const Key('result_levels'),
-                    style: GameButtonStyle.wood,
-                    onPressed: onLevels,
-                    label: 'Levels',
-                  ),
-                  GameButton(
-                    key: const Key('result_retry'),
-                    style: won ? GameButtonStyle.wood : GameButtonStyle.go,
-                    onPressed: onRetry,
-                    label: 'Retry',
-                  ),
-                  if (won && onNext != null)
-                    GameButton(
-                      key: const Key('result_next'),
-                      onPressed: onNext,
-                      label: 'Next',
-                    ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

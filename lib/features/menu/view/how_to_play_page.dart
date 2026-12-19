@@ -110,16 +110,23 @@ class _HowToPlayPageState extends State<HowToPlayPage> {
                           ),
                           const SizedBox(width: 24),
                           Expanded(
+                            // Scrolls on short landscape phones (360 dp).
                             child: Center(
-                              child: GamePanel(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(s.title, style: theme.headlineMedium),
-                                    const SizedBox(height: 12),
-                                    Text(s.text, style: theme.titleMedium),
-                                  ],
+                              child: SingleChildScrollView(
+                                child: GamePanel(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        s.title,
+                                        style: theme.headlineMedium,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(s.text, style: theme.titleMedium),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
