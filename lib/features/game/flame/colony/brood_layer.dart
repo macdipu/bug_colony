@@ -21,9 +21,10 @@ class BroodLayer extends Component3D {
   /// Generated queen GLB, or null for the primitive queen.
   Model? queenModel;
 
-  /// Generated egg and larva GLBs, or null for the primitive brood.
+  /// Generated egg, larva and pupa GLBs, or null for the primitive brood.
   Model? eggModel;
   Model? larvaModel;
+  Model? pupaModel;
 
   List<BroodView> _shown = const [];
   GridPos? _queenShown;
@@ -51,21 +52,21 @@ class BroodLayer extends Component3D {
       Vector3(0, 1, 0),
       (b.id * 2.39996) % (2 * math.pi),
     );
-    final egg = b.stage == BroodStage.egg;
-    final model = egg ? eggModel : larvaModel;
+    final (model, mesh) = switch (b.stage) {
+      BroodStage.egg => (eggModel, BroodMeshes.egg),
+      BroodStage.larva => (larvaModel, BroodMeshes.larva),
+      BroodStage.pupa => (pupaModel, BroodMeshes.pupa),
+    };
     if (model == null) {
-      return MeshComponent(
-        mesh: egg ? BroodMeshes.egg : BroodMeshes.larva,
-        position: position,
-        rotation: rotation,
-      );
+      return MeshComponent(mesh: mesh, position: position, rotation: rotation);
     }
     final figure = AnimatedModelComponent(
       model: model,
       position: position,
       rotation: rotation,
     );
-    if (!egg) figure.playAnimationByName('wiggle');
+    // Only the larva moves; egg and cocoon lie still.
+    if (b.stage == BroodStage.larva) figure.playAnimationByName('wiggle');
     return figure;
   }
 

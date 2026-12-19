@@ -72,6 +72,7 @@ flutter:
     - assets/models/spider.glb
     - assets/models/egg.glb
     - assets/models/larva.glb
+    - assets/models/pupa.glb
     - assets/models/food_pile.glb
     - assets/models/wood_pile.glb
     - assets/models/leaves_pile.glb

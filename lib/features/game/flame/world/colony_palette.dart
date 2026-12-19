@@ -94,6 +94,7 @@ class ColonyPalette {
   static const Color queenBody = Color(0xFF5A2E1A);
   static const Color egg = Color(0xFFF4EEDC);
   static const Color larva = Color(0xFFE8D9B0);
+  static const Color pupa = Color(0xFFEDE3C8);
   static const Color dust = Color(0xFFB08458);
   static const Color spore = Color(0xCCF6E58C);
   static const Color pulse = Color(0x887FE0FF);

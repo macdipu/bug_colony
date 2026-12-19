@@ -33,7 +33,7 @@ const List<CollectionEntry> collectionEntries = [
   CollectionEntry(
     id: 'brood',
     title: 'Brood',
-    description: 'Eggs hatch into larvae; fed larvae become new workers.',
+    description: 'Eggs become larvae; fed larvae pupate into new workers.',
     icon: Icons.egg,
   ),
   CollectionEntry(
@@ -51,7 +51,7 @@ const List<CollectionEntry> collectionEntries = [
   CollectionEntry(
     id: 'nursery',
     title: 'Nursery',
-    description: 'Holds one egg or larva per cell.',
+    description: 'Holds one egg, larva or pupa per cell.',
     icon: Icons.child_care,
   ),
   CollectionEntry(

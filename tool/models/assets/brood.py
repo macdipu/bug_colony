@@ -1,4 +1,4 @@
-"""Egg and larva (asset task A1.5).
+"""Egg, larva and pupa (asset task A1.5).
 
 Egg: pale oval, one root bone, still. Larva: plump three-segment grub
 that wiggles; the game swaps egg for larva when the stage changes.
@@ -46,4 +46,18 @@ def larva(material, name):
         }
 
     kit.Action(rig, "wiggle", 24).loop(wiggle)
+    return rig
+
+
+def pupa(material, name):
+    """Silk cocoon: longer and plumper than the egg so the two read apart
+    at nursery zoom, with the dark spot real ant cocoons show at the tail
+    end. Still, like the egg: a pupa does not move."""
+    p = kit.PartBuilder()
+    p.sphere("brood_white", "root", (0, 0, 0.06), (0.1, 0.058, 0.055), 10, 7)
+    p.sphere("ant_shell_light", "root", (-0.092, 0, 0.06), (0.018, 0.026, 0.024), 5, 4)
+    p.sphere("highlight", "root", (0.03, 0.02, 0.108), (0.026, 0.012, 0.007), 4, 3)
+    mesh = p.to_object(name, material)
+    rig = kit.build_armature(name, [("root", (0, 0, 0), (0, 0, 0.1), None)])
+    kit.bind(mesh, rig)
     return rig

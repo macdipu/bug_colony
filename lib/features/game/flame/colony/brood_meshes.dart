@@ -3,8 +3,8 @@ import 'package:bug_colony/features/game/flame/world/colony_palette.dart';
 import 'package:flame_3d/game.dart';
 import 'package:flame_3d/resources.dart';
 
-/// Primitive queen, egg and larva meshes until asset task A1 delivers the
-/// generated models. Shared by every instance.
+/// Primitive queen, egg, larva and pupa meshes until asset task A1
+/// delivers the generated models. Shared by every instance.
 class BroodMeshes {
   BroodMeshes._();
 
@@ -39,6 +39,17 @@ class BroodMeshes {
               segments: 8,
             ))
           .toSurface(ColonyPalette.matte(ColonyPalette.larva)),
+    );
+
+  /// Cocoon: a longer, plumper oval than the egg.
+  static final Mesh pupa = Mesh()
+    ..addSurface(
+      (Geometry()..addEllipsoid(
+            Vector3(0, 0.06, 0),
+            Vector3(0.1, 0.058, 0.055),
+            segments: 8,
+          ))
+          .toSurface(ColonyPalette.matte(ColonyPalette.pupa)),
     );
 
   /// The queen's swollen abdomen, added to a scaled-up worker body.

@@ -195,6 +195,18 @@
     "primitives": 1,
     "tris": 144
   },
+  "pupa": {
+    "animations": [],
+    "bones": 1,
+    "materials": 1,
+    "nodes": [
+      "pupa",
+      "pupa_rig",
+      "root"
+    ],
+    "primitives": 1,
+    "tris": 166
+  },
   "queen_ant": {
     "animations": [
       "idle",
