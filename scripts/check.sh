@@ -10,7 +10,7 @@ echo "== analyze app =="
 flutter analyze
 
 echo "== analyze engine =="
-bash scripts/dart.sh analyze packages/game_engine
+bash scripts/dart.sh analyze --fatal-infos packages/game_engine
 
 echo "== engine tests =="
 if find packages/game_engine/test -name '*_test.dart' | grep -q .; then
