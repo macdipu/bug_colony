@@ -42,6 +42,8 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Room dressing (M7.2, 2026-12-19): baked into one unskinned mesh like decor (RoomDressingBaker + parseStaticGlb), rebuilt only when a room finishes. Room GLBs must keep one primitive, no node transforms, shared palette material.
 - Portrait rims (A6.1, 2026-12-19): role-coloured rims from existing swatches; a rim near the panel's grey value gets a pale outer edge; thin-legged models get thinner rims. Menu cards are GamePanels; dark portraits sit on a light disc (`backed: true`). Widget tests find painted icons with `findGlyph`.
 - Briefing (2026-12-19): art comes from the level definition through `BriefingLine` (presentation only); Start and the time limit stay pinned outside the scroll.
+- Game screens (2026-12-19): `GameScaffold(title:, actions:)` with `GameBackButton`, no Material AppBar or BackButton. Portrait fallbacks are HudGlyphs only. When adding glyphs, widen the hud_icons and readability golden sheets.
+- Model AO (A0.3, 2026-12-19): flame_3d 0.3.2's shader ignores vertex colours, so AO is baked by moving occluded faces' UVs to a darker existing swatch (`palette.DARKER`). Rooms skip AO (blotchy). Kit tests (tool/models/test_kit.py) run before each model build.
 
 ## Open questions
 - Concept v2 (2026-12-05) recommends 10 levels; 15 are built and tested. Cut to 10 or keep 15? (Working assumption: keep 15.)

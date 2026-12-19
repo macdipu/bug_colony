@@ -111,7 +111,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [x] M6.3 Levels 11-15 Rocky Underground (3-1..3-5; environment art waits for A4)
 - [x] M6.4 Level test: engine bot plays each level JSON headless and proves it is winnable without ads/upgrades (test)
 - [x] M6.5 Audio: music loops x2, sfx set (generated in tool/sfx_gen; played through AudioService on flame_audio; cues from snapshot diffs)
-- [ ] M6.6 UI art pass: icons, buttons, panels (2D, generated). 2026-12-19: HUD, overlays, shop and settings use HudPanel, GameChip, GameSlider, GameIconButton and GameButton. Painted glyphs for stars, goal checks, hint bulb, close, lock and the 4 upgrades; Settings rows on a GamePanel with GameSwitch (ON/OFF label); Collection cards are GamePanels (2026-12-19). Left: app-bar back arrows, menu and How to play button icons, advice banner and build-message icons, supply-drop icon
+- [x] M6.6 UI art pass: icons, buttons, panels (2D, generated). 2026-12-19: HUD, overlays, shop and settings use HudPanel, GameChip, GameSlider, GameIconButton and GameButton. Painted glyphs for stars, goal checks, hint bulb, close, lock and the 4 upgrades; Settings rows on a GamePanel with GameSwitch (ON/OFF label); Collection cards are GamePanels (2026-12-19). Later the same day: GameScaffold(title, actions) with GameBackButton, painted glyphs on menu, How to play, advice, build message, supply drop, Sandbox and portrait fallbacks; no Material icons left on game screens. Seen on the emulator 2026-12-19
 
 ---
 
@@ -120,7 +120,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 - [ ] M7.1 Device matrix (3+ phones, 2+ aspect ratios), frame-time profiling, fix hot spots
 - [ ] M7.2 Asset budgets audit (tris, textures, draw calls), LOD or mesh merge where needed. Draw count now on the sandbox HUD. Hidden soldier and carried models were still drawn (zero scale) and overflowed flame_3d's 1 MB per-frame uniform buffer at 100 ants (blank scene); VisibilityGroup skips them: 12 ants 126 to 69 draws, 100 ants 251 draws at 36 fps on the emulator. Surface decor baked into one unskinned mesh (DecorBaker + parseStaticGlb): sandbox 12 ants 69 to 37 draws, 100 ants 251 to 207. Room dressing baked into one mesh (RoomDressingBaker, 2026-12-19): room draws N+1 to 1 (level 3-5 with six rooms 7 to 1). Real-device numbers left. 2026-12-12: the new overlay layers (water, seal, order, guard, crowd, mounds, fog) are each one merged mesh rebuilt only on change, so at most 7 extra draws on a level that uses them all
 - [ ] M7.3 Balancing pass on all 15 levels (data only). Re-run 2026-12-12 after M9.1 to M9.11 (hazards, fog, congestion, guards): all 15 won, 3 stars on 13, 2 stars on 2-2 (bonus 80/100 food) and 2-3 (bonus 1/2); 2-1 bonus food set to 12 so the hidden cache pays at default play (bot 14). Bot baseline 2026-12-05 (tool/play_level.dart): all 15 won; timed levels finish at 9-30% of the limit (1-3 60/360 s, 3-4 125/600 s); bot gets 2 stars on 2-2 (bonus 80/100 food) and 2-3 (bonus 1/2). Needs human playtest times before changing data
-- [ ] M7.4 Integration tests for main flows; bug fixing. integration_test/app_flow_test.dart: menu, level 1-1, pause/resume, win, back to levels on the real renderer (passes on the emulator in ~40 s; fails on any render exception). Second flow: spider level 1-5 won on default priorities (~100 s). Shop flow (buy Busy Hands, upgrade saved, win 1-1 with it, ~48 s) and settings flow (music and sfx off, 2x speed saved, no sound during the level, 1-1 won in 18 s at 2x) pass too. Left: run on a real device
+- [ ] M7.4 Integration tests for main flows; bug fixing. integration_test/app_flow_test.dart: menu, level 1-1, pause/resume, win, back to levels on the real renderer (passes on the emulator in ~40 s; fails on any render exception). Second flow: spider level 1-5 won on default priorities (~100 s). Shop flow (buy Busy Hands, upgrade saved, win 1-1 with it, ~48 s) and settings flow (music and sfx off, 2x speed saved, no sound during the level, 1-1 won in 18 s at 2x) pass too. Re-run 2026-12-19 after the art and UI pass: all 7 (5 flows + store shots) pass on the emulator. Left: run on a real device
 
 ---
 
@@ -128,7 +128,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
 **TODO**
 - [ ] M8.1 Ads (if kept): `AdsService` + fake, test ids only, rewarded opt-in, reward on completion callback. Interface, `NoAdsService` default, `FakeAdsService` and the supply-drop placement done; ad SDK integration waits on owner decision (MEMORY.md)
 - [x] M8.2 Signing from key.properties (not committed, debug-key fallback), R8 via Flutter defaults (no custom keep rules needed yet), versioning; steps in docs/release.md. Release APK 49.4 MB
-- [ ] M8.3 Privacy policy page, store listing text, screenshots, feature graphic. Drafts in docs/store/ (privacy_policy.md, listing.md) with owner placeholders; feature graphic rendered (assets/branding/feature_graphic.png); screenshots taken from the emulator 2026-12-12 in docs/store/screenshots (retake on a real phone)
+- [ ] M8.3 Privacy policy page, store listing text, screenshots, feature graphic. Drafts in docs/store/ (privacy_policy.md, listing.md) with owner placeholders; feature graphic rendered (assets/branding/feature_graphic.png); screenshots taken from the emulator 2026-12-12, retaken 2026-12-19 after the art pass, in docs/store/screenshots (retake on a real phone)
 - [ ] M8.4 Closed testing track, crash-free check, final fixes
 
 ---
@@ -190,10 +190,10 @@ Budgets (check in M1.7, tune in M7.2):
 | Environment prop | ≤ 600 | 0 | |
 
 ## A0: Asset pipeline (weeks 1-2, needed by M1.5)
-**DONE (2026-12-05)** (AO bake still open, see A0.3)
+**DONE (2026-12-05)** (AO bake and bevel done 2026-12-19)
 - [x] A0.1 Generator decided: scripted headless Blender (ADR-0003 accepted, 2026-12-05)
 - [x] A0.2 Install current Blender LTS on each asset machine; write the version to `tool/models/BLENDER_VERSION`; `build_all.py` refuses other versions
-- [x] A0.3 `tool/models/lib/kit.py`: clean scene, rigid parts (spheres, tapered limbs), palette UVs, armature, sockets, world-axis keyframing (open: bevel/subdivision helpers, AO bake)
+- [x] A0.3 `tool/models/lib/kit.py`: clean scene, rigid parts (spheres, tapered limbs), palette UVs, armature, sockets, world-axis keyframing (bevel via `limb(bevel=)` chamfer and AO baked as palette darkening (flame_3d ignores vertex colours) added 2026-12-19, kit tests in tool/models/test_kit.py run before each build; rooms skip AO)
 - [x] A0.4 Exporter wrapper: glTF binary, +Y up, apply modifiers, skins + animations (NLA tracks named `idle`, `walk`, ...), no cameras/lights
 - [x] A0.5 Palette texture (`assets/models/palette.png`, 256x256) + swatch names exported as JSON for code
 - [x] A0.6 Checker: after export, read each GLB, verify tris/bones/materials against budgets and required animation/socket names; fail on violation
