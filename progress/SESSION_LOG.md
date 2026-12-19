@@ -57,3 +57,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-19 14:22 · machine: chowdhury · branch: main@98f0e45
 - **Summary:** Review of the session's agent commits (4 dimensions, verified): fixed pupa hatch delay when fed late, TunnelTile.isOpen bits, chip screen-reader tap, double-read icon buttons, settings label taps. Owner answered M9.12: keep 15 levels, no Workshop. Emulator 640x360 dp check found menu, How to play and HUD overlap; fixed with a small-screen widget test. Perf harness: emulator 60 fps up to 60 ants, 54 fps at 100
 - **Next:** Real phones (M1.x, M7.1, M7.4, A6.1, A6.2); owner: storage cap M2.4, hazards and food source loss M4.7, ads M8.1, store details M8.3
+
+### 2026-12-19 15:51 · machine: chowdhury · branch: main@9de15d5
+- **Summary:** Owner decisions closed (no storage cap, current hazard list, no ads, no food source loss). Low-end AVD (Android 11, GLES, 592x360 dp): fixed Pulse crowding the build toolbar; flow helpers wait for tappable targets; all 6 flows pass, 58-60 fps, release cold start 621 ms
+- **Next:** Real phones only: M1.1, M1.8, M1.9 (AAB), M7.1, M7.4, A6.1, A6.2; store details for M8.3
