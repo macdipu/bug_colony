@@ -61,3 +61,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-19 15:51 · machine: chowdhury · branch: main@9de15d5
 - **Summary:** Owner decisions closed (no storage cap, current hazard list, no ads, no food source loss). Low-end AVD (Android 11, GLES, 592x360 dp): fixed Pulse crowding the build toolbar; flow helpers wait for tappable targets; all 6 flows pass, 58-60 fps, release cold start 621 ms
 - **Next:** Real phones only: M1.1, M1.8, M1.9 (AAB), M7.1, M7.4, A6.1, A6.2; store details for M8.3
+
+### 2026-12-19 16:24 · machine: chowdhury · branch: main@b3306bc
+- **Summary:** M8.3 store docs filled: Chowdhury Elab, contact email, privacy page docs/privacy.html for GitHub Pages; policy now mentions the on-device play log; APK confirmed to request no permissions
+- **Next:** Owner: push, turn on GitHub Pages (main, /docs); real phone for M1.x, M7.1, M7.4, A6.1, A6.2 and store screenshots
