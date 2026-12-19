@@ -1,3 +1,4 @@
+import 'package:bug_colony/app/ui/game_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opt-in rewarded-ad offer (M8.1). The label says up front that it plays
@@ -16,15 +17,13 @@ class SupplyDropButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
+    return GameButton(
       key: const Key('supply_drop_button'),
-      style: OutlinedButton.styleFrom(
-        backgroundColor: Colors.black54,
-        foregroundColor: Colors.white,
-      ),
+      small: true,
+      style: GameButtonStyle.wood,
       onPressed: onPressed,
-      icon: const Icon(Icons.ondemand_video),
-      label: Text('Watch ad: +$food food'),
+      icon: Icons.ondemand_video,
+      label: 'Watch ad: +$food food',
     );
   }
 }

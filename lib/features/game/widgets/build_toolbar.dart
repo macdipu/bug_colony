@@ -1,5 +1,7 @@
+import 'package:bug_colony/app/ui/game_chip.dart';
 import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/app/ui/hud_icon.dart';
+import 'package:bug_colony/app/ui/hud_panel.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/game/cubit/build_cubit.dart';
 import 'package:bug_colony/features/game/cubit/build_tool.dart';
@@ -69,47 +71,43 @@ class BuildToolbar extends StatelessWidget {
       children: [
         if (message != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: messageIsError ? Colors.red.shade900 : Colors.black87,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      messageIsError ? Icons.block : Icons.check_circle,
-                      size: 18,
-                      color: Colors.white,
+            padding: const EdgeInsets.only(bottom: 4),
+            child: HudPanel(
+              fill: messageIsError ? GameColors.berryDark : GameColors.panel,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    messageIsError ? Icons.block : Icons.check_circle,
+                    size: 18,
+                    color: messageIsError ? GameColors.cream : GameColors.leaf,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    message!,
+                    key: const Key('build_message'),
+                    style: const TextStyle(
+                      color: GameColors.cream,
+                      fontWeight: FontWeight.w600,
                     ),
-                    const SizedBox(width: 6),
-                    Text(
-                      message!,
-                      key: const Key('build_message'),
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
-        Card(
-          color: GameColors.hud,
+        HudPanel(
+          padding: EdgeInsets.zero,
           // Scrolls instead of overflowing on narrow phones; leaves room
           // for the pulse button and priority panel beside it.
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 380),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.fromLTRB(4, 4, 4, 5),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   for (final t in tools)
                     Tooltip(
@@ -120,20 +118,23 @@ class BuildToolbar extends StatelessWidget {
                           : '${label(t)}: ${cost(t.structure!)}',
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: ChoiceChip(
+                        child: GameChip(
                           key: Key('tool_${t.name}'),
                           // Rooms show their rendered portrait (A5.2).
-                          avatar: t.structure == null
-                              ? HudIcon(glyphs[t]!, size: 20)
+                          leading: t.structure == null
+                              ? HudIcon(glyphs[t]!, size: 22)
                               : Portrait(
                                   id: t.structure!.name,
                                   fallback: icons[t]!,
+                                  fallbackGlyph: t == BuildTool.nursery
+                                      ? HudGlyph.pupa
+                                      : null,
                                   size: 26,
                                   backed: true,
                                 ),
-                          label: Text(label(t)),
+                          label: label(t),
                           selected: t == tool,
-                          onSelected: (_) => onTool(t),
+                          onTap: () => onTool(t),
                         ),
                       ),
                     ),

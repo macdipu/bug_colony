@@ -1,3 +1,5 @@
+import 'package:bug_colony/app/ui/game_button.dart';
+import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/app/ui/game_panel.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,7 +77,7 @@ class ResultOverlay extends StatelessWidget {
                       Icon(
                         i < stars ? Icons.star : Icons.star_border,
                         size: 40,
-                        color: Colors.amber,
+                        color: GameColors.amber,
                       ),
                   ],
                 ),
@@ -85,21 +87,23 @@ class ResultOverlay extends StatelessWidget {
               Wrap(
                 spacing: 8,
                 children: [
-                  OutlinedButton(
+                  GameButton(
                     key: const Key('result_levels'),
+                    style: GameButtonStyle.wood,
                     onPressed: onLevels,
-                    child: const Text('Levels'),
+                    label: 'Levels',
                   ),
-                  OutlinedButton(
+                  GameButton(
                     key: const Key('result_retry'),
+                    style: won ? GameButtonStyle.wood : GameButtonStyle.go,
                     onPressed: onRetry,
-                    child: const Text('Retry'),
+                    label: 'Retry',
                   ),
                   if (won && onNext != null)
-                    FilledButton(
+                    GameButton(
                       key: const Key('result_next'),
                       onPressed: onNext,
-                      child: const Text('Next'),
+                      label: 'Next',
                     ),
                 ],
               ),

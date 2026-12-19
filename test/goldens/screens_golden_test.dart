@@ -4,10 +4,19 @@ library;
 import 'dart:io';
 
 import 'package:bug_colony/app/app.dart';
+import 'package:bug_colony/app/ui/game_icon_button.dart';
 import 'package:bug_colony/app/ui/game_theme.dart';
 import 'package:bug_colony/app/ui/garden_background.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/audio/audio_service.dart';
+import 'package:bug_colony/features/game/cubit/build_tool.dart';
 import 'package:bug_colony/features/game/widgets/briefing_card.dart';
+import 'package:bug_colony/features/game/widgets/build_toolbar.dart';
+import 'package:bug_colony/features/game/widgets/hint_banner.dart';
+import 'package:bug_colony/features/game/widgets/objectives_panel.dart';
+import 'package:bug_colony/features/game/widgets/priority_panel.dart';
+import 'package:bug_colony/features/game/widgets/pulse_button.dart';
+import 'package:bug_colony/features/game/widgets/resource_bar.dart';
 import 'package:bug_colony/features/game/widgets/result_overlay.dart';
 import 'package:bug_colony/features/levels/data/level_repository.dart';
 import 'package:bug_colony/features/menu/view/how_to_play_page.dart';
@@ -132,5 +141,98 @@ void main() {
       ),
     );
     await shot(t, 'result_lost');
+  });
+
+  testWidgets('hud', (t) async {
+    final level = _shipped().firstWhere((l) => l.id == '2-1');
+    await t.pumpWidget(
+      overlay(
+        SafeArea(
+          child: Stack(
+            children: [
+              Align(
+                alignment: Alignment.topLeft,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ObjectivesPanel(
+                        level: level,
+                        primary: const [],
+                        optional: const [],
+                        seconds: 75,
+                      ),
+                      const HintBanner(hints: ['Drag the Explore slider.']),
+                    ],
+                  ),
+                ),
+              ),
+              Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ResourceBar(
+                        inventory: Inventory.of(const {
+                          ResourceType.food: 14,
+                          ResourceType.wood: 3,
+                          ResourceType.amber: 1,
+                        }),
+                      ),
+                      const SizedBox(width: 4),
+                      GameIconButton(
+                        glyph: HudGlyph.pause,
+                        tooltip: 'Pause',
+                        onPressed: () {},
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Align(
+                alignment: Alignment.bottomLeft,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: BuildToolbar(
+                    tool: BuildTool.dig,
+                    onTool: (_) {},
+                    message: 'Dig order placed',
+                  ),
+                ),
+              ),
+              Align(
+                alignment: Alignment.bottomRight,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      PulseButton(
+                        cooldownSeconds: 0,
+                        boostSeconds: 0,
+                        foodCost: 3,
+                        onPressed: () {},
+                      ),
+                      const SizedBox(height: 6),
+                      PriorityPanel(
+                        priorities: Priorities.standard(),
+                        onChanged: (_, _) {},
+                        explore: true,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await shot(t, 'hud');
   });
 }

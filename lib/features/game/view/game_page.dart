@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:bug_colony/app/ui/game_button.dart';
+import 'package:bug_colony/app/ui/game_icon_button.dart';
 import 'package:bug_colony/app/ui/game_panel.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/ads/ads_service.dart';
 import 'package:bug_colony/features/ads/widgets/supply_drop_button.dart';
 import 'package:bug_colony/features/analytics/analytics_event.dart';
@@ -340,13 +343,14 @@ class _GameViewState extends State<GameView> {
                           builder: (context, s) =>
                               ResourceBar(inventory: s.snapshot.inventory),
                         ),
-                        IconButton.filledTonal(
+                        const SizedBox(width: 4),
+                        GameIconButton(
                           key: const Key('pause_button'),
+                          glyph: HudGlyph.pause,
                           tooltip: 'Pause',
                           onPressed: context
                               .read<SimulationCubit>()
                               .togglePause,
-                          icon: const Icon(Icons.pause),
                         ),
                       ],
                     ),
@@ -557,15 +561,16 @@ class _PauseOverlay extends StatelessWidget {
               Wrap(
                 spacing: 8,
                 children: [
-                  OutlinedButton(
+                  GameButton(
                     key: const Key('pause_levels'),
+                    style: GameButtonStyle.wood,
                     onPressed: onLevels,
-                    child: const Text('Levels'),
+                    label: 'Levels',
                   ),
-                  FilledButton(
+                  GameButton(
                     key: const Key('pause_resume'),
                     onPressed: cubit.togglePause,
-                    child: const Text('Resume'),
+                    label: 'Resume',
                   ),
                 ],
               ),

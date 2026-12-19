@@ -1,3 +1,4 @@
+import 'package:bug_colony/app/ui/game_button.dart';
 import 'package:bug_colony/app/ui/game_panel.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/levels/data/chapters.dart';
@@ -116,11 +117,11 @@ class BriefingCard extends StatelessWidget {
                         const SizedBox(height: 16),
                         Align(
                           alignment: Alignment.centerRight,
-                          child: FilledButton.icon(
+                          child: GameButton(
                             key: const Key('briefing_start'),
                             onPressed: onStart,
-                            icon: const Icon(Icons.play_arrow),
-                            label: const Text('Start'),
+                            icon: Icons.play_arrow_rounded,
+                            label: 'Start',
                           ),
                         ),
                       ],

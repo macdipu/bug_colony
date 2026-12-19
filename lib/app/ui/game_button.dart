@@ -21,18 +21,27 @@ class GameButton extends StatefulWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.leading,
     this.style = GameButtonStyle.go,
     this.big = false,
+    this.small = false,
     super.key,
   });
 
   final String label;
   final IconData? icon;
+
+  /// Widget shown before the label instead of [icon], e.g. a painted
+  /// HudIcon.
+  final Widget? leading;
   final VoidCallback? onPressed;
   final GameButtonStyle style;
 
   /// The menu's Play button: larger text and padding.
   final bool big;
+
+  /// HUD size: less padding and text, so it covers less of the colony.
+  final bool small;
 
   @override
   State<GameButton> createState() => _GameButtonState();
@@ -48,7 +57,11 @@ class _GameButtonState extends State<GameButton> {
     final edge = enabled ? widget.style.edge : GameColors.soilDeep;
     const depth = 5.0;
     final sink = _down ? depth - 1 : 0.0;
-    final fontSize = widget.big ? 26.0 : 16.0;
+    final fontSize = widget.big
+        ? 26.0
+        : widget.small
+        ? 14.0
+        : 16.0;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -88,6 +101,8 @@ class _GameButtonState extends State<GameButton> {
                 child: Padding(
                   padding: widget.big
                       ? const EdgeInsets.symmetric(horizontal: 40, vertical: 14)
+                      : widget.small
+                      ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6)
                       : const EdgeInsets.symmetric(
                           horizontal: 18,
                           vertical: 10,
@@ -95,7 +110,10 @@ class _GameButtonState extends State<GameButton> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (widget.icon != null) ...[
+                      if (widget.leading != null) ...[
+                        widget.leading!,
+                        const SizedBox(width: 6),
+                      ] else if (widget.icon != null) ...[
                         Icon(
                           widget.icon,
                           color: Colors.white,

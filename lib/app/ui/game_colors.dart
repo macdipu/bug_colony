@@ -32,4 +32,8 @@ abstract final class GameColors {
   static const Color cream = Color(0xFFFFF4DC);
   static const Color creamDim = Color(0xFFD8C7A6);
   static const Color locked = Color(0xFF7A6A58);
+
+  /// Light note paper for hints, with dark [ink] text on it.
+  static const Color parchment = Color(0xFFFBEBC4);
+  static const Color ink = Color(0xFF2A1A0E);
 }

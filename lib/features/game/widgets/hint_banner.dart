@@ -1,3 +1,5 @@
+import 'package:bug_colony/app/ui/game_colors.dart';
+import 'package:bug_colony/app/ui/hud_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Tutorial lines from the level file, one at a time; tap to advance.
@@ -22,16 +24,17 @@ class _HintBannerState extends State<HintBanner> {
       // were cut off (seen on the emulator).
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 300),
-        child: Card(
-          color: Colors.amber.shade100,
+        child: HudPanel(
+          fill: GameColors.parchment,
+          padding: EdgeInsets.zero,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             // Dark ink set explicitly: the app runs a dark theme, whose
             // light default text vanished on this pale card.
             child: IconTheme.merge(
-              data: const IconThemeData(color: Colors.black87),
+              data: const IconThemeData(color: GameColors.ink),
               child: DefaultTextStyle.merge(
-                style: const TextStyle(color: Colors.black87, fontSize: 12.5),
+                style: const TextStyle(color: GameColors.ink, fontSize: 12.5),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

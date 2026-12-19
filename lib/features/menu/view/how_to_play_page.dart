@@ -1,3 +1,5 @@
+import 'package:bug_colony/app/ui/game_button.dart';
+import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/app/ui/game_panel.dart';
 import 'package:bug_colony/app/ui/game_scaffold.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
@@ -127,10 +129,12 @@ class _HowToPlayPageState extends State<HowToPlayPage> {
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
               child: Row(
                 children: [
-                  TextButton(
+                  GameButton(
                     key: const Key('howto_skip'),
+                    style: GameButtonStyle.wood,
+                    small: true,
                     onPressed: widget.onDone,
-                    child: const Text('Skip'),
+                    label: 'Skip',
                   ),
                   const Spacer(),
                   for (var i = 0; i < HowToPlayPage.steps.length; i++)
@@ -139,12 +143,12 @@ class _HowToPlayPageState extends State<HowToPlayPage> {
                       child: CircleAvatar(
                         radius: 5,
                         backgroundColor: i == _index
-                            ? Colors.amber
-                            : Colors.white24,
+                            ? GameColors.amber
+                            : GameColors.woodDark,
                       ),
                     ),
                   const Spacer(),
-                  FilledButton(
+                  GameButton(
                     key: const Key('howto_next'),
                     onPressed: _last
                         ? widget.onDone
@@ -152,7 +156,7 @@ class _HowToPlayPageState extends State<HowToPlayPage> {
                             duration: const Duration(milliseconds: 250),
                             curve: Curves.easeOut,
                           ),
-                    child: Text(_last ? "Let's play" : 'Next'),
+                    label: _last ? "Let's play" : 'Next',
                   ),
                 ],
               ),

@@ -1,4 +1,5 @@
 import 'package:bug_colony/app/ui/game_colors.dart';
+import 'package:bug_colony/app/ui/hud_panel.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,37 +29,34 @@ class ObjectivesPanel extends StatelessWidget {
     final clock = limit == null
         ? _fmt(seconds)
         : '${_fmt((limit - seconds).clamp(0, limit.toDouble()))} left';
-    return Card(
-      color: GameColors.hud,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '${level.name} · $clock',
-              key: const Key('objectives_title'),
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
+    return HudPanel(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${level.name} · $clock',
+            key: const Key('objectives_title'),
+            style: const TextStyle(
+              color: GameColors.amber,
+              fontWeight: FontWeight.bold,
             ),
-            if (stage != null)
-              Text(
-                stage!.label,
-                key: const Key('colony_stage'),
-                style: const TextStyle(color: Colors.white60, fontSize: 11),
-              ),
-            for (final (i, o) in level.objectives.indexed)
-              _row(o.label, i < primary.length ? primary[i] : null),
-            for (final (i, o) in level.optional.indexed)
-              _row(
-                '${o.label} (bonus)',
-                i < optional.length ? optional[i] : null,
-              ),
-          ],
-        ),
+          ),
+          if (stage != null)
+            Text(
+              stage!.label,
+              key: const Key('colony_stage'),
+              style: const TextStyle(color: GameColors.creamDim, fontSize: 11),
+            ),
+          for (final (i, o) in level.objectives.indexed)
+            _row(o.label, i < primary.length ? primary[i] : null),
+          for (final (i, o) in level.optional.indexed)
+            _row(
+              '${o.label} (bonus)',
+              i < optional.length ? optional[i] : null,
+            ),
+        ],
       ),
     );
   }
@@ -76,12 +74,12 @@ class ObjectivesPanel extends StatelessWidget {
         Icon(
           done ? Icons.check_circle : Icons.radio_button_unchecked,
           size: 16,
-          color: done ? Colors.lightGreenAccent : Colors.white70,
+          color: done ? GameColors.leaf : GameColors.creamDim,
         ),
         const SizedBox(width: 6),
         Text(
           p == null ? label : '$label  ${p.current}/${p.target}',
-          style: const TextStyle(color: Colors.white),
+          style: const TextStyle(color: GameColors.cream),
         ),
       ],
     );

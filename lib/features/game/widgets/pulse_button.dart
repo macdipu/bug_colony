@@ -1,3 +1,5 @@
+import 'package:bug_colony/app/ui/game_button.dart';
+import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,14 +27,17 @@ class PulseButton extends StatelessWidget {
         : ready
         ? 'Pulse ($foodCost food)'
         : 'Pulse in ${cooldownSeconds}s';
-    return FilledButton.icon(
+    return GameButton(
       key: const Key('pulse_button'),
+      small: true,
+      style: GameButtonStyle.gold,
       onPressed: ready ? onPressed : null,
-      icon: HudIcon(
+      leading: HudIcon(
         boostSeconds > 0 ? HudGlyph.boost : HudGlyph.pulse,
         size: 22,
+        color: ready ? GameColors.cream : null,
       ),
-      label: Text(label),
+      label: label,
     );
   }
 }

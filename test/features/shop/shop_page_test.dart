@@ -1,4 +1,5 @@
 import 'package:bug_colony/app/app.dart';
+import 'package:bug_colony/app/ui/game_button.dart';
 import 'package:bug_colony/features/audio/audio_service.dart';
 import 'package:bug_colony/features/levels/data/level_repository.dart';
 import 'package:bug_colony/features/progress/data/blob_store.dart';
@@ -30,8 +31,8 @@ void main() {
     // 1 amber left: tier 1 of another upgrade is affordable, tier 2 not.
     await t.tap(find.byKey(const Key('buy_busyHands')));
     await t.pump();
-    final button = t.widget<FilledButton>(
-      find.ancestor(of: find.text('2'), matching: find.byType(FilledButton)),
+    final button = t.widget<GameButton>(
+      find.ancestor(of: find.text('2'), matching: find.byType(GameButton)),
     );
     expect(button.onPressed, isNull);
   });

@@ -1,0 +1,155 @@
+import 'package:bug_colony/app/ui/game_button.dart';
+import 'package:bug_colony/app/ui/game_chip.dart';
+import 'package:bug_colony/app/ui/game_icon_button.dart';
+import 'package:bug_colony/app/ui/game_slider.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
+import 'package:bug_colony/app/ui/hud_panel.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+Widget _wrap(Widget w) => MaterialApp(
+  home: Scaffold(body: Center(child: w)),
+);
+
+void main() {
+  testWidgets('every HUD glyph paints at HUD sizes', (t) async {
+    await t.pumpWidget(
+      _wrap(
+        HudPanel(
+          child: Wrap(
+            children: [
+              for (final g in HudGlyph.values) ...[
+                HudIcon(g, size: 18),
+                HudIcon(g, size: 40),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(HudIcon), findsNWidgets(HudGlyph.values.length * 2));
+    expect(t.takeException(), isNull);
+  });
+
+  test('glyph painter repaints only on a new glyph or colour', () {
+    final a = HudIconPainter(HudGlyph.pause, Colors.red);
+    expect(a.shouldRepaint(HudIconPainter(HudGlyph.pause, Colors.red)), false);
+    expect(a.shouldRepaint(HudIconPainter(HudGlyph.pupa, Colors.red)), true);
+    expect(a.shouldRepaint(HudIconPainter(HudGlyph.pause, Colors.blue)), true);
+  });
+
+  testWidgets('game chip reports taps and exposes its selection', (t) async {
+    final handle = t.ensureSemantics();
+    var taps = 0;
+    await t.pumpWidget(
+      _wrap(
+        GameChip(
+          key: const Key('chip'),
+          label: 'Dig',
+          selected: true,
+          leading: const HudIcon(HudGlyph.dig),
+          onTap: () => taps++,
+        ),
+      ),
+    );
+    await t.tap(find.byKey(const Key('chip')));
+    expect(taps, 1);
+    expect(
+      t.getSemantics(find.byKey(const Key('chip'))),
+      matchesSemantics(
+        label: 'Dig',
+        isButton: true,
+        isSelected: true,
+        hasSelectedState: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('selected chip sits lower than an unselected one', (t) async {
+    await t.pumpWidget(
+      _wrap(
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GameChip(
+              key: const Key('on'),
+              label: 'A',
+              selected: true,
+              onTap: () {},
+            ),
+            GameChip(
+              key: const Key('off'),
+              label: 'B',
+              selected: false,
+              onTap: () {},
+            ),
+          ],
+        ),
+      ),
+    );
+    final on = t.getTopLeft(find.text('A')).dy;
+    final off = t.getTopLeft(find.text('B')).dy;
+    expect(on, greaterThan(off));
+  });
+
+  testWidgets('game slider reports drags and draws the knob', (t) async {
+    double? value;
+    await t.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 200,
+          child: GameSlider(
+            key: const Key('slider'),
+            value: 20,
+            divisions: 20,
+            onChanged: (v) => value = v,
+          ),
+        ),
+      ),
+    );
+    await t.drag(find.byKey(const Key('slider')), const Offset(60, 0));
+    expect(value, greaterThan(20));
+    final theme = SliderTheme.of(t.element(find.byType(Slider)));
+    expect(theme.thumbShape, isA<KnobThumbShape>());
+    expect(theme.trackHeight, greaterThan(4));
+  });
+
+  testWidgets('icon button taps, and does nothing when disabled', (t) async {
+    var taps = 0;
+    Widget button({required bool on}) => _wrap(
+      GameIconButton(
+        key: const Key('pause'),
+        glyph: HudGlyph.pause,
+        tooltip: 'Pause',
+        onPressed: on ? () => taps++ : null,
+      ),
+    );
+    await t.pumpWidget(button(on: true));
+    expect(find.byTooltip('Pause'), findsOneWidget);
+    await t.tap(find.byKey(const Key('pause')));
+    expect(taps, 1);
+    await t.pumpWidget(button(on: false));
+    await t.tap(find.byKey(const Key('pause')));
+    expect(taps, 1);
+  });
+
+  testWidgets('game button shows a leading widget in place of an icon', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      _wrap(
+        GameButton(
+          label: '3',
+          small: true,
+          icon: Icons.star,
+          leading: const HudIcon(HudGlyph.amber),
+          onPressed: () {},
+        ),
+      ),
+    );
+    expect(find.byType(HudIcon), findsOneWidget);
+    expect(find.byIcon(Icons.star), findsNothing);
+  });
+}

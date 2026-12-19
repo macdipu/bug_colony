@@ -2,6 +2,7 @@ import 'package:bug_colony/app/ui/game_button.dart';
 import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/app/ui/game_panel.dart';
 import 'package:bug_colony/app/ui/garden_background.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/game/view/game_page.dart';
 import 'package:bug_colony/features/levels/data/chapters.dart';
 import 'package:bug_colony/features/levels/data/level_repository.dart';
@@ -141,15 +142,17 @@ class _TopBar extends StatelessWidget {
             builder: (context, p) => Row(
               children: [
                 _Counter(
-                  icon: Icons.star_rounded,
-                  color: GameColors.amber,
+                  icon: const Icon(
+                    Icons.star_rounded,
+                    color: GameColors.amber,
+                    size: 22,
+                  ),
                   text: ' ${p.totalStars}',
                   textKey: const Key('total_stars'),
                 ),
                 const SizedBox(width: 8),
                 _Counter(
-                  icon: Icons.diamond,
-                  color: Colors.orangeAccent,
+                  icon: const HudIcon(HudGlyph.amber, size: 22),
                   text: ' ${p.amber}',
                   textKey: const Key('amber'),
                 ),
@@ -166,13 +169,11 @@ class _TopBar extends StatelessWidget {
 class _Counter extends StatelessWidget {
   const _Counter({
     required this.icon,
-    required this.color,
     required this.text,
     required this.textKey,
   });
 
-  final IconData icon;
-  final Color color;
+  final Widget icon;
   final String text;
   final Key textKey;
 
@@ -188,7 +189,7 @@ class _Counter extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         child: Row(
           children: [
-            Icon(icon, color: color, size: 22),
+            icon,
             Text(
               text,
               key: textKey,
