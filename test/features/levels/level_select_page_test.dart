@@ -1,4 +1,5 @@
 import 'package:bug_colony/app/app.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/analytics/analytics_event.dart';
 import 'package:bug_colony/features/analytics/analytics_service.dart';
 import 'package:bug_colony/features/audio/audio_service.dart';
@@ -10,6 +11,8 @@ import 'package:bug_colony/features/progress/data/blob_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../helpers/find_glyph.dart';
 
 LevelDefinition _level(String id, String name, {int chapter = 1}) =>
     LevelDefinition.fromJson({
@@ -44,7 +47,7 @@ void main() {
     await t.tap(find.byKey(const Key('howto_skip')));
     await t.pumpAndSettle();
     expect(find.text('First Crumbs'), findsOneWidget);
-    expect(find.byIcon(Icons.lock), findsNWidgets(2));
+    expect(findGlyph(HudGlyph.lock), findsNWidgets(2));
     expect(find.byKey(const Key('level_sandbox')), findsOneWidget);
     expect(find.text('Chapter 1 · Backyard'), findsOneWidget);
   });
@@ -64,7 +67,7 @@ void main() {
     await t.pump();
     await t.tap(find.byKey(const Key('menu_play')));
     await t.pumpAndSettle();
-    expect(find.byIcon(Icons.lock), findsOneWidget);
+    expect(findGlyph(HudGlyph.lock), findsOneWidget);
     expect(t.widget<Text>(find.byKey(const Key('total_stars'))).data, ' 2');
     expect(t.widget<Text>(find.byKey(const Key('amber'))).data, ' 3');
   });
@@ -141,7 +144,7 @@ void mapArtMain() {
     // Stars and the open level stay on top of the art.
     expect(find.text('First Crumbs'), findsOneWidget);
     expect(find.text('Second'), findsOneWidget);
-    expect(find.byIcon(Icons.star_rounded), findsWidgets);
+    expect(findGlyph(HudGlyph.star), findsWidgets);
     // Scroll down: chapter 3's rock map is there, locked.
     await t.scrollUntilVisible(
       find.byKey(const Key('chapter_map_3')),

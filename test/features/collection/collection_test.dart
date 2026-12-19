@@ -70,5 +70,7 @@ void main() {
     expect(find.text('Worker Ant'), findsOneWidget);
     expect(find.text('Nursery'), findsOneWidget);
     expect(find.text('???'), findsNWidgets(5));
+    // Game panels, not stock Material cards (M6.6).
+    expect(find.byType(Card), findsNothing);
   });
 }

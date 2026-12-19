@@ -1,3 +1,4 @@
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/game/widgets/advice_banner.dart';
 import 'package:bug_colony/features/game/widgets/briefing_card.dart';
 import 'package:bug_colony/features/game/widgets/hint_banner.dart';
@@ -7,6 +8,8 @@ import 'package:bug_colony/features/levels/data/chapters.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/find_glyph.dart';
 
 Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
 
@@ -43,7 +46,8 @@ void main() {
     expect(find.text('Crumbs · 1:14 left'), findsOneWidget);
     expect(find.text('Collect 10 food  4/10'), findsOneWidget);
     expect(find.text('Survive 30s (bonus)  30/30'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(findGlyph(HudGlyph.check), findsOneWidget);
+    expect(findGlyph(HudGlyph.todo), findsOneWidget);
   });
 
   testWidgets('the nest stage shows under the title', (t) async {
@@ -105,7 +109,8 @@ void main() {
       ),
     );
     expect(find.text('2 of 3 stars'), findsOneWidget);
-    expect(find.byIcon(Icons.star), findsNWidgets(2));
+    expect(findGlyph(HudGlyph.star), findsNWidgets(2));
+    expect(findGlyph(HudGlyph.starEmpty), findsOneWidget);
     await t.tap(find.byKey(const Key('result_next')));
     await t.tap(find.byKey(const Key('result_retry')));
     await t.tap(find.byKey(const Key('result_levels')));

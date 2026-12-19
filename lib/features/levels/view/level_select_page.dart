@@ -143,11 +143,7 @@ class _TopBar extends StatelessWidget {
             builder: (context, p) => Row(
               children: [
                 _Counter(
-                  icon: const Icon(
-                    Icons.star_rounded,
-                    color: GameColors.amber,
-                    size: 22,
-                  ),
+                  icon: const HudIcon(HudGlyph.star, size: 22),
                   text: ' ${p.totalStars}',
                   textKey: const Key('total_stars'),
                 ),
@@ -371,7 +367,7 @@ class _LevelNode extends StatelessWidget {
               ),
               child: Center(
                 child: locked
-                    ? const Icon(Icons.lock, color: GameColors.cream, size: 26)
+                    ? const HudIcon(HudGlyph.lock, size: 28)
                     : Text(
                         level.id,
                         style: const TextStyle(
@@ -399,10 +395,8 @@ class _LevelNode extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         for (var i = 0; i < 3; i++)
-                          Icon(
-                            i < stars
-                                ? Icons.star_rounded
-                                : Icons.star_outline_rounded,
+                          HudIcon(
+                            i < stars ? HudGlyph.star : HudGlyph.starEmpty,
                             size: 16,
                             color: i < stars
                                 ? GameColors.amber

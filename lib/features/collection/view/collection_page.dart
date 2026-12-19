@@ -1,3 +1,5 @@
+import 'package:bug_colony/app/ui/game_colors.dart';
+import 'package:bug_colony/app/ui/game_panel.dart';
 import 'package:bug_colony/app/ui/game_scaffold.dart';
 import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/collection/data/collection_entry.dart';
@@ -52,44 +54,92 @@ class _CollectionPageState extends State<CollectionPage> {
   }
 }
 
+/// One entry on a wooden panel (ADR-0004). Met entries show the portrait
+/// on a light disc, since soldier and spider art is dark on the dark panel
+/// (A6.1); unmet ones show an empty socket with a question mark.
 class _Card extends StatelessWidget {
   const _Card({required this.entry, required this.met});
 
   final CollectionEntry entry;
   final bool met;
 
+  static const double _art = 44;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    return Card(
+    return GamePanel(
       key: Key('collection_${entry.id}'),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                if (met)
-                  Portrait(
-                    id: entry.id,
-                    fallback: entry.icon,
-                    fallbackGlyph: entry.id == 'brood' ? HudGlyph.pupa : null,
-                  )
-                else
-                  const Icon(Icons.help_outline, size: 40),
-                const SizedBox(width: 8),
-                Text(met ? entry.title : '???', style: theme.titleMedium),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Expanded(
-              child: Text(
-                met ? entry.description : 'Keep playing to meet it.',
-                style: theme.bodySmall,
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (met)
+                Portrait(
+                  id: entry.id,
+                  fallback: entry.icon,
+                  fallbackGlyph: entry.id == 'brood' ? HudGlyph.pupa : null,
+                  size: _art,
+                  backed: true,
+                )
+              else
+                const _UnknownSocket(size: _art),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  met ? entry.title : '???',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: met ? GameColors.amber : GameColors.creamDim,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Expanded(
+            child: Text(
+              met ? entry.description : 'Keep playing to meet it.',
+              overflow: TextOverflow.fade,
+              style: TextStyle(
+                color: met ? GameColors.cream : GameColors.creamDim,
+                fontSize: 12.5,
+                height: 1.25,
               ),
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UnknownSocket extends StatelessWidget {
+  const _UnknownSocket({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: GameColors.soilDeepest,
+        border: Border.all(color: GameColors.woodDark, width: 3),
+      ),
+      child: const Text(
+        '?',
+        style: TextStyle(
+          color: GameColors.creamDim,
+          fontSize: 22,
+          fontWeight: FontWeight.w900,
         ),
       ),
     );

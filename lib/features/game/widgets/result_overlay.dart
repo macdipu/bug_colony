@@ -1,6 +1,7 @@
 import 'package:bug_colony/app/ui/game_button.dart';
 import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/app/ui/game_panel.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,10 +75,15 @@ class ResultOverlay extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     for (var i = 0; i < 3; i++)
-                      Icon(
-                        i < stars ? Icons.star : Icons.star_border,
-                        size: 40,
-                        color: GameColors.amber,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: HudIcon(
+                          i < stars ? HudGlyph.star : HudGlyph.starEmpty,
+                          size: 44,
+                          color: i < stars
+                              ? GameColors.amber
+                              : GameColors.creamDim,
+                        ),
                       ),
                   ],
                 ),

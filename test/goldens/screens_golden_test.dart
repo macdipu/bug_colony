@@ -235,4 +235,57 @@ void main() {
     );
     await shot(t, 'hud');
   });
+
+  Future<void> openFromMenu(
+    WidgetTester t,
+    String key, {
+    BlobStore? from,
+  }) async {
+    await t.pumpWidget(
+      App(
+        store: from ?? store,
+        levels: FakeLevelRepository(_shipped()),
+        audio: FakeAudioService(),
+      ),
+    );
+    await _settle(t);
+    await t.tap(find.byKey(Key(key)));
+    await t.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets('shop', (t) async {
+    await openFromMenu(
+      t,
+      'menu_shop',
+      from: MemoryBlobStore()
+        ..blobs['progress'] =
+            '{"version":1,"amber":4,"upgrades":{"strongJaws":3,"busyHands":1}}'
+        ..blobs['settings'] = '{"howToSeen":true}',
+    );
+    await shot(t, 'shop');
+  });
+
+  testWidgets('settings', (t) async {
+    await openFromMenu(t, 'menu_settings');
+    await shot(t, 'settings');
+  });
+
+  testWidgets('collection', (t) async {
+    await openFromMenu(t, 'menu_collection');
+    await shot(t, 'collection');
+  });
+
+  testWidgets('result won', (t) async {
+    await t.pumpWidget(
+      overlay(
+        ResultOverlay(
+          outcome: const LevelWon(stars: 2, seconds: 50),
+          onRetry: () {},
+          onLevels: () {},
+          onNext: () {},
+        ),
+      ),
+    );
+    await shot(t, 'result_won');
+  });
 }

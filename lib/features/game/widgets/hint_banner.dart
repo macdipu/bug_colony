@@ -1,4 +1,5 @@
 import 'package:bug_colony/app/ui/game_colors.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/app/ui/hud_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,7 +39,7 @@ class _HintBannerState extends State<HintBanner> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.lightbulb, size: 18),
+                    const HudIcon(HudGlyph.bulb, size: 20),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
@@ -47,7 +48,11 @@ class _HintBannerState extends State<HintBanner> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(Icons.close, size: 16),
+                    const HudIcon(
+                      HudGlyph.close,
+                      size: 16,
+                      color: GameColors.creamDim,
+                    ),
                   ],
                 ),
               ),

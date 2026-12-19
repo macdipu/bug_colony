@@ -1,4 +1,5 @@
 import 'package:bug_colony/app/ui/game_colors.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/app/ui/hud_panel.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,8 +72,8 @@ class ObjectivesPanel extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          done ? Icons.check_circle : Icons.radio_button_unchecked,
+        HudIcon(
+          done ? HudGlyph.check : HudGlyph.todo,
           size: 16,
           color: done ? GameColors.leaf : GameColors.creamDim,
         ),

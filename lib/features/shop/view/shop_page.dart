@@ -15,11 +15,11 @@ import 'package:material_ui/material_ui.dart';
 class ShopPage extends StatelessWidget {
   const ShopPage({super.key});
 
-  static const Map<Upgrade, IconData> icons = {
-    Upgrade.strongJaws: Icons.fitness_center,
-    Upgrade.busyHands: Icons.speed,
-    Upgrade.biggerColony: Icons.groups,
-    Upgrade.sharpMandibles: Icons.shield,
+  static const Map<Upgrade, HudGlyph> icons = {
+    Upgrade.strongJaws: HudGlyph.jaws,
+    Upgrade.busyHands: HudGlyph.hurry,
+    Upgrade.biggerColony: HudGlyph.colony,
+    Upgrade.sharpMandibles: HudGlyph.mandibles,
   };
 
   @override
@@ -65,7 +65,7 @@ class ShopPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
           children: [
-            Icon(icons[u], color: GameColors.amber, size: 28),
+            HudIcon(icons[u]!, size: 32),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -91,12 +91,8 @@ class ShopPage extends StatelessWidget {
                       const SizedBox(width: 8),
                       for (var i = 0; i < Upgrade.maxTier; i++)
                         Padding(
-                          padding: const EdgeInsets.only(right: 2),
-                          child: Icon(
-                            i < tier ? Icons.circle : Icons.circle_outlined,
-                            size: 10,
-                            color: GameColors.leaf,
-                          ),
+                          padding: const EdgeInsets.only(right: 3),
+                          child: _TierPip(filled: i < tier),
                         ),
                     ],
                   ),
@@ -124,6 +120,30 @@ class ShopPage extends StatelessWidget {
                 label: '$cost',
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One bought tier: a leaf-green seed when owned, an empty socket when not,
+/// so the count reads by shape as well as colour.
+class _TierPip extends StatelessWidget {
+  const _TierPip({required this.filled});
+
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 10,
+      height: 10,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: filled ? GameColors.leaf : GameColors.soilDeepest,
+        border: Border.all(
+          color: filled ? GameColors.leafDark : GameColors.woodDark,
+          width: 1.5,
         ),
       ),
     );

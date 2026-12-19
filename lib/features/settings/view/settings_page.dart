@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:bug_colony/app/ui/game_button.dart';
 import 'package:bug_colony/app/ui/game_chip.dart';
+import 'package:bug_colony/app/ui/game_colors.dart';
 import 'package:bug_colony/app/ui/game_panel.dart';
 import 'package:bug_colony/app/ui/game_scaffold.dart';
+import 'package:bug_colony/app/ui/game_switch.dart';
 import 'package:bug_colony/features/analytics/analytics_service.dart';
 import 'package:bug_colony/features/settings/cubit/settings_cubit.dart';
 import 'package:bug_colony/features/settings/data/game_settings.dart';
@@ -10,6 +13,8 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Sound, vibration and speed (M5.6), drawn as rows on a wooden panel
+/// (ADR-0004) with game toggles instead of Material list tiles.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
@@ -21,63 +26,84 @@ class SettingsPage extends StatelessWidget {
         builder: (context, s) {
           void set(GameSettings next) =>
               unawaited(context.read<SettingsCubit>().update(next));
+          Widget toggle(
+            String key,
+            String label,
+            bool value,
+            GameSettings Function(bool) next,
+          ) => _SettingRow(
+            label: label,
+            control: GameSwitch(
+              key: Key(key),
+              label: label,
+              value: value,
+              onChanged: (v) => set(next(v)),
+            ),
+          );
           return ListView(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
             children: [
               GamePanel(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                // List tiles paint their ink on the nearest Material; the
-                // panel's fill would hide it otherwise.
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: Column(
-                    children: [
-                      SwitchListTile(
-                        key: const Key('settings_music'),
-                        title: const Text('Music'),
-                        value: s.music,
-                        onChanged: (v) => set(s.copyWith(music: v)),
-                      ),
-                      SwitchListTile(
-                        key: const Key('settings_sfx'),
-                        title: const Text('Sound effects'),
-                        value: s.sfx,
-                        onChanged: (v) => set(s.copyWith(sfx: v)),
-                      ),
-                      SwitchListTile(
-                        key: const Key('settings_vibration'),
-                        title: const Text('Vibration'),
-                        value: s.vibration,
-                        onChanged: (v) => set(s.copyWith(vibration: v)),
-                      ),
-                      ListTile(
-                        title: const Text('Game speed'),
-                        trailing: Row(
-                          key: const Key('settings_speed'),
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (final v in GameSettings.speeds)
-                              Padding(
-                                padding: const EdgeInsets.only(left: 4),
-                                child: GameChip(
-                                  label: '${_fmt(v)}x',
-                                  selected: s.speed == v,
-                                  onTap: () => set(s.copyWith(speed: v)),
-                                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
+                child: Column(
+                  children: [
+                    toggle(
+                      'settings_music',
+                      'Music',
+                      s.music,
+                      (v) => s.copyWith(music: v),
+                    ),
+                    const _Groove(),
+                    toggle(
+                      'settings_sfx',
+                      'Sound effects',
+                      s.sfx,
+                      (v) => s.copyWith(sfx: v),
+                    ),
+                    const _Groove(),
+                    toggle(
+                      'settings_vibration',
+                      'Vibration',
+                      s.vibration,
+                      (v) => s.copyWith(vibration: v),
+                    ),
+                    const _Groove(),
+                    _SettingRow(
+                      label: 'Game speed',
+                      control: Row(
+                        key: const Key('settings_speed'),
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final v in GameSettings.speeds)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 4),
+                              child: GameChip(
+                                label: '${_fmt(v)}x',
+                                selected: s.speed == v,
+                                onTap: () => set(s.copyWith(speed: v)),
                               ),
-                          ],
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (kDebugMode) ...[
+                      const _Groove(),
+                      _SettingRow(
+                        label: 'Playtest data (debug)',
+                        note: 'Stays on this device',
+                        control: GameButton(
+                          key: const Key('settings_playtest'),
+                          small: true,
+                          style: GameButtonStyle.wood,
+                          label: 'Show',
+                          onPressed: () => unawaited(_showExport(context)),
                         ),
                       ),
-                      if (kDebugMode)
-                        ListTile(
-                          key: const Key('settings_playtest'),
-                          title: const Text('Playtest data (debug)'),
-                          subtitle: const Text('Stays on this device'),
-                          trailing: const Icon(Icons.analytics_outlined),
-                          onTap: () => unawaited(_showExport(context)),
-                        ),
                     ],
-                  ),
+                  ],
                 ),
               ),
             ],
@@ -109,4 +135,72 @@ class SettingsPage extends StatelessWidget {
 
   static String _fmt(double v) =>
       v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+}
+
+/// One setting: cream label on the left, its control on the right.
+class _SettingRow extends StatelessWidget {
+  const _SettingRow({required this.label, required this.control, this.note});
+
+  final String label;
+  final String? note;
+  final Widget control;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: GameColors.cream,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (note case final n?)
+                  Text(
+                    n,
+                    style: const TextStyle(
+                      color: GameColors.creamDim,
+                      fontSize: 12,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          control,
+        ],
+      ),
+    );
+  }
+}
+
+/// Carved line between rows: a dark cut with a light lip under it.
+class _Groove extends StatelessWidget {
+  const _Groove();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      children: [
+        SizedBox(
+          height: 2,
+          width: double.infinity,
+          child: ColoredBox(color: GameColors.woodDark),
+        ),
+        SizedBox(
+          height: 1,
+          width: double.infinity,
+          child: ColoredBox(color: Color(0x33D39A5C)),
+        ),
+      ],
+    );
+  }
 }

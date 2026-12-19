@@ -2,9 +2,12 @@ import 'package:bug_colony/app/ui/game_button.dart';
 import 'package:bug_colony/app/ui/game_chip.dart';
 import 'package:bug_colony/app/ui/game_icon_button.dart';
 import 'package:bug_colony/app/ui/game_slider.dart';
+import 'package:bug_colony/app/ui/game_switch.dart';
 import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/app/ui/hud_panel.dart';
+import 'package:bug_colony/features/shop/view/shop_page.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _wrap(Widget w) => MaterialApp(
@@ -151,5 +154,50 @@ void main() {
     );
     expect(find.byType(HudIcon), findsOneWidget);
     expect(find.byIcon(Icons.star), findsNothing);
+  });
+
+  testWidgets('game switch flips, says ON or OFF, and can be disabled', (
+    t,
+  ) async {
+    final handle = t.ensureSemantics();
+    final changes = <bool>[];
+    Widget sw({required bool value, bool enabled = true}) => _wrap(
+      GameSwitch(
+        key: const Key('sw'),
+        label: 'Music',
+        value: value,
+        onChanged: enabled ? changes.add : null,
+      ),
+    );
+    await t.pumpWidget(sw(value: true));
+    expect(find.text('ON'), findsOneWidget);
+    expect(
+      t.getSemantics(find.byKey(const Key('sw'))),
+      matchesSemantics(
+        label: 'Music',
+        hasToggledState: true,
+        isToggled: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasTapAction: true,
+      ),
+    );
+    await t.tap(find.byKey(const Key('sw')));
+    expect(changes, [false]);
+    await t.pumpWidget(sw(value: false));
+    await t.pumpAndSettle();
+    expect(find.text('OFF'), findsOneWidget);
+    await t.tap(find.byKey(const Key('sw')));
+    expect(changes, [false, true]);
+    await t.pumpWidget(sw(value: false, enabled: false));
+    await t.tap(find.byKey(const Key('sw')));
+    expect(changes, [false, true]);
+    handle.dispose();
+  });
+
+  test('every upgrade has its own glyph, none the defend shield', () {
+    expect(ShopPage.icons.keys.toSet(), Upgrade.values.toSet());
+    expect(ShopPage.icons.values.toSet(), hasLength(Upgrade.values.length));
+    expect(ShopPage.icons.values, isNot(contains(HudGlyph.defend)));
   });
 }
