@@ -52,7 +52,13 @@ void main() {
 
     await t.tap(find.byKey(const Key('menu_play')));
     final card = find.byKey(const Key('level_2-3'));
-    await pumpUntil(t, card);
+    await pumpUntil(t, find.byKey(const Key('level_1-1')));
+    // The list builds lazily: on a short phone chapter 2 is not built yet.
+    await t.scrollUntilVisible(
+      card,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await t.ensureVisible(card);
     await shot(t, '2_levels');
 
