@@ -13,7 +13,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Pumps real frames until [finder] shows or [timeout] passes.
+/// Pumps real frames until [finder] shows and can take a tap, or [timeout]
+/// passes. Waiting for hit-testable (not just built) matters on slow
+/// devices: a page still sliding in is built but its buttons are off-screen
+/// (seen on a low-end Android 11 AVD).
 Future<void> pumpUntil(
   WidgetTester t,
   Finder finder, {
@@ -22,19 +25,46 @@ Future<void> pumpUntil(
   final end = DateTime.now().add(timeout);
   while (DateTime.now().isBefore(end)) {
     await t.pump(const Duration(milliseconds: 100));
-    if (finder.evaluate().isNotEmpty) return;
+    if (finder.hitTestable().evaluate().isNotEmpty) return;
   }
   throw TestFailure('Timed out waiting for $finder');
+}
+
+/// Scrolls the level list to [id] and taps it. The list builds lazily, so
+/// on a short screen later chapters are not built until scrolled to.
+Future<void> openLevel(WidgetTester t, String id) async {
+  await pumpUntil(t, find.byKey(const Key('level_1-1')));
+  final card = find.byKey(Key('level_$id'));
+  await t.scrollUntilVisible(
+    card,
+    200,
+    // The vertical level list; a leaving How to play page is a sideways one.
+    scrollable: find
+        .byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        )
+        .first,
+  );
+  await t.ensureVisible(card);
+  await pumpUntil(t, card);
+  await t.tap(card);
 }
 
 /// Taps Play and skips How to play, which a fresh save shows first.
 Future<void> tapPlay(WidgetTester t) async {
   await t.tap(find.byKey(const Key('menu_play')));
-  await t.pump(const Duration(milliseconds: 500));
   final skip = find.byKey(const Key('howto_skip'));
-  if (skip.evaluate().isNotEmpty) {
+  // Either How to play or the level list comes up; wait for whichever.
+  await pumpUntil(
+    t,
+    find.byWidgetPredicate((w) {
+      final key = w.key;
+      return key == const Key('howto_skip') || key == const Key('level_1-1');
+    }),
+  );
+  if (skip.hitTestable().evaluate().isNotEmpty) {
     await t.tap(skip);
-    await t.pump(const Duration(milliseconds: 500));
+    await pumpUntil(t, find.byKey(const Key('level_1-1')));
   }
 }
 
@@ -88,11 +118,7 @@ void main() {
     await t.pumpWidget(App(store: store, audio: FakeAudioService()));
     await pumpUntil(t, find.byKey(const Key('menu_play')));
     await tapPlay(t);
-    final card = find.byKey(const Key('level_1-5'));
-    await pumpUntil(t, card);
-    await t.ensureVisible(card);
-    await t.pump(const Duration(milliseconds: 300));
-    await t.tap(card);
+    await openLevel(t, '1-5');
     await pumpUntil(t, find.byKey(const Key('briefing_start')));
     await t.tap(find.byKey(const Key('briefing_start')));
 
@@ -191,11 +217,7 @@ void main() {
     await t.pumpWidget(App(store: store, audio: FakeAudioService()));
     await pumpUntil(t, find.byKey(const Key('menu_play')));
     await tapPlay(t);
-    final card = find.byKey(const Key('level_2-3'));
-    await pumpUntil(t, card);
-    await t.ensureVisible(card);
-    await t.pump(const Duration(milliseconds: 300));
-    await t.tap(card);
+    await openLevel(t, '2-3');
     await pumpUntil(t, find.byKey(const Key('briefing_start')));
     await t.tap(find.byKey(const Key('briefing_start')));
     await pumpUntil(t, find.byKey(const Key('tool_seal')));
@@ -227,11 +249,7 @@ void main() {
     await t.pumpWidget(App(store: store, audio: FakeAudioService()));
     await pumpUntil(t, find.byKey(const Key('menu_play')));
     await tapPlay(t);
-    final card = find.byKey(const Key('level_2-1'));
-    await pumpUntil(t, card);
-    await t.ensureVisible(card);
-    await t.pump(const Duration(milliseconds: 300));
-    await t.tap(card);
+    await openLevel(t, '2-1');
     await pumpUntil(t, find.byKey(const Key('briefing_start')));
     await t.tap(find.byKey(const Key('briefing_start')));
     await pumpUntil(t, find.byKey(const Key('priority_explore')));

@@ -35,9 +35,13 @@ List<LevelDefinition> _shipped() => [
 /// system bars. Any overflow fails the test through the framework error.
 void _smallPhone(WidgetTester t) {
   t.view
-    ..physicalSize = const Size(1280, 720)
+    // On Android 11 and older the 3-button bar takes 48 dp beside the app
+    // in landscape, so a 640x360 phone gives the app 592x360 (seen on a
+    // Nexus 5 AVD), less the status bar.
+    ..physicalSize = const Size(1184, 720)
     ..devicePixelRatio = 2
-    ..padding = const FakeViewPadding(top: 48, bottom: 48);
+    ..padding = const FakeViewPadding(top: 48)
+    ..viewPadding = const FakeViewPadding(top: 48);
   addTearDown(t.view.reset);
 }
 

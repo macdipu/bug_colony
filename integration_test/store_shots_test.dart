@@ -57,7 +57,12 @@ void main() {
     await t.scrollUntilVisible(
       card,
       200,
-      scrollable: find.byType(Scrollable).first,
+      // The vertical level list; a leaving How to play page is a sideways one.
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
     );
     await t.ensureVisible(card);
     await shot(t, '2_levels');

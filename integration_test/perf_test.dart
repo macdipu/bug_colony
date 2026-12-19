@@ -35,7 +35,12 @@ void main() {
     await t.scrollUntilVisible(
       sandbox,
       300,
-      scrollable: find.byType(Scrollable).first,
+      // The vertical level list; a leaving How to play page is a sideways one.
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
     );
     await t.tap(sandbox);
     await live(t, 6);
