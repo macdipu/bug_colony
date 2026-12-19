@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/collection/data/collection_entry.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/game/widgets/priority_panel.dart';
@@ -28,5 +29,21 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.byIcon(Icons.bug_report), findsOneWidget);
+  });
+
+  testWidgets('a painted fallback wins over the Material icon', (t) async {
+    await t.pumpWidget(
+      const MaterialApp(
+        home: Portrait(
+          id: 'no_such_thing',
+          fallback: Icons.egg,
+          fallbackGlyph: HudGlyph.pupa,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.egg), findsNothing);
+    final icon = t.widget<HudIcon>(find.byType(HudIcon));
+    expect(icon.glyph, HudGlyph.pupa);
   });
 }

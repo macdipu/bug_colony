@@ -1,4 +1,5 @@
 import 'package:bug_colony/app/ui/game_scaffold.dart';
+import 'package:bug_colony/app/ui/hud_icon.dart';
 import 'package:bug_colony/features/collection/data/collection_entry.dart';
 import 'package:bug_colony/features/collection/widgets/portrait.dart';
 import 'package:bug_colony/features/levels/data/level_repository.dart';
@@ -70,7 +71,11 @@ class _Card extends StatelessWidget {
             Row(
               children: [
                 if (met)
-                  Portrait(id: entry.id, fallback: entry.icon)
+                  Portrait(
+                    id: entry.id,
+                    fallback: entry.icon,
+                    fallbackGlyph: entry.id == 'brood' ? HudGlyph.pupa : null,
+                  )
                 else
                   const Icon(Icons.help_outline, size: 40),
                 const SizedBox(width: 8),

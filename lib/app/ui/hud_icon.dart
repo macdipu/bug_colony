@@ -6,7 +6,19 @@ import 'package:material_ui/material_ui.dart';
 /// Icons drawn in code for the game HUD (A5.2), in the garden style of
 /// ADR-0004: a bright fill with a dark outline so each reads on the dark
 /// wooden panels. They replace Material icons that looked like a generic app.
-enum HudGlyph { look, dig, seal, build, defend, explore, pulse, boost }
+enum HudGlyph {
+  look,
+  dig,
+  seal,
+  build,
+  defend,
+  explore,
+  pulse,
+  boost,
+  pause,
+  amber,
+  pupa,
+}
 
 /// One [HudGlyph] at [size] logical pixels.
 class HudIcon extends StatelessWidget {
@@ -37,6 +49,9 @@ class HudIconPainter extends CustomPainter {
   static const Color _ink = Color(0xFF2A1A0E);
   static const Color _wood = Color(0xFFC08A52);
   static const Color _steel = Color(0xFFDCE3EA);
+  static const Color _cream = Color(0xFFFFF4DC);
+  static const Color _amberFace = Color(0xFFF4A72A);
+  static const Color _amberDeep = Color(0xFFB8650C);
 
   static final Paint _fillPaint = Paint()..style = PaintingStyle.fill;
   static final Paint _linePaint = Paint()
@@ -93,6 +108,12 @@ class HudIconPainter extends CustomPainter {
         _pulse(canvas);
       case HudGlyph.boost:
         _boost(canvas);
+      case HudGlyph.pause:
+        _pause(canvas);
+      case HudGlyph.amber:
+        _amber(canvas);
+      case HudGlyph.pupa:
+        _pupa(canvas);
     }
     canvas.restore();
   }
@@ -261,6 +282,84 @@ class HudIconPainter extends CustomPainter {
       ..lineTo(12.5, 9.5)
       ..close();
     _shape(c, bolt, fill);
+  }
+
+  void _pause(Canvas c) {
+    for (final x in [5.5, 14.0]) {
+      _shape(
+        c,
+        Path()..addRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(x, 4, 4.5, 16),
+            const Radius.circular(1.8),
+          ),
+        ),
+        _cream,
+      );
+    }
+  }
+
+  // Angular shards, not a round gem: round amber read like the food pile in
+  // greyscale (A6.1).
+  void _amber(Canvas c) {
+    final small = Path()
+      ..moveTo(16.5, 11)
+      ..lineTo(21.5, 13.5)
+      ..lineTo(20.5, 21)
+      ..lineTo(15, 20.5)
+      ..close();
+    final big = Path()
+      ..moveTo(11, 2.5)
+      ..lineTo(17.5, 8)
+      ..lineTo(15.5, 19.5)
+      ..lineTo(7.5, 21.5)
+      ..lineTo(3.5, 10)
+      ..close();
+    _shape(c, small, _amberDeep);
+    _shape(c, big, _amberFace);
+    c
+      ..drawPath(
+        Path()
+          ..moveTo(11, 3.5)
+          ..lineTo(11, 11.5)
+          ..lineTo(4.8, 10)
+          ..close(),
+        _fillPaint..color = const Color(0xFFFFE08A),
+      )
+      ..drawLine(
+        const Offset(11, 11.5),
+        const Offset(15, 19),
+        _linePaint
+          ..color = _amberDeep
+          ..strokeWidth = 1.2,
+      );
+  }
+
+  void _pupa(Canvas c) {
+    final body = Path()
+      ..addOval(
+        Rect.fromCenter(center: const Offset(12, 12.5), width: 11, height: 19),
+      );
+    _shape(c, body, const Color(0xFFF1DDB8));
+    for (final (y, half) in [
+      (8.0, 3.6),
+      (11.5, 4.6),
+      (15.0, 4.6),
+      (18.5, 3.4),
+    ]) {
+      c.drawLine(
+        Offset(12 - half, y),
+        Offset(12 + half, y),
+        _linePaint
+          ..color = const Color(0xFFB48A5A)
+          ..strokeWidth = 1.3,
+      );
+    }
+    c.drawCircle(
+      const Offset(10, 6.5),
+      1.3,
+      _fillPaint..color = const Color(0xFFFFFFFF),
+    );
   }
 
   @override

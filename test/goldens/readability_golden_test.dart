@@ -37,7 +37,7 @@ const _grey = ColorFilter.matrix(<double>[
 void main() {
   testWidgets('readability sheet', (t) async {
     t.view
-      ..physicalSize = const Size(900, 300)
+      ..physicalSize = const Size(1100, 300)
       ..devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final images = <String, MemoryImage>{
