@@ -98,7 +98,7 @@ class _LevelSelectPageState extends State<LevelSelectPage> {
           child: GameButton(
             key: const Key('level_sandbox'),
             label: 'Sandbox',
-            icon: Icons.science,
+            leading: const HudIcon(HudGlyph.colony, size: 22),
             style: GameButtonStyle.wood,
             onPressed: () => _push(GamePage.sandbox()),
           ),
