@@ -96,6 +96,10 @@ const double _bottomBar = 104;
 /// Under this width the bottom HUD stacks Pulse above the build toolbar.
 bool _narrowHud(double width) => width < 720;
 
+/// Extra height the stacked Pulse button takes on narrow phones (button
+/// plus gap). 58 cut off the last hint line on a 640 dp phone.
+const double _pulseRow = 44;
+
 class _GameViewState extends State<GameView> {
   // Created once so rebuilds never restart the game.
   late final ColonyGame _game = ColonyGame(
@@ -281,7 +285,7 @@ class _GameViewState extends State<GameView> {
                               0,
                               box.maxHeight -
                                   _bottomBar -
-                                  (_narrowHud(box.maxWidth) ? 58 : 0),
+                                  (_narrowHud(box.maxWidth) ? _pulseRow : 0),
                             ),
                           ),
                           child: SingleChildScrollView(
