@@ -4,7 +4,10 @@ Three questions are open in `progress/MEMORY.md`. Each has a recommendation
 and what it costs, so the answer can be one word. Nothing here is decided
 until the owner says so.
 
-## 1. Level count: keep 15 or cut to 10
+**Answers (owner, 2026-12-19):** 1. keep 15 levels. 2. no Workshop in MVP.
+3. still open.
+
+## 1. Level count: keep 15 or cut to 10 (decided: keep 15)
 
 **Recommend: keep 15.**
 
@@ -21,7 +24,7 @@ until the owner says so.
 If the owner wants 10 anyway, drop 1-2, 1-3, 2-2, 3-2 and 3-4, which each
 repeat an idea that another level also teaches.
 
-## 2. Workshop: what should it do
+## 2. Workshop: what should it do (decided: none in MVP)
 
 **Recommend: leave it out of the MVP.**
 

@@ -250,7 +250,7 @@ Future: more environments, more species, daily challenges, achievements, cloud s
 
 Differences from the build, for the owner (MEMORY.md open questions):
 - **Level count:** v2 recommends 10 levels; 15 are built and tested. Keep 15 unless the owner cuts.
-- **Workshop:** in the v2 structure list, but no function given. Built rooms are storage, nursery, barracks (defense, soldiers) and queen chamber.
+- **Workshop:** in the v2 structure list with no function. Owner decision 2026-12-19: no Workshop in MVP. Built rooms are storage, nursery, barracks (defense, soldiers) and queen chamber.
 - **Amber:** v2 lists three resources; Amber stays as the reward-only fourth (no real-money value).
 
 ### 15.3 Level rule

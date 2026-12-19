@@ -44,10 +44,9 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Briefing (2026-12-19): art comes from the level definition through `BriefingLine` (presentation only); Start and the time limit stay pinned outside the scroll.
 - Game screens (2026-12-19): `GameScaffold(title:, actions:)` with `GameBackButton`, no Material AppBar or BackButton. Portrait fallbacks are HudGlyphs only. When adding glyphs, widen the hud_icons and readability golden sheets.
 - Model AO (A0.3, 2026-12-19): flame_3d 0.3.2's shader ignores vertex colours, so AO is baked by moving occluded faces' UVs to a darker existing swatch (`palette.DARKER`). Rooms skip AO (blotchy). Kit tests (tool/models/test_kit.py) run before each model build.
+- Owner decisions (M9.12, 2026-12-19): ship all 15 levels (not the 10 in concept v2); no Workshop structure in MVP.
 
 ## Open questions
-- Concept v2 (2026-12-05) recommends 10 levels; 15 are built and tested. Cut to 10 or keep 15? (Working assumption: keep 15.)
-- Concept v2 lists a Workshop structure without a function. What should it do? (Candidates: faster construction, or a gate for upgrades.)
 - Which Blender LTS version to pin (decide when installing, A0.2).
 - FR-009 to FR-013 are missing from the BRD copy received.
 - Hazard list for MVP: concept v2 answers predator + flooding (cave-in and starvation already built). Food source loss still open.

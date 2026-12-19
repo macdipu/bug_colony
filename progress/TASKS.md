@@ -171,7 +171,7 @@ All in `packages/game_engine` (pure Dart, deterministic, 90%+ coverage).
   - Done (2026-12-12): lone weak spider in 1-3 (120 s, health 12, no queen so it only raids food), 1-4 par 420 to 300 s. Bot times stay far under par (1-3 at 61 s, 1-4 at 100 s), so real play needs timing with the integration flows on a device.- [x] M9.11 On-device playtest metrics (§15.5): `AnalyticsService` with a local-only implementation (level start, win, fail, retry, duration) and a fake; export from a debug-only settings entry. No network
   - Done when: service tests; nothing leaves the device
   - Done (2026-12-12): `AnalyticsService` (+ `FakeAnalyticsService`), `LocalAnalyticsService` on the BlobStore (newest 1000 events, damaged file starts fresh, no network code). Logged: tutorialDone, levelStart, levelWin (seconds, stars), levelFail, levelRetry. Debug-only settings entry "Playtest data" shows the JSON.
-- [ ] M9.12 Owner decisions: level count (10 vs the 15 built), Workshop function, food source loss in MVP (MEMORY.md). Recommendations written 2026-12-12 in docs/owner_decisions.md (keep 15, no Workshop, no food source loss); waits for the owner's answer
+- [ ] M9.12 Owner decisions: level count (10 vs the 15 built), Workshop function, food source loss in MVP (MEMORY.md). Recommendations written 2026-12-12 in docs/owner_decisions.md. Answered 2026-12-19: keep 15 levels, no Workshop. Food source loss still open (with M4.7)
 
 ---
 
