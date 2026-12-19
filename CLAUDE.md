@@ -38,6 +38,8 @@ Flutter is managed by fvm. An old Dart at `C:\tools\dart-sdk` may be on PATH and
 | Generate assets | `bash scripts/gen_assets.sh` |
 | Generate app icon | `bash scripts/gen_branding.sh` (after the ant model changes) |
 | Visual regression | `bash scripts/golden.sh` (`--update` to accept changes) |
+| Frame rate (device) | `bash scripts/perf.sh <device>` (profile mode, sandbox ant presets) |
+| Store screenshots (device) | `bash scripts/store_shots.sh <device>` |
 | Release AAB | `bash scripts/build_release.sh` |
 
 ## 3. Architecture rules (do not break)
