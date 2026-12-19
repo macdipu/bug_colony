@@ -93,6 +93,9 @@ class GameView extends StatefulWidget {
 /// the build message line), so the top-left stack never covers it.
 const double _bottomBar = 104;
 
+/// Under this width the bottom HUD stacks Pulse above the build toolbar.
+bool _narrowHud(double width) => width < 720;
+
 class _GameViewState extends State<GameView> {
   // Created once so rebuilds never restart the game.
   late final ColonyGame _game = ColonyGame(
@@ -274,7 +277,12 @@ class _GameViewState extends State<GameView> {
                         // and scrolls on short phones (seen at 360 dp).
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
-                            maxHeight: math.max(0, box.maxHeight - _bottomBar),
+                            maxHeight: math.max(
+                              0,
+                              box.maxHeight -
+                                  _bottomBar -
+                                  (_narrowHud(box.maxWidth) ? 58 : 0),
+                            ),
                           ),
                           child: SingleChildScrollView(
                             child: Column(
@@ -374,81 +382,94 @@ class _GameViewState extends State<GameView> {
                 // Toolbar and Pulse share one row that stops short of the
                 // priority panel, so on a 640 dp wide phone the toolbar
                 // scrolls instead of sliding under Pulse (seen at 360 dp).
-                Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      8,
-                      8,
-                      PriorityPanel.outerWidth + 16,
-                      8,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Flexible(
-                          child: BlocBuilder<BuildCubit, BuildState>(
-                            builder: (context, s) => BuildToolbar(
-                              tools: [
-                                for (final t in BuildTool.values)
-                                  if (t == BuildTool.seal
-                                      ? widget.page.level.flood != null
-                                      : t.structure == null ||
-                                            widget.page.level.structures
-                                                .contains(t.structure))
-                                    t,
-                              ],
-                              sealCost: widget.page.level.flood?.sealCost,
-                              tool: s.tool,
-                              message: s.message,
-                              messageIsError: s.issues.isNotEmpty,
-                              onTool: context.read<BuildCubit>().selectTool,
+                // Under 720 dp wide Pulse sits above the toolbar instead, or
+                // only two chips fit (seen on a 592 dp Android 11 phone).
+                LayoutBuilder(
+                  builder: (context, box) => Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        8,
+                        8,
+                        PriorityPanel.outerWidth + 16,
+                        8,
+                      ),
+                      child: Flex(
+                        direction: _narrowHud(box.maxWidth)
+                            ? Axis.vertical
+                            : Axis.horizontal,
+                        // Vertical: Pulse (last child) goes on top.
+                        verticalDirection: _narrowHud(box.maxWidth)
+                            ? VerticalDirection.up
+                            : VerticalDirection.down,
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: _narrowHud(box.maxWidth)
+                            ? CrossAxisAlignment.start
+                            : CrossAxisAlignment.end,
+                        children: [
+                          Flexible(
+                            child: BlocBuilder<BuildCubit, BuildState>(
+                              builder: (context, s) => BuildToolbar(
+                                tools: [
+                                  for (final t in BuildTool.values)
+                                    if (t == BuildTool.seal
+                                        ? widget.page.level.flood != null
+                                        : t.structure == null ||
+                                              widget.page.level.structures
+                                                  .contains(t.structure))
+                                      t,
+                                ],
+                                sealCost: widget.page.level.flood?.sealCost,
+                                tool: s.tool,
+                                message: s.message,
+                                messageIsError: s.issues.isNotEmpty,
+                                onTool: context.read<BuildCubit>().selectTool,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        BlocBuilder<SimulationCubit, SimulationState>(
-                          buildWhen: (a, b) =>
-                              _secs(a.snapshot.pulseCooldown) !=
-                                  _secs(b.snapshot.pulseCooldown) ||
-                              _secs(a.snapshot.boostTicksLeft) !=
-                                  _secs(b.snapshot.boostTicksLeft) ||
-                              a.supplyUsed != b.supplyUsed ||
-                              a.outcome.runtimeType != b.outcome.runtimeType,
-                          builder: (context, s) {
-                            final cubit = context.read<SimulationCubit>();
-                            final offerSupply =
-                                context.read<AdsService>().available &&
-                                !s.supplyUsed &&
-                                s.outcome is LevelRunning;
-                            return Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                PulseButton(
-                                  cooldownSeconds: _secs(
-                                    s.snapshot.pulseCooldown,
+                          const SizedBox(width: 8, height: 6),
+                          BlocBuilder<SimulationCubit, SimulationState>(
+                            buildWhen: (a, b) =>
+                                _secs(a.snapshot.pulseCooldown) !=
+                                    _secs(b.snapshot.pulseCooldown) ||
+                                _secs(a.snapshot.boostTicksLeft) !=
+                                    _secs(b.snapshot.boostTicksLeft) ||
+                                a.supplyUsed != b.supplyUsed ||
+                                a.outcome.runtimeType != b.outcome.runtimeType,
+                            builder: (context, s) {
+                              final cubit = context.read<SimulationCubit>();
+                              final offerSupply =
+                                  context.read<AdsService>().available &&
+                                  !s.supplyUsed &&
+                                  s.outcome is LevelRunning;
+                              return Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  PulseButton(
+                                    cooldownSeconds: _secs(
+                                      s.snapshot.pulseCooldown,
+                                    ),
+                                    boostSeconds: _secs(
+                                      s.snapshot.boostTicksLeft,
+                                    ),
+                                    foodCost: cubit.pulseFoodCost,
+                                    onPressed: () => _pulse(cubit),
                                   ),
-                                  boostSeconds: _secs(
-                                    s.snapshot.boostTicksLeft,
-                                  ),
-                                  foodCost: cubit.pulseFoodCost,
-                                  onPressed: () => _pulse(cubit),
-                                ),
-                                if (offerSupply) ...[
-                                  const SizedBox(width: 8),
-                                  SupplyDropButton(
-                                    food: cubit.supplyFood,
-                                    onPressed: _adBusy
-                                        ? null
-                                        : () => unawaited(_supply(cubit)),
-                                  ),
+                                  if (offerSupply) ...[
+                                    const SizedBox(width: 8),
+                                    SupplyDropButton(
+                                      food: cubit.supplyFood,
+                                      onPressed: _adBusy
+                                          ? null
+                                          : () => unawaited(_supply(cubit)),
+                                    ),
+                                  ],
                                 ],
-                              ],
-                            );
-                          },
-                        ),
-                      ],
+                              );
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
