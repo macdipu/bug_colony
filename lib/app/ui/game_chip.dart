@@ -31,6 +31,10 @@ class GameChip extends StatelessWidget {
       button: true,
       selected: selected,
       label: label,
+      enabled: onTap != null,
+      // The child GestureDetector is excluded, so the tap action must be
+      // given here or screen readers cannot pick the chip.
+      onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

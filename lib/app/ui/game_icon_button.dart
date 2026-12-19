@@ -39,10 +39,11 @@ class _GameIconButtonState extends State<GameIconButton> {
     final sink = _down ? depth - 1 : 0.0;
     return Tooltip(
       message: widget.tooltip,
+      // The tooltip is the button's only name; a Semantics label too
+      // would make screen readers say it twice.
       child: Semantics(
         button: true,
         enabled: enabled,
-        label: widget.tooltip,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapDown: enabled ? (_) => setState(() => _down = true) : null,

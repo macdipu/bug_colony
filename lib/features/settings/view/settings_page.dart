@@ -33,6 +33,7 @@ class SettingsPage extends StatelessWidget {
             GameSettings Function(bool) next,
           ) => _SettingRow(
             label: label,
+            onTap: () => set(next(!value)),
             control: GameSwitch(
               key: Key(key),
               label: label,
@@ -139,11 +140,29 @@ class SettingsPage extends StatelessWidget {
 
 /// One setting: cream label on the left, its control on the right.
 class _SettingRow extends StatelessWidget {
-  const _SettingRow({required this.label, required this.control, this.note});
+  const _SettingRow({
+    required this.label,
+    required this.control,
+    this.note,
+    this.onTap,
+  });
 
   final String label;
+
+  /// Toggles the row from its label too, like a list tile. The control
+  /// already carries the label for screen readers, so the text is
+  /// hidden from them when this is set.
+  final VoidCallback? onTap;
   final String? note;
   final Widget control;
+
+  Widget _tappable(Widget child) => onTap == null
+      ? child
+      : GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: ExcludeSemantics(child: child),
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -152,26 +171,28 @@ class _SettingRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    color: GameColors.cream,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                if (note case final n?)
+            child: _tappable(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    n,
+                    label,
                     style: const TextStyle(
-                      color: GameColors.creamDim,
-                      fontSize: 12,
+                      color: GameColors.cream,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-              ],
+                  if (note case final n?)
+                    Text(
+                      n,
+                      style: const TextStyle(
+                        color: GameColors.creamDim,
+                        fontSize: 12,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
           const SizedBox(width: 12),

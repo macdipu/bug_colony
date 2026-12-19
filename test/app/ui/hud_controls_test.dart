@@ -68,8 +68,14 @@ void main() {
         isButton: true,
         isSelected: true,
         hasSelectedState: true,
+        isEnabled: true,
+        hasEnabledState: true,
+        hasTapAction: true,
       ),
     );
+    // A screen reader double-tap picks the chip.
+    t.semantics.tap(find.semantics.byLabel('Dig'));
+    expect(taps, 2);
     handle.dispose();
   });
 
@@ -124,6 +130,7 @@ void main() {
   });
 
   testWidgets('icon button taps, and does nothing when disabled', (t) async {
+    final handle = t.ensureSemantics();
     var taps = 0;
     Widget button({required bool on}) => _wrap(
       GameIconButton(
@@ -135,11 +142,14 @@ void main() {
     );
     await t.pumpWidget(button(on: true));
     expect(find.byTooltip('Pause'), findsOneWidget);
+    // Named once: the tooltip does not repeat the label.
+    expect(find.bySemanticsLabel('Pause'), findsNothing);
     await t.tap(find.byKey(const Key('pause')));
     expect(taps, 1);
     await t.pumpWidget(button(on: false));
     await t.tap(find.byKey(const Key('pause')));
     expect(taps, 1);
+    handle.dispose();
   });
 
   testWidgets('game button shows a leading widget in place of an icon', (

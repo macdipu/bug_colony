@@ -70,5 +70,9 @@ void main() {
     await t.pump();
     expect(store.blobs['settings'], contains('"music":false'));
     expect(store.blobs['settings'], contains('"speed":2.0'));
+    // The label toggles too, like the old list tile.
+    await t.tap(find.text('Sound effects'));
+    await t.pump();
+    expect(store.blobs['settings'], contains('"sfx":false'));
   });
 }
